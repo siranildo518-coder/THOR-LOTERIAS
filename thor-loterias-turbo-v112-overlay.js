@@ -1,5 +1,5 @@
 (function(){
-  var src='./THOR_TURBO_V112_RASTREADOR_COMPACTO.html?v=thor-v394';
+  var src='./Thor-Turbo.html?v=thor-turbo-nova-20261128';
   var layer,frame,notice,opened=false,loaded=false;
   function ensure(){
     if(layer)return;
