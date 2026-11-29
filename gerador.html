@@ -12,12 +12,17 @@
 <meta name="theme-color" content="#f6f6ed">
 <meta name="thor-gerador-build" content="v410">
 <title>Gerador de Palpites</title>
-<link rel="stylesheet" href="./gerador-claro-v410.css?v=420">
+<link rel="stylesheet" href="./gerador-claro-v410.css?v=421">
 </head>
 <body>
 <header class="head">
-  <span class="trevo" aria-hidden="true">✤</span>
-  <div><p class="marca">Gerador de</p><h1>Palpites</h1><p class="subtitulo">Suas combinações, do seu jeito</p></div>
+  <div class="cabecalho-texto">
+    <p class="marca"><span aria-hidden="true">✤</span> Gerador de</p>
+    <h1>Palpites</h1>
+  </div>
+  <div class="cabecalho-bolas" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </div>
 </header>
 <main class="body">
   <section class="painel">
@@ -60,22 +65,16 @@
     </div>
     <p id="status" role="status"></p>
   </section>
-  <section class="painel resultado" aria-labelledby="tituloResultado">
-    <h2 id="tituloResultado">🏆 Resultado oficial</h2>
-    <div class="navegacao">
-      <button id="anterior" type="button" disabled>◀ Anterior</button>
-      <p id="concursoOficial" aria-live="polite">Consultando…</p>
-      <button id="proximo" type="button" disabled>Próximo ▶</button>
-    </div>
-    <div id="dezenasOficiais" class="balls"></div>
-  </section>
   <section class="painel" id="palpites" aria-labelledby="tituloPalpites" hidden>
-    <h2 id="tituloPalpites">Seus palpites</h2>
+    <div class="palpites-titulo">
+      <h2 id="tituloPalpites">Seus palpites</h2>
+      <span id="quantidadePalpites" aria-live="polite"></span>
+    </div>
     <div id="out"></div>
   </section>
 </main>
 <script src="./thor-historico-loterias.js?v=thor-v179"></script>
 <script src="./gerador-indice-v419.js?v=420"></script>
-<script src="./gerador-claro-v410.js?v=420"></script>
+<script src="./gerador-claro-v410.js?v=421"></script>
 </body>
 </html>

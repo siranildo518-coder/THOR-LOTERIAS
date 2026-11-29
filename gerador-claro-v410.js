@@ -3,9 +3,6 @@ const $ = id => document.getElementById(id);
 const limites = {lotofacil:25,megasena:60,quina:80,lotomania:100,diadesorte:31,timemania:80,duplasena:50,supersete:7};
 const botoesAcoes = ['salvar', 'compartilhar', 'copiar', 'limpar'].map($);
 let atuais = null;
-let resultadoOficial = null;
-let concursoMaisRecente = 0;
-let consultaResultado = 0;
 
 for (const [key, loteria] of Object.entries(cfg)) {
   const botao = document.createElement('button');
@@ -28,10 +25,7 @@ function escolherLoteria(key) {
   dezenas.max = limites[key];
   dezenas.value = cfg[key].qtd;
   $('limiteDezenas').textContent = 'Digite de 1 a ' + dezenas.max;
-  resultadoOficial = null;
-  concursoMaisRecente = 0;
-  $('tituloResultado').textContent = '🏆 Resultado oficial — ' + cfg[key].nome;
-  consultarResultado();
+
 }
 
 $('tipos').addEventListener('click', evento => {
@@ -42,37 +36,6 @@ $('tipos').addEventListener('click', evento => {
   }
 });
 
-async function consultarResultado(numero) {
-  const pedido = ++consultaResultado;
-  const key = $('lot').value;
-  const concurso = $('concursoOficial');
-  $('anterior').disabled = $('proximo').disabled = true;
-  if (!resultadoOficial) {
-    concurso.textContent = 'Consultando…';
-    $('dezenasOficiais').replaceChildren();
-  }
-  let dados;
-  try { dados = await ThorHistorico.obter(cfg[key].api, numero); } catch (_) {}
-  if (pedido !== consultaResultado) return;
-  if (dados) {
-    resultadoOficial = dados;
-    if (!numero) concursoMaisRecente = dados.concurso;
-    concurso.textContent = 'Concurso ' + dados.concurso;
-    $('dezenasOficiais').replaceChildren(...dados.dezenas.map(dezena => {
-      const bola = document.createElement('span');
-      bola.className = 'ball';
-      bola.textContent = formatarDezena(dezena, key);
-      return bola;
-    }));
-  } else if (!resultadoOficial) {
-    concurso.textContent = 'Resultado indisponível';
-  }
-  $('anterior').disabled = !resultadoOficial || resultadoOficial.concurso <= 1 || Boolean(numero && numero < resultadoOficial.concurso);
-  $('proximo').disabled = !resultadoOficial || resultadoOficial.concurso >= concursoMaisRecente;
-}
-
-$('anterior').addEventListener('click', () => consultarResultado(resultadoOficial.concurso - 1));
-$('proximo').addEventListener('click', () => consultarResultado(resultadoOficial.concurso + 1));
 function formatarDezena(dezena, key) {
   return String(key === 'lotomania' && dezena === 100 ? 0 : dezena).padStart(2, '0');
 }
@@ -81,6 +44,7 @@ function limparJogos() {
   atuais = null;
   $('out').replaceChildren();
   $('palpites').hidden = true;
+  $('quantidadePalpites').textContent = '';
   for (const botao of botoesAcoes) botao.disabled = true;
 }
 $('limpar').addEventListener('click', () => {
@@ -94,7 +58,7 @@ function exibirJogos() {
     const numero = i + 1;
     const bolas = jogo.j.map(dezena => '<span class="ball">' + formatarDezena(dezena, key) + '</span>').join('');
     return `<article class="game" data-indice="${i}">
-      <h3>Jogo ${numero} <small class="percentil-jogo" title="Índice bruto: ${jogo.p}%">Percentil ${jogo.percentil}</small></h3>
+      <h3>Jogo ${numero}</h3>
       <div class="balls">${bolas}</div>
       <div class="acoes-jogo">
         <button class="delete-game" type="button" aria-label="Excluir jogo ${numero}" title="Excluir jogo ${numero}"><span aria-hidden="true">🗑</span></button>
@@ -102,6 +66,7 @@ function exibirJogos() {
       </div>
     </article>`;
   }).join('');
+  $('quantidadePalpites').textContent = jogos.length === 1 ? '1 jogo gerado' : jogos.length + ' jogos gerados';
   $('palpites').hidden = !jogos.length;
   for (const botao of botoesAcoes) botao.disabled = !jogos.length;
 }
@@ -110,7 +75,7 @@ function render(jogos, key, n) {
   jogos.sort((a, b) => b.percentil - a.percentil || b.p - a.p);
   atuais = {key, jogos, n};
   exibirJogos();
-  $('status').textContent = jogos.length + ' jogos gerados com base em ' + n + ' concursos.';
+  $('status').textContent = '';
 }
 
 function textoJogos(jogos) {
@@ -286,10 +251,7 @@ $('gerar').onclick = async () => {
       return;
     }
     render(jogos,key,historico.length);
-    const faixa=jogos[jogos.length-1].percentil===jogos[0].percentil
-      ? String(jogos[0].percentil)
-      : jogos[jogos.length-1].percentil+' a '+jogos[0].percentil;
-    $('status').textContent=`${jogos.length} de ${quantidade} jogos · percentil de aderência ${faixa}. Comparação com combinações de referência, sem previsão de prêmio.`;
+
   } catch (_) {
     $('status').textContent = 'Não foi possível carregar o histórico agora. Tente novamente.';
   } finally {

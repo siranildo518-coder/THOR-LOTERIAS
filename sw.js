@@ -1,3 +1,3 @@
 // THOR V402 — cadastro: mostrar senha e copiar credenciais
-importScripts('./sw-core-thor7.js?v=thor-v420-palpites');
+importScripts('./sw-core-thor7.js?v=thor-v421-palpites');
 
