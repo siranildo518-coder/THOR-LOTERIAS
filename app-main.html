@@ -1,4 +1,4 @@
-++<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <link rel="preload" as="image" href="./thor-home-topo-v409-mobile.webp" media="(max-width: 600px)">
@@ -296,7 +296,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v428-abertura'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v429-abertura-firme'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -3605,7 +3605,10 @@ document.addEventListener('selectstart', e=>{
 #molduraPanel #thorMolduraPower[aria-pressed="true"] .thor-rocker-off{transform:translateY(-5px) rotateY(-15deg);background:linear-gradient(230deg,#e7eaea,#c3c7c7);color:#b2b6b5;text-shadow:0 1px 1px #fff,0 -1px 1px #7c8282;box-shadow:0 7px 0 #8d9393,0 10px 6px #0006,inset 0 1px 2px #fff}
 #molduraPanel #thorMolduraPower:focus-visible{outline:2px solid #fff;outline-offset:4px}
 </style>
-<style id="thorInicioFirmeV226">html,body{background:#07101f!important;overflow-anchor:none;scroll-behavior:auto!important}#overlayListaResultados{animation:none!important;transition:none!important;overflow-anchor:none;scroll-behavior:auto!important}#overlayListaResultados .home-header{aspect-ratio:1844/853}#thorHomeTopoImg{width:100%!important;aspect-ratio:1844/853;height:auto!important}#overlayListaResultados .home-hero{animation:none!important;transition:none!important}</style><style id="thorCentroDesignV218">
+<style id="thorInicioFirmeV226">html,body{background:#07101f!important;overflow-anchor:none;scroll-behavior:auto!important}#overlayListaResultados{animation:none!important;transition:none!important;overflow-anchor:none;scroll-behavior:auto!important}#overlayListaResultados .home-header{aspect-ratio:1844/853}#thorHomeTopoImg{width:100%!important;aspect-ratio:1844/853;height:auto!important}#overlayListaResultados .home-hero{animation:none!important;transition:none!important}</style><style id="thorAberturaFirmeV429">
+#overlayListaResultados[data-thor-inicializando]{visibility:hidden!important}
+#homeHero .hh-ball-reservada{opacity:.14}
+</style><style id="thorCentroDesignV218">
 #falhaPanel .thor-centro-titulo{text-align:center;color:#d8fff4;margin:10px 0 16px}
 #falhaPanel .thor-centro-titulo strong{font-size:23px;letter-spacing:1px;display:block}
 #falhaPanel .thor-centro-titulo small{display:block;font-size:12px;color:#b0d2dc;margin-top:3px}
@@ -4510,7 +4513,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V428 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V429 · Base V240</span></footer>
 </div>
 
   <div class="contatos-conteudo">
@@ -4603,7 +4606,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   </div>
 </div>
 
-<div class="overlay-full show" id="overlayListaResultados" style="z-index:74;padding-bottom:96px;">
+<div class="overlay-full show" id="overlayListaResultados" data-thor-inicializando style="z-index:74;padding-bottom:96px;">
 
 <aside id="homeSideNav" aria-label="Atalhos da tela inicial">
 <button class="hs-menu" id="homeSideMenu" aria-label="Abrir menu">☰</button>
@@ -4700,7 +4703,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
 </script>
   <header class="home-header">
     <picture>
-      <source media="(max-width: 600px)" srcset="./thor-home-topo-v409-mobile.webp">
+      <source media="(max-width: 600px)" srcset="./thor-home-topo-v409-mobile.webp" width="960" height="444">
       <img id="thorHomeTopoImg" src="./thor-home-topo-v408.webp" width="1280" height="592" fetchpriority="high" alt="THOR LOTERIAS">
     </picture>
     <div class="home-topbar" style="display:none">
@@ -11528,10 +11531,10 @@ function renderUltimoResultadoTend(g, data){
 }
 
 
+const THOR_DEZENAS_SORTEADAS={MS:6,LF:15,QN:5,DIA:7,LM:20,S7:7,TM:7,DS:6};
 function thorNormalizarHome(g,j){
  const dezenas=(j?.listaDezenas||j?.dezenas||[]).map(Number),n=Number(j?.numero||j?.concurso);
- const counts={MS:6,LF:15,QN:5,DIA:7,LM:20,S7:7,TM:7,DS:6};
- if(!Number.isInteger(n)||n<1||dezenas.length!==counts[g.code]||!dezenas.every(x=>Number.isInteger(x)&&x>=g.range.min&&x<=g.range.max)||(g.code!=='S7'&&new Set(dezenas).size!==dezenas.length))return null;
+ if(!Number.isInteger(n)||n<1||dezenas.length!==THOR_DEZENAS_SORTEADAS[g.code]||!dezenas.every(x=>Number.isInteger(x)&&x>=g.range.min&&x<=g.range.max)||(g.code!=='S7'&&new Set(dezenas).size!==dezenas.length))return null;
  return {...j,concurso:n,dezenas,data:j.dataApuracao||j.data||'',dezenasSegundoSorteio:(j.listaDezenasSegundoSorteio||j.dezenasSegundoSorteio||[]).map(Number),acumulou:j.acumulado??j.acumulou,dataProxConcurso:j.dataProximoConcurso||j.dataProxConcurso,acumuladaProxConcurso:j.valorEstimadoProximoConcurso??j.acumuladaProxConcurso};
 }
 async function thorHomeFonte(url){
@@ -11641,11 +11644,7 @@ setInterval(()=>{if(!document.hidden)thorSincronizarTodasLoterias()},120000);
 async function carregarHomeHero(g,usarCache=false){
   let data = homeCache[g.slug];
   if(!data){try{const salvo=JSON.parse(localStorage.getItem('thor_home_resultado_'+g.slug)||'null');if(salvo&&Number(salvo.concurso)>0){data=salvo;homeCache[g.slug]=salvo;}}catch(_){}}
-  // Não troca a tela inicial por "Buscando..." durante a abertura.
-  // Se já existe cache, mostra imediatamente e atualiza pela rede em segundo plano.
-  if(!data && !homeHero.firstElementChild){
-    homeHero.innerHTML = '<div class="home-hero" style="--hero-accent:'+g.color+';--hero-accent-deep:'+g.color+';"><div class="hh-last-draw"><div class="hh-ultimo-lbl">🕒 Último Sorteio</div></div></div>';
-  }
+  if(!data && !homeHero.firstElementChild)homeHero.innerHTML=montarHomeHero(g,null);
   // A tela principal usa a mesma fonte central das outras abas.
   // O cache local só pinta instantaneamente; a fonte única sempre é consultada.
   if(!data&&!usarCache)try{
@@ -11662,7 +11661,10 @@ async function carregarHomeHero(g,usarCache=false){
       homeCache[g.slug] = data;
       try{localStorage.setItem('thor_home_resultado_'+g.slug,JSON.stringify(data))}catch(_){}
     }catch(e){
-      homeHero.innerHTML = `<div class="home-loading">Não foi possível buscar agora.<br><button class="res-nav-btn" id="homeTentar" style="margin-top:10px;">Tentar novamente</button></div>`;
+      if(homeGameAtual.code!==g.code||homeCache[g.slug])return;
+      homeHero._thorHomeHTML=null;
+      homeHero.innerHTML=montarHomeHero(g,null);
+      homeHero.querySelector('.hh-ultimo-lbl').innerHTML='<button type="button" class="res-nav-btn" id="homeTentar">Tentar novamente</button>';
       const btn = document.getElementById('homeTentar');
       if(btn) btn.addEventListener('click', ()=>carregarHomeHero(g));
       return;
@@ -11677,41 +11679,53 @@ async function carregarHomeHero(g,usarCache=false){
       if(homeGameAtual.code===g.code)carregarHomeHero(g,true);
     }
   }).catch(()=>{});
-  const balls = (data.dezenas||[]).map(d=>`<div class="hh-ball">${d.toString().padStart(2,'0')}</div>`).join('');
-  const duplaSegundo = g.code==='DS'
-    ? (data.dezenasSegundoSorteio || data.listaDezenasSegundoSorteio || data.segundoSorteio || []).map(Number).filter(Number.isFinite)
-    : [];
-  const duplaSorteiosHtml = g.code==='DS'
-    ? `<div style="font-size:10px;font-weight:900;color:#d9f8ff;margin:6px 0 3px;">1º SORTEIO</div><div class="hh-balls">${balls}</div>${duplaSegundo.length ? `<div style="font-size:10px;font-weight:900;color:#d9f8ff;margin:8px 0 3px;">2º SORTEIO</div><div class="hh-balls">${duplaSegundo.map(d=>`<div class="hh-ball">${d.toString().padStart(2,'0')}</div>`).join('')}</div>` : ''}`
-    : `<div class="hh-balls">${balls}</div>`;
-  const homeHTML = `
-    <div class="home-hero" style="--hero-accent:${g.color};--hero-accent-deep:${g.color};">
-      <h2>${g.nome}</h2>
-      <div class="hh-row">📅 Próximo sorteio: ${data.dataProxConcurso || '—'}</div>
-      <div class="hh-row">🎟️ Concurso ${data.concurso + 1}</div>
-      <div class="hh-premio-lbl">${data.acumulou ? 'ESTIMATIVA ACUMULADA' : 'PRÊMIO ESTIMADO'}</div>
-      <div class="hh-premio-val">${formatBRL(data.acumuladaProxConcurso)}</div>
-      <div class="hh-last-draw">
-        <div class="hh-ultimo-lbl">🕒 Último Sorteio</div>
-        <div class="hh-row" style="margin-bottom:0;">📅 ${data.data || '—'}</div>
-        <div class="hh-row" style="margin-bottom:0;">🎟️ Concurso ${data.concurso}</div>
-        ${duplaSorteiosHtml}
-      </div>
-    </div>`;
+  const homeHTML=montarHomeHero(g,data);
   if(homeHero._thorHomeHTML===homeHTML)return;
-  const primeiraPintura=!homeHero._thorHomeHTML;
   const homeTela=document.getElementById('overlayListaResultados');
   const posicao=homeTela.scrollTop;
   homeHero.innerHTML=homeHTML;
   homeHero._thorHomeHTML=homeHTML;
-  if(primeiraPintura){homeTela.scrollTop=0;}
-  else homeTela.scrollTop=posicao;
+  homeTela.scrollTop=posicao;
   try{sessionStorage.setItem('thor_home_game',g.code)}catch(_){}
+}
+function montarHomeHero(g,data){
+  const reservadas=data?'':'<div class="hh-ball hh-ball-reservada" aria-hidden="true"></div>'.repeat(THOR_DEZENAS_SORTEADAS[g.code]);
+  const pintarBolas=dezenas=>dezenas.map(d=>`<div class="hh-ball">${String(d).padStart(2,'0')}</div>`).join('');
+  const balls=data?pintarBolas(data.dezenas||[]):reservadas;
+  const duplaSegundo = g.code==='DS'
+    ? (data?.dezenasSegundoSorteio || data?.listaDezenasSegundoSorteio || data?.segundoSorteio || []).map(Number).filter(Number.isFinite)
+    : [];
+  const duplaSorteiosHtml = g.code==='DS'
+    ? `<div style="font-size:10px;font-weight:900;color:#d9f8ff;margin:6px 0 3px;">1º SORTEIO</div><div class="hh-balls">${balls}</div>${(!data||duplaSegundo.length) ? `<div style="font-size:10px;font-weight:900;color:#d9f8ff;margin:8px 0 3px;">2º SORTEIO</div><div class="hh-balls">${data?pintarBolas(duplaSegundo):reservadas}</div>` : ''}`
+    : `<div class="hh-balls">${balls}</div>`;
+  return `
+    <div class="home-hero" style="--hero-accent:${g.color};--hero-accent-deep:${g.color};">
+      <h2>${g.nome}</h2>
+      <div class="hh-row">📅 Próximo sorteio: ${data?.dataProxConcurso || '—'}</div>
+      <div class="hh-row">🎟️ Concurso ${data?data.concurso+1:'—'}</div>
+      <div class="hh-premio-lbl">${data?.acumulou ? 'ESTIMATIVA ACUMULADA' : 'PRÊMIO ESTIMADO'}</div>
+      <div class="hh-premio-val">${data?formatBRL(data.acumuladaProxConcurso):'—'}</div>
+      <div class="hh-last-draw">
+        <div class="hh-ultimo-lbl">🕒 Último Sorteio</div>
+        <div class="hh-row" style="margin-bottom:0;">📅 ${data?.data || '—'}</div>
+        <div class="hh-row" style="margin-bottom:0;">🎟️ Concurso ${data?.concurso||'—'}</div>
+        ${duplaSorteiosHtml}
+      </div>
+    </div>`;
 }
 const thorHomeTelaFirme=document.getElementById('overlayListaResultados');
 thorHomeTelaFirme.addEventListener('scroll',()=>{try{sessionStorage.setItem('thor_home_scroll',String(thorHomeTelaFirme.scrollTop))}catch(_){}},{passive:true});
 // Mostra a tela imediatamente; a consulta de resultado não bloqueia a abertura.
 carregarHomeHero(homeGameAtual);
+
+// Revela a Home inteira em um só quadro, sem depender da consulta de concursos.
+document.addEventListener('DOMContentLoaded',()=>{
+ const topo=document.getElementById('thorHomeTopoImg');
+ const revelar=()=>thorHomeTelaFirme.removeAttribute('data-thor-inicializando');
+ if(!topo?.decode){revelar();return;}
+ const limite=setTimeout(revelar,650);
+ topo.decode().catch(()=>{}).finally(()=>{clearTimeout(limite);revelar();});
+},{once:true});
 
 // ---------- Falhas Pro ----------
 const btnFalhasProHome = document.getElementById('btnFalhasProHome');
@@ -17076,12 +17090,12 @@ function thorPrepararTelaEmSegundoPlano(preparar, atraso=600){
     if(e.type==='click'&&Date.now()-ultimoToque<650){e.preventDefault();e.stopImmediatePropagation();return}
     if(e.type==='pointerup'&&e.pointerType==='touch')ultimoToque=Date.now();
     e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-    abrir(b.id==='btnFalhasProHome'?'./falhas-pro.html?v=318-testar':'./gerador.html?v=thor-v428-abertura');
+    abrir(b.id==='btnFalhasProHome'?'./falhas-pro.html?v=318-testar':'./gerador.html?v=thor-v429-abertura-firme');
   }
   document.addEventListener('pointerup',function(e){if(e.pointerType==='touch')acionar(e)},true);
   document.addEventListener('click',acionar,true);
   window.addEventListener('popstate',fechar);
-  thorPrepararTelaEmSegundoPlano(function(){preparar('./gerador.html?v=thor-v428-abertura')});
+  thorPrepararTelaEmSegundoPlano(function(){preparar('./gerador.html?v=thor-v429-abertura-firme')});
 })();
 </script>
 
