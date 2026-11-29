@@ -296,7 +296,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v427-voltar'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v428-abertura'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4510,7 +4510,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V427 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V428 · Base V240</span></footer>
 </div>
 
   <div class="contatos-conteudo">
@@ -14626,15 +14626,13 @@ if('serviceWorker' in navigator){
   function elegivelPara3d(b){
     if(jaTem3d.some(c=>b.classList.contains(c))) return false;
     if(classesExcluidas.some(c=>b.classList.contains(c))) return false;
-    const bg = getComputedStyle(b).backgroundImage;
-    const bgColor = getComputedStyle(b).backgroundColor;
+    const {backgroundImage:bg,backgroundColor:bgColor}=getComputedStyle(b);
     const semFundo = bgColor === 'rgba(0, 0, 0, 0)' && (!bg || bg === 'none');
     if(semFundo) return false; // botão transparente (ex: setas de voltar, "cancelar"/"salvar" em texto)
     return true;
   }
-  document.querySelectorAll('button').forEach(function(b){
-    if(elegivelPara3d(b)) b.classList.add('btn-3d');
-  });
+  // Mede todos os estilos antes de alterar as classes, evitando recalcular o layout a cada botão.
+  Array.from(document.querySelectorAll('button')).filter(elegivelPara3d).forEach(b=>b.classList.add('btn-3d'));
 
   const seletor = '.btn-3d, .btn-3d-quente, .btn-3d-falhas, .btn-3d-gerar, .btn-3d-limpar, .btn-3d-orange, .btn-3d-conferir, #tendSubtabRow .subtab-btn, #cicloTipoRow .subtab-btn';
   function ligar(btn){
@@ -14653,17 +14651,16 @@ if('serviceWorker' in navigator){
   document.querySelectorAll(seletor).forEach(ligar);
   // cobre botões que possam ser inseridos dinamicamente depois
   new MutationObserver((muts)=>{
-    muts.forEach(m=>{
-      m.addedNodes && m.addedNodes.forEach(n=>{
-        if(n.nodeType !== 1) return;
-        if(n.tagName === 'BUTTON' && elegivelPara3d(n)) n.classList.add('btn-3d');
-        n.querySelectorAll && n.querySelectorAll('button').forEach(function(b){
-          if(elegivelPara3d(b)) b.classList.add('btn-3d');
-        });
-        if(n.matches && n.matches(seletor)) ligar(n);
-        n.querySelectorAll && n.querySelectorAll(seletor).forEach(ligar);
-      });
-    });
+    const botoes=new Set();
+    for(const mutacao of muts){
+      for(const no of mutacao.addedNodes){
+        if(no.nodeType!==1||!no.isConnected)continue;
+        if(no.matches('button'))botoes.add(no);
+        no.querySelectorAll('button').forEach(botao=>botoes.add(botao));
+      }
+    }
+    Array.from(botoes).filter(elegivelPara3d).forEach(botao=>botao.classList.add('btn-3d'));
+    botoes.forEach(botao=>{if(botao.matches(seletor))ligar(botao)});
   }).observe(document.body, {childList:true, subtree:true});
 })();
 </script>
@@ -17079,12 +17076,12 @@ function thorPrepararTelaEmSegundoPlano(preparar, atraso=600){
     if(e.type==='click'&&Date.now()-ultimoToque<650){e.preventDefault();e.stopImmediatePropagation();return}
     if(e.type==='pointerup'&&e.pointerType==='touch')ultimoToque=Date.now();
     e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-    abrir(b.id==='btnFalhasProHome'?'./falhas-pro.html?v=318-testar':'./gerador.html?v=thor-v427-voltar');
+    abrir(b.id==='btnFalhasProHome'?'./falhas-pro.html?v=318-testar':'./gerador.html?v=thor-v428-abertura');
   }
   document.addEventListener('pointerup',function(e){if(e.pointerType==='touch')acionar(e)},true);
   document.addEventListener('click',acionar,true);
   window.addEventListener('popstate',fechar);
-  thorPrepararTelaEmSegundoPlano(function(){preparar('./gerador.html?v=thor-v427-voltar')});
+  thorPrepararTelaEmSegundoPlano(function(){preparar('./gerador.html?v=thor-v428-abertura')});
 })();
 </script>
 
@@ -17210,7 +17207,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 @keyframes thorAtualizarLaranjaV309{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
 #drawer #menuSairLogin{background:linear-gradient(160deg,#9d122f,#360619 65%,#180710)!important;border:1px solid #ff456899!important;box-shadow:inset 0 2px 6px #ff9ab866,0 0 12px #ff224477!important;margin-top:12px!important;margin-bottom:8px!important}
 #drawer #thorDrawerCreditos{margin-top:0!important;flex-shrink:0!important;background:transparent!important;border:0!important;color:#d9d8ed!important;padding:15px 10px calc(25px + env(safe-area-inset-bottom,0px))!important;font-size:12px!important}
-</style><script src="./calculadora-probabilidade-v331.js?v=thor7-v3-84"></script><script src="./calculadora-probabilidade-v336.js?v=thor7-v3-84"></script><script src="./fechamento-visual-v327.js?v=thor7-v3-84"></script><script src="./fechamento-detalhe-v328.js?v=thor7-v3-84"></script><script src="./fechamento-resultados-v330.js?v=thor-v417"></script><script src="./gerador-palpites.js?v=thor7-v3-84"></script><script src="./resultados-auto-thor4.js?v=compartilhar-oficiais-20261022"></script><script src="./remover-conferidor-c3.js?v=thor7-oficial-c8"></script><script src="./exportar-jogos-oficial-c8.js?v=thor-v414-lotes"></script><script>(function(){function montarTopoHome(){var h=document.querySelector('#overlayListaResultados .home-header');if(!h||document.getElementById('thorHomeTopoImg'))return;h.innerHTML='<img id="thorHomeTopoImg" src="./thor-home-topo-v408.webp" alt="THOR LOTERIAS">'}function ligarEscolha(){var b=document.getElementById('btnEscolhaPraMim');if(!b)return;b.removeAttribute('data-home-target');b.onclick=function(e){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();location.href='./gerador.html?v=thor7-v315-salvar-lotomania-00-1910'}}function montarJogos(){if(document.getElementById('thorJogosBranco'))return;var tela=document.createElement('div');tela.id='thorJogosBranco';tela.innerHTML='<div id="thorJogosTopo"><img loading="lazy" id="thorJogosTopoImg" src="./thor-jogos-oficiais-topo.jpg" alt="THOR LOTERIAS"></div><div id="thorJogosConteudo"><div id="thorJogosLoterias"><button class="thorJogoLoteria ativa" type="button">Mega-Sena</button><button class="thorJogoLoteria" type="button">Lotofácil</button><button class="thorJogoLoteria" type="button">Quina</button><button class="thorJogoLoteria" type="button">Dia de Sorte</button><button class="thorJogoLoteria" type="button">Lotomania</button><button class="thorJogoLoteria" type="button">Super Sete</button><button class="thorJogoLoteria" type="button">Timemania</button><button class="thorJogoLoteria" type="button">Dupla Sena</button></div></div>';document.body.appendChild(tela);window.addEventListener('popstate',function(){tela.classList.remove('ativo')});tela.querySelectorAll('.thorJogoLoteria').forEach(function(b){b.onclick=function(){tela.querySelectorAll('.thorJogoLoteria').forEach(function(x){x.classList.remove('ativa')});b.classList.add('ativa')}});document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('button,a,[role="button"],.hs-item,.home-feature-card'):null;if(!a||tela.contains(a))return;var txt=(a.textContent||'').replace(/\s+/g,' ').trim();var side=a.matches&&a.matches('#homeSideNav .hs-item:last-child');if(txt==='Jogos'||/^Jogos\s/i.test(txt)||txt==='JOGOS OFICIAIS'||side){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();tela.classList.add('ativo');try{history.pushState({thorJogos:true},'',location.href)}catch(_){}}},true)}function revelar(){var h=document.getElementById('homeHero');if(!h)return false;document.documentElement.classList.add('thor-home-pronta');return true}function iniciar(){ligarEscolha();montarJogos()}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar,{once:true});else iniciar();if(!revelar()){var o=new MutationObserver(function(){ligarEscolha();montarJogos();if(revelar())o.disconnect()});o.observe(document.documentElement,{childList:true,subtree:true,characterData:true});setTimeout(function(){document.documentElement.classList.add('thor-home-pronta');o.disconnect()},8000)}})();</script>
+</style><script src="./calculadora-probabilidade-v336.js?v=thor7-v3-84"></script><script src="./fechamento-visual-v327.js?v=thor7-v3-84"></script><script src="./fechamento-detalhe-v328.js?v=thor7-v3-84"></script><script src="./fechamento-resultados-v330.js?v=thor-v417"></script><script src="./gerador-palpites.js?v=thor7-v3-84"></script><script src="./resultados-auto-thor4.js?v=compartilhar-oficiais-20261022"></script><script src="./remover-conferidor-c3.js?v=thor7-oficial-c8"></script><script src="./exportar-jogos-oficial-c8.js?v=thor-v414-lotes"></script><script>(function(){function montarTopoHome(){var h=document.querySelector('#overlayListaResultados .home-header');if(!h||document.getElementById('thorHomeTopoImg'))return;h.innerHTML='<img id="thorHomeTopoImg" src="./thor-home-topo-v408.webp" alt="THOR LOTERIAS">'}function ligarEscolha(){var b=document.getElementById('btnEscolhaPraMim');if(!b)return;b.removeAttribute('data-home-target');b.onclick=function(e){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();location.href='./gerador.html?v=thor7-v315-salvar-lotomania-00-1910'}}function montarJogos(){if(document.getElementById('thorJogosBranco'))return;var tela=document.createElement('div');tela.id='thorJogosBranco';tela.innerHTML='<div id="thorJogosTopo"><img loading="lazy" id="thorJogosTopoImg" src="./thor-jogos-oficiais-topo.jpg" alt="THOR LOTERIAS"></div><div id="thorJogosConteudo"><div id="thorJogosLoterias"><button class="thorJogoLoteria ativa" type="button">Mega-Sena</button><button class="thorJogoLoteria" type="button">Lotofácil</button><button class="thorJogoLoteria" type="button">Quina</button><button class="thorJogoLoteria" type="button">Dia de Sorte</button><button class="thorJogoLoteria" type="button">Lotomania</button><button class="thorJogoLoteria" type="button">Super Sete</button><button class="thorJogoLoteria" type="button">Timemania</button><button class="thorJogoLoteria" type="button">Dupla Sena</button></div></div>';document.body.appendChild(tela);window.addEventListener('popstate',function(){tela.classList.remove('ativo')});tela.querySelectorAll('.thorJogoLoteria').forEach(function(b){b.onclick=function(){tela.querySelectorAll('.thorJogoLoteria').forEach(function(x){x.classList.remove('ativa')});b.classList.add('ativa')}});document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('button,a,[role="button"],.hs-item,.home-feature-card'):null;if(!a||tela.contains(a))return;var txt=(a.textContent||'').replace(/\s+/g,' ').trim();var side=a.matches&&a.matches('#homeSideNav .hs-item:last-child');if(txt==='Jogos'||/^Jogos\s/i.test(txt)||txt==='JOGOS OFICIAIS'||side){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();tela.classList.add('ativo');try{history.pushState({thorJogos:true},'',location.href)}catch(_){}}},true)}function revelar(){var h=document.getElementById('homeHero');if(!h)return false;document.documentElement.classList.add('thor-home-pronta');return true}function iniciar(){ligarEscolha();montarJogos()}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar,{once:true});else iniciar();if(!revelar()){var o=new MutationObserver(function(){ligarEscolha();montarJogos();if(revelar())o.disconnect()});o.observe(document.documentElement,{childList:true,subtree:true,characterData:true});setTimeout(function(){document.documentElement.classList.add('thor-home-pronta');o.disconnect()},8000)}})();</script>
 
 <script id="qfZoomScriptV340">
 (function(){
