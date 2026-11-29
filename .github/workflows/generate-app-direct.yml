@@ -7,6 +7,7 @@ on:
       - 'app-main.html'
       - 'index-core-thor7.html'
       - 'index.html'
+      - '*.css'
       - '.github/scripts/generate-app-direct.cjs'
       - '.github/workflows/generate-app-direct.yml'
   workflow_dispatch:

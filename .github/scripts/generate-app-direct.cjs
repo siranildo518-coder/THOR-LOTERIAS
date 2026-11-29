@@ -17,7 +17,21 @@ if (start < 0 || end < 0 || !injection) {
 const fallbackTransform = JSON.parse(injection[1]);
 if (!fallbackTransform.endsWith(write)) throw new Error('Final da transformação inválido');
 const transform = core.slice(start + marker.length, end) + fallbackTransform.slice(0, -write.length);
-const html = new Function('html', transform + '; return html;')(app);
+let html = new Function('html', transform + '; return html;')(app);
+
+// Todos os estilos locais são da raiz; seus URLs relativos continuam válidos no HTML.
+const importRule = /^@import url\(['"]\.\/([a-z0-9-]+\.css)['"]\);[ \t]*$/gm;
+function readStylesheet(path, ancestors = []) {
+  if (ancestors.includes(path)) throw new Error('Ciclo de estilos em ' + path);
+  const css = fs.readFileSync(path, 'utf8').replace(importRule, (_, imported) =>
+    readStylesheet(imported, [...ancestors, path])
+  );
+  if (/@import\b|<\/style/i.test(css)) throw new Error('Estilo incompatível com a página inicial: ' + path);
+  return css;
+}
+html = html.replace(/<link rel="stylesheet" href="\.\/([a-z0-9-]+\.css)(?:\?[^"]*)?">/g, (_, path) =>
+  '<style data-thor-css="' + path + '">\n' + readStylesheet(path) + '\n</style>'
+);
 const version = (html.match(/Versão V(\d+)/) || [])[1];
 if (!version) throw new Error('Versão ausente');
 
