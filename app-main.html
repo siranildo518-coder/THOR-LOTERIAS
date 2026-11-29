@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
 <script id="thor-linhas-colunas-captura-prioritaria">(function(){
-var active=false;
-function close(){var el=document.getElementById('thorLinhasColunasProTela');if(el)el.remove();active=false;}
+var active=false,box,ready=false;
+function close(){if(box)box.hidden=true;active=false;}
 function open(e){
  var btn=e.target.closest&&e.target.closest('#btnLinhasColunasProHome');if(!btn)return;
  e.preventDefault();e.stopImmediatePropagation();
@@ -13,12 +13,17 @@ function open(e){
    location.assign(url);return;
  }
  if(active)return;active=true;
- var box=document.createElement('section');box.id='thorLinhasColunasProTela';
- box.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#edf1f5;display:flex;flex-direction:column;padding:0!important;margin:0!important;width:100%;max-width:none;box-sizing:border-box;overflow:hidden';
- var frame=document.createElement('iframe');frame.title='Linhas e Colunas Pro';frame.src=url;
- frame.style.cssText='display:block;border:0;padding:0;margin:0;width:100%;height:100%;flex:1;min-height:0';
- box.appendChild(frame);document.body.appendChild(box);
  history.pushState({thorLinhasColunasPro:true},'',location.href);
+ if(!box){
+   box=document.createElement('section');box.id='thorLinhasColunasProTela';box.hidden=true;
+   box.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#edf1f5;padding:0!important;margin:0!important;width:100%;max-width:none;box-sizing:border-box;overflow:hidden';
+   var frame=document.createElement('iframe');frame.title='Linhas e Colunas Pro';
+   frame.style.cssText='display:block;border:0;padding:0;margin:0;width:100%;height:100%';
+   thorQuandoTelaPronta(frame,function(){ready=true;if(active)box.hidden=false});
+   frame.src=url;
+   box.appendChild(frame);document.body.appendChild(box);
+ }
+ if(ready)box.hidden=false;
 }
 document.addEventListener('click',open,true);
 window.addEventListener('popstate',function(e){if(!active)return;close();e.stopImmediatePropagation();},true);
@@ -289,7 +294,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v406-telas'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v407-oficial'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4490,7 +4495,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V406 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V407 · Base V240</span></footer>
 </div>
 
   <div class="contatos-conteudo">
@@ -4756,7 +4761,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
     <button id="falhasConcursosVoltar" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;padding:0;">←</button>
     <h1 style="font-size:19px;">Falhas e concursos</h1>
   </header>
-  <iframe loading="lazy" id="falhasConcursosFrame" src="falhas-concursos.html?v=320-calcular-corrigido" title="Falhas e concursos" style="display:block;width:100%;height:calc(100vh - 58px);border:0;background:#eef2f6;"></iframe>
+  <iframe id="falhasConcursosFrame" title="Falhas e concursos" style="display:block;width:100%;height:calc(100vh - 58px);border:0;background:#eef2f6;"></iframe>
 </div>
 
 <nav class="home-bottom-nav" id="bottomNav">
@@ -11750,18 +11755,21 @@ const overlayFalhasConcursos = document.getElementById('overlayFalhasConcursos')
 const falhasConcursosVoltar = document.getElementById('falhasConcursosVoltar');
 if(btnFalhasConcursosHome && overlayFalhasConcursos){
   btnFalhasConcursosHome.addEventListener('click', ()=>{
-    overlayFalhasConcursos.classList.add('show');
-    // Ao abrir, força a tela de Falhas e Concursos a consultar a CAIXA novamente,
-    // sem reutilizar uma cópia antiga do iframe.
-    const frame = document.getElementById('falhasConcursosFrame');
-    if(frame){
-      try{
-        frame.src = 'falhas-concursos.html?v=315&t=' + Date.now();
-      }catch(_){
-        frame.src = 'falhas-concursos.html?v=315&t=' + Date.now();
-      }
+    if(history.state?.thorFalhasConcursos)return;
+    const frame=document.getElementById('falhasConcursosFrame');
+    try{history.pushState({thorFalhasConcursos:true},'',location.href)}catch(_){}
+    if(frame.dataset.pronto){
+      overlayFalhasConcursos.classList.add('show');
+      frame.contentWindow.atualizarConcursosCaixa?.();
+      return;
     }
-    try{ history.pushState({thorFalhasConcursos:true},'',location.href); }catch(_){}
+    if(!frame.hasAttribute('src')){
+      thorQuandoTelaPronta(frame,()=>{
+        frame.dataset.pronto='1';
+        if(history.state?.thorFalhasConcursos)overlayFalhasConcursos.classList.add('show');
+      });
+      frame.src='falhas-concursos.html?v=320-calcular-corrigido';
+    }
   });
 }
 if(falhasConcursosVoltar && overlayFalhasConcursos){
@@ -17834,26 +17842,27 @@ renderAtraso = function(linhas, numeroUltimo, concursosAnalisados){
 
 <script id="thorFalhasIntervaloSemPiscar">
 (function(){
- let tela=null,frame=null;
+ let tela=null,frame=null,pronta=false,aberta=false;
  function preparar(){
   if(tela)return;
   tela=document.createElement('section');tela.id='thorFalhasIntervaloSemPiscarTela';tela.hidden=true;
-  tela.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:2147483001;background:#101010;margin:0;padding:0;border:0';
+  tela.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:2147483001;background:#eef2f6;margin:0;padding:0;border:0';
   frame=document.createElement('iframe');frame.title='Falhas por Intervalo';
-  frame.style.cssText='display:block;width:100%;height:100%;border:0;background:#101010';
+  frame.style.cssText='display:block;width:100%;height:100%;border:0;background:#eef2f6';
+  thorQuandoTelaPronta(frame,()=>{pronta=true;if(aberta)tela.hidden=false});
   tela.appendChild(frame);document.body.appendChild(tela);
   frame.src='./falhas-por-intervalo.html';
  }
  window.thorAbrirFalhasIntervalo=function(e){
-  if(e)e.preventDefault();preparar();
-  if(!tela.hidden)return;
+  if(e)e.preventDefault();
+  if(aberta)return;
+  aberta=true;preparar();
   history.pushState(Object.assign({},history.state,{thorFalhasIntervalo:true}),'',location.href);
-  tela.hidden=false;
+  if(pronta)tela.hidden=false;
  };
  window.addEventListener('popstate',function(e){
-  if(!tela||tela.hidden)return;
-  if(e.state&&e.state.thorFalhasIntervalo)return;
-  tela.hidden=true;
+  if(!aberta||e.state?.thorFalhasIntervalo)return;
+  aberta=false;tela.hidden=true;
   if(typeof goHome==='function')goHome();
  },true);
 })();
