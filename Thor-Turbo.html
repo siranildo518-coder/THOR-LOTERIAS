@@ -465,9 +465,9 @@ body.combo-fullscreen #featureScreen .combo-wrap:not(.hidden) > img.combo-banner
 #newSaved #nsNames .ns-entry-meta::before,#newSaved #nsNames .ns-entry-meta::after,#newSaved #nsNames .ns-entry-date::before,#newSaved #nsNames .ns-entry-date::after{content:none!important;display:none!important}
 </style><style id="ta-dupla-result-style">#thorAnalysis .ta-dupla-result{display:grid;gap:6px;margin:8px 0}#thorAnalysis .ta-dupla-result>b{text-align:center;font-size:13px;color:#473519}#thorAnalysis .ta-dupla-result .ta-balls{margin:0 0 5px;justify-content:center}#thorAnalysis #taWilsonStatus:empty{display:none!important}</style></head><body><div class="app"><aside class="side" aria-hidden="true"></aside><main class="main"><div class="fixed-top"><div class="hero" role="img" aria-label="THOR Loterias Turbo"></div><nav class="lottery-tabs" id="lotteries"></nav></div><div id="home"><section class="banner"><span class="rocket">🚀</span><span class="banner-copy"><b>Turbo de Análises e Geração</b><small>Estatísticas avançadas para o próximo concurso</small></span><button type="button" data-feature="Análise Turbo">▶ Calcular</button></section><section class="result-panel"><div class="result-title" id="resultTitle"><span class="clover">☘️</span>Lotofácil Turbo</div><div class="draw"><strong>▦ Último Sorteio</strong><div class="draw-meta" id="drawMeta"></div><div class="balls" id="balls"></div></div></section><section class="features" id="features"></section></div><section class="screen hidden" id="featureScreen"><button class="back" id="back">← Voltar à tela inicial</button><h2 id="screenTitle"></h2><p id="screenLot"></p><div class="notice" id="screenInfo"></div><div class="form-grid"><label>Concursos para analisar<input type="number" id="qtdConc" min="1" value="10"></label><label>Quantidade de dezenas<input type="number" id="qtdNums" min="1" value="5"></label></div><button class="action" id="calc">CALCULAR</button><div id="calcResult" style="margin-top:12px"></div></section><section id="thorFalhasProEmpty" style="display:none;min-height:75vh;background:#fff8df"></section><iframe id="thorFalhasProFrame" title="THOR FALHAS PRO" style="display:none;position:fixed;inset:0;width:100vw;height:100dvh;border:0;background:#e8f6fc;z-index:2147483640"></iframe></main></div><script>
 (()=>{'use strict';
-const names=['Mega-Sena','Lotofácil','Quina','Dia de Sorte','Dupla Sena','Lotomania'];const colors=['#009b45','#a129e7','#148af0','#e69c1d','#e43a3a','#d7a526'];const keys=['Mega-Sena Turbo','Lotofácil Turbo','Quina Turbo','Dia de Sorte Turbo','Dupla Sena Turbo','Lotomania Turbo'];const features=[["📊","Análise","Estatísticas e análises"],["🎲","Gerador de Palpites","Geração inteligente"],["🔎","Rastreador de Tendência","Frequências dos concursos"],["🔀","Desdobrador Pro","Cruzamentos e variações"],["▦","Linhas e Colunas Pro","Padrões e conferência"],["⚡","Falhas Pro","Análise de falhas"],["🔖","Meus Jogos","Salve e gerencie seus jogos"],["🔴","Falhas por Intervalo","Análise por intervalos"],["🔢","Falhas de unidade e dezenas","Análise de unidades e dezenas"]];let selected=1,currentFeature='';
+const names=['Mega-Sena','Lotofácil','Quina','Dia de Sorte','Dupla Sena','Lotomania'];const colors=['#009b45','#a129e7','#148af0','#e69c1d','#e43a3a','#d7a526'];const keys=['Mega-Sena Turbo','Lotofácil Turbo','Quina Turbo','Dia de Sorte Turbo','Dupla Sena Turbo','Lotomania Turbo'];const features=[["📊","Análise","Estatísticas e análises"],["🎲","Gerador de Palpites","Geração inteligente"],["🔎","Rastreador de Tendência","Frequências dos concursos"],["🔀","Desdobrador Pro","Cruzamentos e variações"],["▦","Linhas e Colunas Pro","Padrões e conferência"],["▦","Tabela Verde","Movimentação das dezenas na Matriz 8.5"],["⚡","Falhas Pro","Análise de falhas"],["🔖","Meus Jogos","Salve e gerencie seus jogos"],["🔴","Falhas por Intervalo","Análise por intervalos"],["🔢","Falhas de unidade e dezenas","Análise de unidades e dezenas"]];let selected=1,currentFeature='';
 const $=id=>document.getElementById(id);const lotteries=$('lotteries');names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{selected=i;update();if(currentFeature==='Gerar Jogos')smartRefresh()};lotteries.append(b)});features.forEach(([icon,title,desc])=>{const b=document.createElement('button');b.className='feature';b.type='button';b.innerHTML='<span class="glyph"></span><span class="copy"><b></b><small></small></span>';b.querySelector('.glyph').textContent=icon;b.querySelector('b').textContent=title;b.querySelector('small').textContent=desc;if(title!=='Falhas por Intervalo')b.onclick=()=>openFeature(title);$('features').append(b)});
-function data(){try{const raw=window.__thorMatrixBridgeData ?? JSON.parse(localStorage.getItem('thor_turbo_offline_matrix_v85')||'null') ?? JSON.parse(localStorage.getItem('matriz_loto_turbo_v8')||'{}');const rows=Array.isArray(raw)?raw:Object.values(raw||{}).flatMap(v=>Array.isArray(v)?v:[v]);const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/turbo$/,'');return rows.filter(x=>x&&norm(x.modalidade)===norm(keys[selected])&&Array.isArray(x.dezenas)&&x.dezenas.length).sort((a,b)=>Number(b.concurso)-Number(a.concurso))}catch{return []}}
+function data(indice=selected){try{const raw=window.__thorMatrixBridgeData ?? JSON.parse(localStorage.getItem('thor_turbo_offline_matrix_v85')||'null') ?? JSON.parse(localStorage.getItem('matriz_loto_turbo_v8')||'{}');const rows=Array.isArray(raw)?raw:Object.values(raw||{}).flatMap(v=>Array.isArray(v)?v:[v]);const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/turbo$/,'');return rows.filter(x=>x&&norm(x.modalidade)===norm(keys[indice])&&Array.isArray(x.dezenas)&&x.dezenas.length).sort((a,b)=>Number(b.concurso)-Number(a.concurso))}catch{return []}}
 // Recebe os concursos da Matriz 8.5 por uma ponte com a página da Lotobanca.
 window.addEventListener('message',event=>{
  if(event.source!==window.parent || event.origin!==location.origin)return;
@@ -516,7 +516,7 @@ let homeScroll=0;
 // Navegação Android: cada tela aberta ocupa uma entrada do histórico.
 let navLevel='home';
 function setNav(level,name){history.pushState({thorTurboPage:level,name:name||currentFeature},'',location.href);navLevel=level}
-function showHome(){document.getElementById('thorFalhasProFrame').style.display='none';document.getElementById('thorFalhasProEmpty').style.display='none';desdobradorFrame.style.display="none";ouvirHistoricoFalhas?.abort();pararFalhas();thorLinesFrame.style.display='none';thorAnalysis.classList.add('hidden');document.body.classList.remove('thor-analysis-fullscreen');
+function showHome(){thorTabelaVerdeFrame.style.display='none';document.getElementById('thorFalhasProFrame').style.display='none';document.getElementById('thorFalhasProEmpty').style.display='none';desdobradorFrame.style.display="none";ouvirHistoricoFalhas?.abort();pararFalhas();thorLinesFrame.style.display='none';thorAnalysis.classList.add('hidden');document.body.classList.remove('thor-analysis-fullscreen');
  thorPalFrame.style.display='none';
  thorTrendFrame.style.display='none';
  document.getElementById('comboModal')?.classList.add('hidden');
@@ -1115,9 +1115,46 @@ function preparar_thorFalhasProFrame(){const frame=document.getElementById('thor
  if(document.readyState==='complete')prepararEmSegundoPlano();
  else window.addEventListener('load',prepararEmSegundoPlano,{once:true});
 })();
+const thorTabelaVerdeFrame=document.createElement('iframe');
+thorTabelaVerdeFrame.title='Tabela Verde';
+thorTabelaVerdeFrame.style.cssText='display:none;position:fixed;inset:0;width:100vw;height:100dvh;border:0;background:#ececec;z-index:2147483640';
+document.body.appendChild(thorTabelaVerdeFrame);
+const thorTabelaVerdeLoterias=['megasena','lotofacil','quina','diadesorte','duplasena','lotomania'];
+function prepararTabelaVerde(){
+ const src='./tabelas-movimentacoes.html?v=423&fonte=matriz-turbo&loteria='+thorTabelaVerdeLoterias[selected];
+ if(thorTabelaVerdeFrame.getAttribute('src')!==src){
+  loadedFrames.delete(thorTabelaVerdeFrame);
+  thorTabelaVerdeFrame.src=src;
+ }
+}
+function sincronizarTabelaVerde(){
+ if(!thorTabelaVerdeFrame.hasAttribute('src'))return;
+ const loterias=Object.fromEntries(thorTabelaVerdeLoterias.map((key,i)=>[key,data(i)]));
+ thorTabelaVerdeFrame.contentWindow?.postMessage({type:'THOR_TABELA_VERDE_MATRIZ',loterias},location.origin);
+}
+thorTabelaVerdeFrame.addEventListener('load',sincronizarTabelaVerde);
+window.addEventListener('thor-matrix-updated',sincronizarTabelaVerde);
+window.addEventListener('storage',evento=>{
+ if(evento.key==='thor_turbo_offline_matrix_v85'||evento.key==='matriz_loto_turbo_v8')sincronizarTabelaVerde();
+});
+window.addEventListener('message',evento=>{
+ if(evento.origin===location.origin&&evento.source===thorTabelaVerdeFrame.contentWindow&&evento.data?.type==='THOR_TABELA_VERDE_VOLTAR'&&currentFeature==='Tabela Verde')backOne();
+});
+
 function showFeature(name){
+ thorTabelaVerdeFrame.style.display='none';
  document.getElementById('thorFalhasProFrame').style.display='none';document.getElementById('thorFalhasProEmpty').style.display='none';
  desdobradorFrame.style.display='none';
+ if(name==='Tabela Verde'){
+  currentFeature=name;navLevel='feature';
+  $('home').classList.add('hidden');$('featureScreen').classList.add('hidden');
+  thorLinesFrame.style.display='none';thorTrendFrame.style.display='none';thorPalFrame.style.display='none';
+  thorAnalysis.classList.add('hidden');document.body.classList.remove('thor-analysis-fullscreen','feature-fullscreen');
+  prepararTabelaVerde();
+  thorTabelaVerdeFrame.style.display='block';
+  sincronizarTabelaVerde();
+  return;
+ }
  if(name==='Desdobrador Pro'){
    currentFeature=name;navLevel='feature';$('home').classList.add('hidden');$('featureScreen').classList.add('hidden');
    thorLinesFrame.style.display='none';thorTrendFrame.style.display='none';thorPalFrame.style.display='none';
@@ -1174,7 +1211,7 @@ function showFeature(name){
 }
 let pendingFeature;
 const loadedFrames=new WeakSet();
-for(const frame of [desdobradorFrame,$('thorFalhasProFrame'),thorLinesFrame,thorTrendFrame,thorPalFrame]){
+for(const frame of [desdobradorFrame,$('thorFalhasProFrame'),thorLinesFrame,thorTrendFrame,thorPalFrame,thorTabelaVerdeFrame]){
  frame.addEventListener('load',()=>{
    if((frame.hasAttribute('srcdoc')||frame.hasAttribute('src'))&&frame.contentDocument?.URL!=='about:blank'){
      loadedFrames.add(frame);
@@ -1182,8 +1219,9 @@ for(const frame of [desdobradorFrame,$('thorFalhasProFrame'),thorLinesFrame,thor
  });
 }
 function frameReady(frame){
- if(loadedFrames.has(frame))return true;
  const doc=frame.contentDocument;
+ if(frame===thorTabelaVerdeFrame&&doc?.URL!==frame.src)return false;
+ if(loadedFrames.has(frame))return true;
  return Boolean(doc && doc.URL!=='about:blank' && doc.readyState==='complete');
 }
 function openFeature(name){
@@ -1204,6 +1242,7 @@ function openFeature(name){
  }catch(e){}
  navLevel=level;
  const target={
+   'Tabela Verde':[thorTabelaVerdeFrame,prepararTabelaVerde],
    'Desdobrador Pro':[desdobradorFrame,preparar_desdobradorFrame],
    'Falhas Pro':[$('thorFalhasProFrame'),preparar_thorFalhasProFrame],
    'Linhas e Colunas Pro':[thorLinesFrame,preparar_thorLinesFrame],
@@ -1212,6 +1251,7 @@ function openFeature(name){
    'Análise Turbo':[thorPalFrame,preparar_thorPalFrame],
    'Palpites Lotobanca':[thorPalFrame,preparar_thorPalFrame]
  }[name];
+ if(name==='Tabela Verde')prepararTabelaVerde();
  if(!target||frameReady(target[0])){showFeature(name);return}
  const [frame,prepare]=target;
  const opening=new AbortController();
