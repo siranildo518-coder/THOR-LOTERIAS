@@ -1,7 +1,7 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v408-abertura';
-const CORE=['./quentes-falhas-topo-v324.png','./falhas-banner-20261027.png','./combinacoes-topo-v229.png','./','./index.html','./index-core-thor7.html','./app-main.html','./tendencia-alta-queda-v389.css','./app-direct.html','./manifest.json','./icon-192.png','./thor-home-topo-v408.webp','./cadastros-liberados.json'];
+const CACHE_NAME='thor-loterias-v409-topo';
+const CORE=['./quentes-falhas-topo-v324.png','./falhas-banner-20261027.png','./combinacoes-topo-v229.png','./','./index.html','./index-core-thor7.html','./app-main.html','./tendencia-alta-queda-v389.css','./app-direct.html','./manifest.json','./icon-192.png','./thor-home-topo-v408.webp','./thor-home-topo-v409-mobile.webp','./cadastros-liberados.json'];
 const PALPITES_CARD='<button class="home-feature-card" style="--fc:#d41948" data-home-target="btnTendenciaAtalho"><span class="hfc-icon">◎</span><span><strong>Palpites</strong><small>Sugestões inteligentes</small></span></button>';
 const CALC_CARD='<button class="home-feature-card" style="--fc:#e98a00" data-home-target="btnSimularAtalho"><span class="hfc-icon">▤</span><span><strong>Calculadora</strong><small>Probabilidades e estimativas</small></span></button>';
 const ESCOLHA_CARD='<button class="home-feature-card" id="btnEscolhaPraMim" style="--fc:#18a96b" type="button"><span class="hfc-icon">★</span><span><strong>Escolha pra mim</strong><small>Sugestão automática</small></span></button>';
@@ -49,7 +49,7 @@ self.addEventListener('install',event=>{
     const cache=await caches.open(CACHE_NAME);
     await Promise.allSettled(CORE.map(async url=>{
       try{
-        const req=new Request(url+(url.includes('?')?'&':'?')+'_refresh=thor7-v149-auto',{cache:'no-store'});
+        const req=new Request(url+(url.includes('?')?'&':'?')+'_refresh='+encodeURIComponent(url==='./app-direct.html'?CACHE_NAME:'thor7-v149-auto'),{cache:'no-store'});
         const res=await respostaAtualizada(req);
         if(res&&res.ok) await cache.put(url,res.clone());
       }catch(_){}

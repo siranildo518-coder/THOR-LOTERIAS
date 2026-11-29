@@ -1,3 +1,3 @@
 // THOR V402 — cadastro: mostrar senha e copiar credenciais
-importScripts('./sw-core-thor7.js?v=thor-v408-abertura');
+importScripts('./sw-core-thor7.js?v=thor-v409-topo');
 
