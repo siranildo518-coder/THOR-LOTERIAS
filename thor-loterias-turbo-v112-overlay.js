@@ -1,5 +1,5 @@
 (function(){
-  const src='./Thor-Turbo.html?v=thor-turbo-v423';
+  const src='./Thor-Turbo.html?v=thor-turbo-v424';
   let layer,frame,opened=false,loaded=false;
 
   function show(){
@@ -33,9 +33,31 @@
     try{history.pushState({thorTurboOverlay:true},'',location.href)}catch(_){}
   };
 
-  window.addEventListener('popstate',function(){
+  window.thorRegistrarTabelaVerdeTurbo=function(origem){
+    if(!opened||origem!==frame.contentWindow||!history.state?.thorTurboOverlay)return false;
+    if(!history.state.thorTabelaVerdeTurbo){
+      history.pushState({...history.state,thorTabelaVerdeTurbo:true},'',location.href);
+    }
+    return true;
+  };
+
+  window.thorVoltarTabelaVerdeTurbo=function(origem){
+    if(origem!==frame?.contentWindow||!history.state?.thorTabelaVerdeTurbo)return false;
+    history.back();
+    return true;
+  };
+
+  window.addEventListener('popstate',function(evento){
+    if(evento.state?.thorTurboOverlay&&layer){
+      opened=true;
+      if(evento.state.thorTabelaVerdeTurbo)frame.contentWindow?.thorRestaurarTabelaVerde?.(true);
+      else frame.contentWindow?.thorRestaurarTabelaVerde?.(false);
+      if(loaded)show();
+      return;
+    }
     if(!opened)return;
     opened=false;
+    frame.contentWindow?.thorRestaurarTabelaVerde?.(false);
     layer.style.visibility='hidden';
     layer.style.pointerEvents='none';
   });

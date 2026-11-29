@@ -467,7 +467,8 @@ body.combo-fullscreen #featureScreen .combo-wrap:not(.hidden) > img.combo-banner
 (()=>{'use strict';
 const names=['Mega-Sena','Lotofácil','Quina','Dia de Sorte','Dupla Sena','Lotomania'];const colors=['#009b45','#a129e7','#148af0','#e69c1d','#e43a3a','#d7a526'];const keys=['Mega-Sena Turbo','Lotofácil Turbo','Quina Turbo','Dia de Sorte Turbo','Dupla Sena Turbo','Lotomania Turbo'];const features=[["📊","Análise","Estatísticas e análises"],["🎲","Gerador de Palpites","Geração inteligente"],["🔎","Rastreador de Tendência","Frequências dos concursos"],["🔀","Desdobrador Pro","Cruzamentos e variações"],["▦","Linhas e Colunas Pro","Padrões e conferência"],["▦","Tabela Verde","Movimentação das dezenas na Matriz 8.5"],["⚡","Falhas Pro","Análise de falhas"],["🔖","Meus Jogos","Salve e gerencie seus jogos"],["🔴","Falhas por Intervalo","Análise por intervalos"],["🔢","Falhas de unidade e dezenas","Análise de unidades e dezenas"]];let selected=1,currentFeature='';
 const $=id=>document.getElementById(id);const lotteries=$('lotteries');names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{selected=i;update();if(currentFeature==='Gerar Jogos')smartRefresh()};lotteries.append(b)});features.forEach(([icon,title,desc])=>{const b=document.createElement('button');b.className='feature';b.type='button';b.innerHTML='<span class="glyph"></span><span class="copy"><b></b><small></small></span>';b.querySelector('.glyph').textContent=icon;b.querySelector('b').textContent=title;b.querySelector('small').textContent=desc;if(title!=='Falhas por Intervalo')b.onclick=()=>openFeature(title);$('features').append(b)});
-function data(indice=selected){try{const raw=window.__thorMatrixBridgeData ?? JSON.parse(localStorage.getItem('thor_turbo_offline_matrix_v85')||'null') ?? JSON.parse(localStorage.getItem('matriz_loto_turbo_v8')||'{}');const rows=Array.isArray(raw)?raw:Object.values(raw||{}).flatMap(v=>Array.isArray(v)?v:[v]);const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/turbo$/,'');return rows.filter(x=>x&&norm(x.modalidade)===norm(keys[indice])&&Array.isArray(x.dezenas)&&x.dezenas.length).sort((a,b)=>Number(b.concurso)-Number(a.concurso))}catch{return []}}
+function lerMatrizTurbo(){try{return window.__thorMatrixBridgeData ?? JSON.parse(localStorage.getItem('thor_turbo_offline_matrix_v85')||'null') ?? JSON.parse(localStorage.getItem('matriz_loto_turbo_v8')||'{}')}catch{return []}}
+function data(indice=selected,raw=lerMatrizTurbo()){try{const rows=Array.isArray(raw)?raw:Object.values(raw||{}).flatMap(v=>Array.isArray(v)?v:[v]);const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/turbo$/,'');return rows.filter(x=>x&&norm(x.modalidade)===norm(keys[indice])&&Array.isArray(x.dezenas)&&x.dezenas.length).sort((a,b)=>Number(b.concurso)-Number(a.concurso))}catch{return []}}
 // Recebe os concursos da Matriz 8.5 por uma ponte com a página da Lotobanca.
 window.addEventListener('message',event=>{
  if(event.source!==window.parent || event.origin!==location.origin)return;
@@ -1120,23 +1121,41 @@ thorTabelaVerdeFrame.title='Tabela Verde';
 thorTabelaVerdeFrame.style.cssText='display:none;position:fixed;inset:0;width:100vw;height:100dvh;border:0;background:#ececec;z-index:2147483640';
 document.body.appendChild(thorTabelaVerdeFrame);
 const thorTabelaVerdeLoterias=['megasena','lotofacil','quina','diadesorte','duplasena','lotomania'];
+let tabelaVerdeDados=null;
 function prepararTabelaVerde(){
- const src='./tabelas-movimentacoes.html?v=423&fonte=matriz-turbo&loteria='+thorTabelaVerdeLoterias[selected];
- if(thorTabelaVerdeFrame.getAttribute('src')!==src){
-  loadedFrames.delete(thorTabelaVerdeFrame);
-  thorTabelaVerdeFrame.src=src;
- }
+ if(!thorTabelaVerdeFrame.hasAttribute('src'))thorTabelaVerdeFrame.src='./tabelas-movimentacoes.html?v=424&fonte=matriz-turbo';
 }
-function sincronizarTabelaVerde(){
+function sincronizarTabelaVerde(selecionar=false){
  if(!thorTabelaVerdeFrame.hasAttribute('src'))return;
- const loterias=Object.fromEntries(thorTabelaVerdeLoterias.map((key,i)=>[key,data(i)]));
- thorTabelaVerdeFrame.contentWindow?.postMessage({type:'THOR_TABELA_VERDE_MATRIZ',loterias},location.origin);
+ if(!tabelaVerdeDados){
+  const base=lerMatrizTurbo();
+  tabelaVerdeDados=Object.fromEntries(thorTabelaVerdeLoterias.map((key,i)=>[key,data(i,base)]));
+ }
+ thorTabelaVerdeFrame.contentWindow?.postMessage({
+  type:'THOR_TABELA_VERDE_MATRIZ',loterias:tabelaVerdeDados,
+  loteria:selecionar?thorTabelaVerdeLoterias[selected]:null
+ },location.origin);
 }
-thorTabelaVerdeFrame.addEventListener('load',sincronizarTabelaVerde);
-window.addEventListener('thor-matrix-updated',sincronizarTabelaVerde);
+function atualizarTabelaVerde(){
+ tabelaVerdeDados=null;
+ if(currentFeature==='Tabela Verde')sincronizarTabelaVerde();
+}
+thorTabelaVerdeFrame.addEventListener('load',()=>sincronizarTabelaVerde(currentFeature==='Tabela Verde'));
+window.addEventListener('thor-matrix-updated',atualizarTabelaVerde);
 window.addEventListener('storage',evento=>{
- if(evento.key==='thor_turbo_offline_matrix_v85'||evento.key==='matriz_loto_turbo_v8')sincronizarTabelaVerde();
+ if(evento.key==='thor_turbo_offline_matrix_v85'||evento.key==='matriz_loto_turbo_v8')atualizarTabelaVerde();
 });
+const prepararTabelaAoAbrir=()=>setTimeout(prepararTabelaVerde,600);
+if(document.readyState==='complete')prepararTabelaAoAbrir();
+else window.addEventListener('load',prepararTabelaAoAbrir,{once:true});
+window.thorRestaurarTabelaVerde=aberta=>{
+ if(aberta)showFeature('Tabela Verde');
+ else if(currentFeature==='Tabela Verde'||pendingFeature?.tabelaVerde){
+  pendingFeature?.abort();
+  pendingFeature=null;
+  showHome();
+ }
+};
 window.addEventListener('message',evento=>{
  if(evento.origin===location.origin&&evento.source===thorTabelaVerdeFrame.contentWindow&&evento.data?.type==='THOR_TABELA_VERDE_VOLTAR'&&currentFeature==='Tabela Verde')backOne();
 });
@@ -1152,7 +1171,7 @@ function showFeature(name){
   thorAnalysis.classList.add('hidden');document.body.classList.remove('thor-analysis-fullscreen','feature-fullscreen');
   prepararTabelaVerde();
   thorTabelaVerdeFrame.style.display='block';
-  sincronizarTabelaVerde();
+  sincronizarTabelaVerde(true);
   return;
  }
  if(name==='Desdobrador Pro'){
@@ -1229,6 +1248,14 @@ function openFeature(name){
  pendingFeature?.abort();
  pendingFeature=null;
  if(!$('home').classList.contains('hidden'))homeScroll=window.scrollY;
+ if(name==='Tabela Verde'){
+  try{
+   if(parent!==window && parent.thorRegistrarTabelaVerdeTurbo?.(window)){
+    abrirTabelaVerdeQuandoPronta();
+    return;
+   }
+  }catch(_){}
+ }
  // Garante uma entrada de início para o botão Voltar do Android,
  // inclusive ao abrir o HTML diretamente de Downloads.
  if(!history.state?.thorTurboPage){
@@ -1242,7 +1269,6 @@ function openFeature(name){
  }catch(e){}
  navLevel=level;
  const target={
-   'Tabela Verde':[thorTabelaVerdeFrame,prepararTabelaVerde],
    'Desdobrador Pro':[desdobradorFrame,preparar_desdobradorFrame],
    'Falhas Pro':[$('thorFalhasProFrame'),preparar_thorFalhasProFrame],
    'Linhas e Colunas Pro':[thorLinesFrame,preparar_thorLinesFrame],
@@ -1251,7 +1277,7 @@ function openFeature(name){
    'Análise Turbo':[thorPalFrame,preparar_thorPalFrame],
    'Palpites Lotobanca':[thorPalFrame,preparar_thorPalFrame]
  }[name];
- if(name==='Tabela Verde')prepararTabelaVerde();
+ if(name==='Tabela Verde'){abrirTabelaVerdeQuandoPronta();return}
  if(!target||frameReady(target[0])){showFeature(name);return}
  const [frame,prepare]=target;
  const opening=new AbortController();
@@ -1264,7 +1290,25 @@ function openFeature(name){
  },{signal:opening.signal});
  prepare();
 }
-function backOne(){if(navLevel!=='home')history.back()}
+function abrirTabelaVerdeQuandoPronta(){
+ if(frameReady(thorTabelaVerdeFrame)){showFeature('Tabela Verde');return}
+ const abertura=new AbortController();
+ abertura.tabelaVerde=true;
+ pendingFeature=abertura;
+ thorTabelaVerdeFrame.addEventListener('load',()=>{
+  if(!frameReady(thorTabelaVerdeFrame))return;
+  abertura.abort();
+  pendingFeature=null;
+  showFeature('Tabela Verde');
+ },{signal:abertura.signal});
+ prepararTabelaVerde();
+}
+function backOne(){
+ if(currentFeature==='Tabela Verde'){
+  try{if(parent!==window&&parent.thorVoltarTabelaVerdeTurbo?.(window))return}catch(_){}
+ }
+ if(navLevel!=='home')history.back();
+}
 window.addEventListener('popstate',event=>{
  pendingFeature?.abort();
  pendingFeature=null;
