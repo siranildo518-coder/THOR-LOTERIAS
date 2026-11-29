@@ -1,5 +1,5 @@
 (function(){
-  const src='./Thor-Turbo.html?v=thor-turbo-v426';
+  const src='./Thor-Turbo.html?v=thor-turbo-v427';
   let layer,frame,opened=false,loaded=false;
 
   function show(){
@@ -33,33 +33,34 @@
     try{history.pushState({thorTurboOverlay:true},'',location.href)}catch(_){}
   };
 
-  window.thorRegistrarTabelaVerdeTurbo=function(origem){
-    if(!opened||origem!==frame.contentWindow||!history.state?.thorTurboOverlay)return false;
-    if(!history.state.thorTabelaVerdeTurbo){
-      history.pushState({...history.state,thorTabelaVerdeTurbo:true},'',location.href);
-    }
-    return true;
+  window.thorRotaTurbo=function(origem){
+    if(!opened||origem!==frame?.contentWindow||!history.state?.thorTurboOverlay)return null;
+    return history.state.thorRotaTurbo||{thorTurboPage:'home'};
   };
 
-  window.thorVoltarTabelaVerdeTurbo=function(origem){
-    if(origem!==frame?.contentWindow||!history.state?.thorTabelaVerdeTurbo)return false;
-    history.back();
+  window.thorRegistrarRotaTurbo=function(origem,rota,substituir){
+    const atual=window.thorRotaTurbo(origem);
+    if(!atual)return false;
+    if(atual.thorTurboPage!==rota.thorTurboPage||atual.name!==rota.name){
+      const estado={...history.state,thorRotaTurbo:rota};
+      if(substituir)history.replaceState(estado,'',location.href);
+      else history.pushState(estado,'',location.href);
+    }
     return true;
   };
 
   window.addEventListener('popstate',function(evento){
     if(evento.state?.thorTurboOverlay&&layer){
       opened=true;
-      if(evento.state.thorTabelaVerdeTurbo)frame.contentWindow?.thorRestaurarTabelaVerde?.(true);
-      else frame.contentWindow?.thorRestaurarTabelaVerde?.(false);
+      frame.contentWindow?.thorRestaurarRotaTurbo?.(evento.state.thorRotaTurbo||{thorTurboPage:'home'});
       if(loaded)show();
       return;
     }
     if(!opened)return;
     opened=false;
-    frame.contentWindow?.thorRestaurarTabelaVerde?.(false);
     layer.style.visibility='hidden';
     layer.style.pointerEvents='none';
+    frame.contentWindow?.thorRestaurarRotaTurbo?.({thorTurboPage:'home'});
   });
 
   if(typeof thorPrepararTelaEmSegundoPlano==='function'){
