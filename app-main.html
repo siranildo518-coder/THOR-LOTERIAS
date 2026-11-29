@@ -296,7 +296,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v417-fechamento'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v418-fechamento'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4075,6 +4075,7 @@ html body #overlayGeradorFiltro #geradorFiltroResultado .gerador-jogo-ball.fixa-
   overscroll-behavior: none;
 }
 #overlayGeradorFiltro #geradorFiltroAnalise { min-height: 88px; }
+#overlayGeradorFiltro .gerador-jogo-row { opacity: 1; }
 </style><style id="jogosCartoesV347">
 html body #overlayGeradorFiltro #geradorFiltroResultado .gerador-jogo-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:start!important;gap:7px!important;padding:8px!important}
 html body #overlayGeradorFiltro #geradorFiltroResultado .tp-game-number{grid-column:1;grid-row:1;justify-self:start;font-size:15px!important;color:#ffe373!important;background:#171717;border-radius:8px;padding:4px 9px;width:auto!important}
@@ -4509,7 +4510,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V417 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V418 · Base V240</span></footer>
 </div>
 
   <div class="contatos-conteudo">
@@ -8990,6 +8991,10 @@ function renderGeradorResultado(g, jogos, maisAtrasadas, maisSairam, totalConcur
       }).join('')
     : '';
 
+  const lote=40;
+  let exibidos=Math.min(lote,jogos.length);
+  const primeirosJogos=jogos.slice(0,exibidos).map(linhaJogo).join('');
+
   out.innerHTML = `
     <div id="geradorConferenciaResumo" style="background:#fff;border:1.5px solid #E7DFF5;border-radius:13px;padding:8px 10px;margin-bottom:8px;">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px;">
@@ -9003,21 +9008,17 @@ function renderGeradorResultado(g, jogos, maisAtrasadas, maisSairam, totalConcur
       <button id="geradorLimparBtn" class="download-btn" style="display:block;flex:1;margin-top:0;padding:7px;font-size:12px;background:#fff;color:#B91C1C;border:1.5px solid #B91C1C;"><span id="geradorLimparLabel">Limpar jogos</span></button>
       <a id="geradorJogarOnlineBtn" class="download-btn" href="https://loterias.caixa.gov.br/Paginas/${g.officialSlug}.aspx" target="_blank" rel="noopener" style="display:block;flex:1;margin-top:0;padding:7px;font-size:12px;text-align:center;text-decoration:none;box-sizing:border-box;">Jogar online</a>
     </div>
-    <div id="geradorListaJogos"></div>
-    <button type="button" id="geradorMostrarMais" class="download-btn">Mostrar mais jogos</button>
+    ${primeirosJogos}
+    <button type="button" id="geradorMostrarMais" class="download-btn" style="display:${exibidos<jogos.length?'block':'none'};">Mostrar mais jogos</button>
   `;
 
-  const lista=out.querySelector('#geradorListaJogos');
   const mais=out.querySelector('#geradorMostrarMais');
-  let exibidos=0;
-  function mostrarLote(){
-    const fim=Math.min(exibidos+40,jogos.length);
-    lista.insertAdjacentHTML('beforeend',jogos.slice(exibidos,fim).map((jogo,i)=>linhaJogo(jogo,exibidos+i)).join(''));
+  mais.addEventListener('click',()=>{
+    const fim=Math.min(exibidos+lote,jogos.length);
+    mais.insertAdjacentHTML('beforebegin',jogos.slice(exibidos,fim).map((jogo,i)=>linhaJogo(jogo,exibidos+i)).join(''));
     exibidos=fim;
     mais.style.display=exibidos<jogos.length?'block':'none';
-  }
-  mais.addEventListener('click',mostrarLote);
-  mostrarLote();
+  });
 
   // atualiza o nome da aba com a quantidade de jogos e já leva o usuário pra ela
   const tabJogosBtn = document.getElementById('geradorFiltroTabJogos');
