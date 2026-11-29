@@ -4,6 +4,9 @@
   window.__thorExportarJogosC4=true;
 
   function jogosDaTela(){
+    if(typeof geradorUltimoJogosCtx!=='undefined'&&geradorUltimoJogosCtx?.jogos){
+      return geradorUltimoJogosCtx.jogos.map(jogo=>jogo.map(n=>String(n).padStart(2,'0')).join(' '));
+    }
     var painel=document.getElementById('geradorFiltroTabPanelJogos')||document;
     return Array.from(painel.querySelectorAll('.gerador-jogo-row')).map(function(linha){
       return Array.from(linha.querySelectorAll('.gerador-jogo-ball')).map(function(bola){

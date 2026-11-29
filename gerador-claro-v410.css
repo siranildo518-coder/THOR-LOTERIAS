@@ -26,7 +26,7 @@ h2 { margin: 0 0 16px; font-size: clamp(1.35rem, 5vw, 2rem); line-height: 1.14; 
 button { color: var(--verde); background: var(--papel); border: 1px solid var(--borda); border-radius: 11px; min-height: 38px; padding: 5px 4px; font: 700 clamp(.65rem, 2.5vw, .84rem)/1.15 Arial, sans-serif; cursor: pointer; touch-action: manipulation; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--acao); outline-offset: 2px; }
 button:disabled { color: #7c8076; cursor: default; }
-#menu button { background: var(--tom, #f0f3e8); }
+#menu button { min-height: 30px; padding-block: 3px; background: var(--tom, #f0f3e8); }
 #menu button::before { content: ""; display: inline-block; width: .55em; height: .55em; border-radius: 50%; background: var(--ponto); margin-right: .35em; vertical-align: .08em; }
 #menu [data-key="lotofacil"] { --tom: #f8eef6; --ponto: #b43e9b; }
 #menu [data-key="megasena"] { --tom: #edf6ef; --ponto: #15805e; }
@@ -85,7 +85,7 @@ small { margin: -2px 0 8px; color: #48484a; font-size: clamp(.63rem, 2.4vw, .8re
 }
 .painel-tipos { margin-top: 9px; padding: clamp(8px, 2vw, 12px); background: linear-gradient(110deg, #f8efda, #fbfaf2); }
 .tipos button, #copiar {
-  min-height: 36px;
+  min-height: 32px;
   color: #343039;
   border-color: #b7b0bf;
   background: linear-gradient(#fff, #dcdbe2);
@@ -99,7 +99,7 @@ small { margin: -2px 0 8px; color: #48484a; font-size: clamp(.63rem, 2.4vw, .8re
 }
 .acoes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
 .acoes button:not(#copiar) {
-  min-height: clamp(36px, 8vw, 47px);
+  min-height: clamp(32px, 7vw, 40px);
   border: 3px double #ece0a8;
   border-radius: 12px;
   box-shadow: 0 0 0 1px #9a8754, inset 0 2px 3px #fff6, inset 0 -2px 3px #1b151947;
@@ -110,7 +110,7 @@ small { margin: -2px 0 8px; color: #48484a; font-size: clamp(.63rem, 2.4vw, .8re
 #salvar { --superior: #4f8293; --inferior: #132e3a; }
 #limpar { --superior: #e86e87; --inferior: #820f30; }
 #compartilhar { --superior: #dfb94f; --inferior: #735409; }
-#copiar { grid-column: 1 / -1; min-height: 34px; text-transform: uppercase; }
+#copiar { grid-column: 1 / -1; min-height: 30px; text-transform: uppercase; }
 .acoes button:disabled { opacity: .82; }
 .navegacao button { background: #f4f4ed; }
 @media (max-width: 359px) {
