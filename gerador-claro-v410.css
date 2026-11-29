@@ -136,7 +136,7 @@ small { margin: -2px 0 8px; color: #48484a; font-size: clamp(.63rem, 2.4vw, .8re
   border-radius: clamp(15px, 3vw, 22px);
   background: #fff;
 }
-.game h3 { margin: 0; color: #432456; font-size: clamp(.94rem, 3.8vw, 1.2rem); }
+.game h3 { display: flex; align-items: center; justify-content: space-between; margin: 0; color: #432456; font-size: clamp(.94rem, 3.8vw, 1.2rem); }
 .game .balls {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
@@ -161,3 +161,5 @@ small { margin: -2px 0 8px; color: #48484a; font-size: clamp(.63rem, 2.4vw, .8re
 .thor-spinner { display: inline-block; width: .8em; height: .8em; border: 2px solid #ffffff66; border-top-color: white; border-radius: 50%; animation: girar .7s linear infinite; }
 @keyframes girar { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .thor-spinner { animation: none; } }
+
+.percentil-jogo { margin: 0; padding: 3px 7px; border-radius: 8px; background: #f3eff8; color: #432456; }

@@ -84,7 +84,7 @@
         +.12*(qtd>1?coocorrencia/(qtd*(qtd-1)/2):1)
         +.10*linha(p.linha)+.10*coluna(p.coluna)+.10*ciclo
         +.07*paridade(p.pares)+.06*soma(p.soma)+.07*repeticao(repetidas);
-      return Math.max(1,Math.min(99,Math.round(100*(.30*base/qtd+.70*adesao))));
+      return 100*(.30*base/qtd+.70*adesao);
     };
   };
 })();
