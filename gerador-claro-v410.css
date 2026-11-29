@@ -154,15 +154,7 @@ small { margin: -2px 0 8px; color: #48484a; font-size: clamp(.63rem, 2.4vw, .8re
   background: radial-gradient(circle at 32% 25%, #fff, #f4f4f4 35%, #c6c6cb 63%, #8d8e94 100%);
   box-shadow: 0 2px 5px #25232a3d;
 }
-.resumo-jogo, .acoes-jogo {
-  display: grid;
-  gap: clamp(4px, 1vw, 8px);
-}
-.resumo-jogo { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 11px; text-align: center; }
-.resumo-jogo > div { padding: 6px 2px; border-radius: 12px; background: #f3eff8; }
-.resumo-jogo dt { color: #655b70; text-transform: uppercase; font-size: clamp(.53rem, 2.1vw, .76rem); }
-.resumo-jogo dd { margin: 2px 0 0; color: #26202d; font-size: clamp(.75rem, 2.9vw, 1rem); font-weight: 800; }
-.acoes-jogo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.acoes-jogo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(4px, 1vw, 8px); }
 .acoes-jogo button { min-height: 34px; border: 2px solid #e0dce8; border-radius: 11px; background: #fff; font-size: 1rem; }
 .delete-game { color: #564f60; }
 .copy-game { color: #4e2a64; }

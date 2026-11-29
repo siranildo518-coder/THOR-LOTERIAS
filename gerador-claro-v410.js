@@ -88,52 +88,14 @@ $('limpar').addEventListener('click', () => {
   $('status').textContent = 'Palpites limpos.';
 });
 
-const colunasVolante = {lotofacil: 5, megasena: 10, quina: 10, lotomania: 10, diadesorte: 7, timemania: 8, duplasena: 10};
-const fibonacci = new Set([1, 2, 3, 5, 8, 13, 21, 34, 55, 89]);
-
-function estatisticas(dezenas, key) {
-  const loteria = cfg[key];
-  const colunas = colunasVolante[key];
-  const linhas = Math.ceil((loteria.max - loteria.min + 1) / colunas);
-  const numeros = dezenas.map(dezena => key === 'lotomania' && dezena === 100 ? 0 : dezena);
-  const pares = numeros.filter(numero => numero % 2 === 0).length;
-  const primos = numeros.filter(numero => {
-    if (numero < 2) return false;
-    for (let divisor = 2; divisor * divisor <= numero; divisor++) {
-      if (numero % divisor === 0) return false;
-    }
-    return true;
-  }).length;
-  const moldura = colunas ? dezenas.filter(dezena => {
-    const posicao = dezena - loteria.min;
-    const linha = Math.floor(posicao / colunas);
-    const coluna = posicao % colunas;
-    return linha === 0 || linha === linhas - 1 || coluna === 0 || coluna === colunas - 1;
-  }).length : null;
-  return [
-    ['Par', pares],
-    ['Ímpar', numeros.length - pares],
-    ['Primo', primos],
-    ['Fibonacci', numeros.filter(numero => fibonacci.has(numero)).length],
-    ['Moldura', moldura ?? '—'],
-    ['Retrato', moldura === null ? '—' : numeros.length - moldura],
-    ['Múlt. 3', numeros.filter(numero => numero % 3 === 0).length],
-    ['Soma', numeros.reduce((total, numero) => total + numero, 0)]
-  ];
-}
-
 function exibirJogos() {
   const {key, jogos} = atuais;
   $('out').innerHTML = jogos.map((jogo, i) => {
     const numero = i + 1;
     const bolas = jogo.j.map(dezena => '<span class="ball">' + formatarDezena(dezena, key) + '</span>').join('');
-    const resumo = estatisticas(jogo.j, key).map(([nome, valor]) =>
-      '<div><dt>' + nome + '</dt><dd>' + valor + '</dd></div>'
-    ).join('');
     return `<article class="game" data-indice="${i}">
       <h3>Jogo ${numero}</h3>
       <div class="balls">${bolas}</div>
-      <dl class="resumo-jogo">${resumo}</dl>
       <div class="acoes-jogo">
         <button class="delete-game" type="button" aria-label="Excluir jogo ${numero}" title="Excluir jogo ${numero}"><span aria-hidden="true">🗑</span></button>
         <button class="copy-game" type="button" aria-label="Copiar jogo ${numero}" title="Copiar jogo ${numero}"><span aria-hidden="true">⧉</span></button>
@@ -250,8 +212,6 @@ $('gerar').onclick = async () => {
     const historico = registros.map(registro => registro.dezenas.map(dezena =>
       key === 'lotomania' && dezena === 0 ? 100 : dezena
     ));
-    window.__thorGeradorHistorico ||= {};
-    window.__thorGeradorHistorico[key] = historico;
 
     const frequencias = Array(loteria.max + 1).fill(0);
     for (const concurso of historico) {
@@ -262,25 +222,60 @@ $('gerar').onclick = async () => {
     const pontuacao = frequencias.map(frequencia => frequencia / historico.length + .03);
     const pesos = modo === 'random' ? pontuacao.map(() => 1) : pontuacao;
     const pool = Array.from({length: loteria.max - loteria.min + 1}, (_, i) => i + loteria.min);
-    const maximo = Math.max(...pool.map(dezena => pontuacao[dezena]));
-    const jogos = [];
-    const usados = new Set();
-    const limiteTentativas = Math.max(10000, quantidade * 100) + Math.max(20000, quantidade * 250);
-    for (let tentativa = 0; tentativa < limiteTentativas && jogos.length < quantidade; tentativa++) {
-      const jogo = key === 'supersete'
-        ? Array.from({length: dezenas}, () => Math.floor(Math.random() * 10))
-        : selecionarPalpite(pool, pesos, dezenas, modo);
-      const assinatura = jogo.join('-');
-      if (usados.has(assinatura)) continue;
-      usados.add(assinatura);
-      const media = jogo.reduce((soma, dezena) => soma + pontuacao[dezena], 0) / jogo.length;
-      const indice = key === 'supersete' ? 50 : Math.max(1, Math.min(99, Math.round(100 * media / maximo)));
-      jogos.push({j: jogo, p: indice});
-      if (key !== 'supersete' && dezenas === pool.length) break;
+    const meta = 87;
+    const avaliar = key === 'supersete' ? () => 50 : thorPrepararIndicePalpites(historico,loteria,pontuacao);
+    const aprovados = [];
+    const melhores = [];
+    const avaliados = new Map();
+    let atual;
+    let notaAtual;
+    const limiteTentativas = key === 'supersete' ? quantidade * 15 : Math.max(14000,quantidade * 50);
+    for (let tentativa = 0; tentativa < limiteTentativas && aprovados.length < quantidade; tentativa++) {
+      let jogo;
+      if (key === 'supersete') {
+        jogo = Array.from({length: dezenas}, () => Math.floor(Math.random() * 10));
+      } else if (tentativa % 20 === 0 || !atual || modo === 'random') {
+        const semente = historico[Math.floor(Math.random()*historico.length)];
+        jogo = modo === 'sequential' && semente.length === dezenas && tentativa % 40 === 0
+          ? [...semente].sort((a,b)=>a-b)
+          : selecionarPalpite(pool,pesos,dezenas,modo);
+        atual = null;
+      } else {
+        jogo = atual.slice();
+        const posicao = Math.floor(Math.random()*jogo.length);
+        const novo = pool[Math.floor(Math.random()*pool.length)];
+        if (!jogo.includes(novo) && (modo!=='balanced' || novo%2===jogo[posicao]%2)) {
+          jogo[posicao]=novo;
+          jogo.sort((a,b)=>a-b);
+        }
+      }
+      const assinatura=jogo.join('-');
+      let indice=avaliados.get(assinatura);
+      if(indice===undefined){
+        indice=avaliar(jogo);
+        avaliados.set(assinatura,indice);
+        const registro={j:jogo,p:indice};
+        if(indice>=meta || key==='supersete')aprovados.push(registro);
+        else melhores.push(registro);
+      }
+      if(!atual || indice>=notaAtual || Math.random()<.025){
+        atual=jogo;
+        notaAtual=indice;
+      }
+      if(key!=='supersete'&&dezenas===pool.length)break;
+      if(tentativa%250===249)await new Promise(resolve=>setTimeout(resolve,0));
     }
-    window.render(jogos, key, historico.length);
-    if (jogos.length < quantidade) {
-      $('status').textContent += ' Não há combinações distintas suficientes com essa quantidade de dezenas.';
+    melhores.sort((a,b)=>b.p-a.p);
+    const jogos=aprovados.concat(melhores.slice(0,Math.max(0,quantidade-aprovados.length)));
+    if(!jogos.length){
+      $('status').textContent='Nenhum jogo encontrado com esses parâmetros.';
+      return;
+    }
+    render(jogos,key,historico.length);
+    if(key!=='supersete'){
+      const abaixo=jogos.length-aprovados.length;
+      $('status').textContent=`${jogos.length} jogos gerados em ${historico.length} concursos. ${aprovados.length} atingiram ${meta}% ou mais de aderência histórica.`;
+      if(abaixo)$('status').textContent+=` Os outros ${abaixo} são os melhores encontrados abaixo da meta (até ${melhores[0].p}%).`;
     }
   } catch (_) {
     $('status').textContent = 'Não foi possível carregar o histórico agora. Tente novamente.';
