@@ -55,6 +55,4 @@
     layer.style.visibility='hidden';
     layer.style.pointerEvents='none';
   });
-  function warm(){load();}
-  setTimeout(warm,100);
 })();
