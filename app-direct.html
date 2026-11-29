@@ -768,7 +768,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v415-bolinhas'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v416-fechamento'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4712,6 +4712,17 @@ html body #overlayGeradorFiltro #geradorFiltroResultado .gerador-jogo-ball{backg
 html body #overlayGeradorFiltro #geradorFiltroResultado .gerador-jogo-ball.sg-acertou{background:radial-gradient(circle at 30% 20%,#a38bcf,#643b93 42%,#36234f)!important;color:#fff!important}
 html body #overlayGeradorFiltro #geradorFiltroResultado .gerador-jogo-ball.gfc-sorteada{background:radial-gradient(circle at 30% 20%,#74797e,#1e2226 42%,#020304)!important;color:#fff!important}
 html body #overlayGeradorFiltro #geradorFiltroResultado .gerador-jogo-ball.fixa-gerador{outline:2px solid #a27616;outline-offset:1px}
+</style><style id="thorFechamentoSemDeslize">
+:is(#overlayGeradorLoteria,#overlayGeradorFiltro,#gfcJogosSalvosTela,#gfcSalvarNomeModal),
+:is(#overlayGeradorLoteria,#overlayGeradorFiltro,#gfcJogosSalvosTela,#gfcSalvarNomeModal) * {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+:is(#overlayGeradorLoteria,#overlayGeradorFiltro,#gfcJogosSalvosTela,#gfcSalvarNomeModal) {
+  overflow-anchor: none;
+  overscroll-behavior: none;
+}
 </style><style id="jogosCartoesV347">
 html body #overlayGeradorFiltro #geradorFiltroResultado .gerador-jogo-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:start!important;gap:7px!important;padding:8px!important}
 html body #overlayGeradorFiltro #geradorFiltroResultado .tp-game-number{grid-column:1;grid-row:1;justify-self:start;font-size:15px!important;color:#ffe373!important;background:#171717;border-radius:8px;padding:4px 9px;width:auto!important}
@@ -5282,7 +5293,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V415 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V416 · Base V240</span></footer>
 </div>
 <div class="overlay" id="overlayGfcFixas">
   <div class="modal" style="max-width:360px;">
@@ -6536,13 +6547,12 @@ body:has(#overlayListaResultados.show) #resultsSection{
         <button type="button" id="gfcLimparFiltrosBtn" style="width:100%;margin-top:8px;padding:8px 10px;border:1.5px solid #A21CAF;border-radius:10px;background:#fff;color:#7E22CE;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:11px;cursor:pointer;">🧹 LIMPAR FILTROS</button>
         <div id="gfcFiltroAlerta" class="gfc-filtro-alerta" role="alert" aria-live="polite"></div>
 
-        <button type="button" class="gfc-dark-btn" id="geradorFiltroGerarBtn"><span id="geradorFiltroGerarSpinner" style="display:none;width:12px;height:12px;border:2px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;margin-right:6px;vertical-align:middle;animation:girarBtn .6s linear infinite;"></span><span id="geradorFiltroGerarLabel">Gerar jogos</span></button>
+        <button type="button" class="gfc-dark-btn" id="geradorFiltroGerarBtn"><span id="geradorFiltroGerarLabel">Gerar jogos</span></button>
       </div>
     </div>
 
     <div id="geradorFiltroTabPanelJogos" style="display:none;">
       <div style="font-size:13px;font-weight:700;margin-bottom:9px;">Jogos gerados</div>
-      <div class="spinner" id="geradorFiltroSpinner" style="display:none;">Calculando…</div>
       <div id="geradorFiltroResultado"></div>
     </div>
   </div>
@@ -9211,6 +9221,7 @@ function abrirGeradorLoteria(){
     btn.addEventListener('click', ()=> abrirGeradorFiltro(btn.dataset.code));
   });
   document.getElementById('overlayGeradorLoteria').classList.add('show');
+  document.getElementById('overlayGeradorLoteria').scrollTop=0;
   resetScroll();
 }
 
@@ -9249,6 +9260,7 @@ function abrirGeradorFiltro(code){
   }
   gfcInicializar(geradorGameAtual);
   document.getElementById('overlayGeradorFiltro').classList.add('show');
+  document.getElementById('overlayGeradorFiltro').scrollTop=0;
   resetScroll();
   carregarUltimoResultadoGerador(geradorGameAtual);
 }
@@ -9389,6 +9401,7 @@ function gfcMostrarTab(tab){
   const btnJogos = document.getElementById('geradorFiltroTabJogos');
   const ativa = { background:'#4C1D95', color:'#fff' };
   const inativa = { background:'#fff', color:'#4C1D95' };
+  const mudou=painelJogos.style.display!==(tab==='jogos'?'block':'none');
   if(tab === 'jogos'){
     painelConfig.style.display = 'none';
     painelJogos.style.display = 'block';
@@ -9400,6 +9413,7 @@ function gfcMostrarTab(tab){
     Object.assign(btnConfig.style, ativa);
     Object.assign(btnJogos.style, inativa);
   }
+  if(mudou)document.getElementById('overlayGeradorFiltro').scrollTop=0;
 }
 // Blindagem das abas internas do Fechamento personalizado: impede que o toque
 // atravesse o overlay e acione a barra inferior (principalmente o botão Jogos).
@@ -9465,14 +9479,12 @@ document.getElementById('geradorFiltroGerarBtn').addEventListener('click', async
   const qtdConcursos = 10;
 
   const btn = document.getElementById('geradorFiltroGerarBtn');
-  const btnSpinner = document.getElementById('geradorFiltroGerarSpinner');
-  const spinner = document.getElementById('geradorFiltroSpinner');
+  const rotulo = document.getElementById('geradorFiltroGerarLabel');
+  const alerta = document.getElementById('gfcFiltroAlerta');
   const out = document.getElementById('geradorFiltroResultado');
   btn.disabled = true;
-  if(btnSpinner) btnSpinner.style.display = 'inline-block';
-  spinner.style.display = 'block';
-  out.innerHTML = '';
-  gfcMostrarTab('jogos');
+  btn.setAttribute('aria-busy','true');
+  rotulo.textContent='Calculando…';
 
   try{
     const min = g.range.min, max = g.range.max;
@@ -9548,7 +9560,8 @@ document.getElementById('geradorFiltroGerarBtn').addEventListener('click', async
     });
     if(geradorGameAtual!==g || !document.getElementById('overlayGeradorFiltro').classList.contains('show'))return;
     if(!jogos.length){
-      out.innerHTML='<div class="res-error">Nenhum jogo encontrado com esses filtros. Ajuste as repetidas ou outro filtro e tente de novo.</div>';
+      alerta.textContent='Nenhum jogo encontrado com esses filtros. Ajuste as repetidas ou outro filtro e tente de novo.';
+      alerta.classList.add('ativo');
       return;
     }
 
@@ -9563,11 +9576,14 @@ document.getElementById('geradorFiltroGerarBtn').addEventListener('click', async
     }
   }catch(e){
     console.error('gerador multi-loteria falhou:', e);
-    out.innerHTML = `<div class="res-error">Não foi possível calcular agora.<br>Verifique sua internet e toque em "GERAR" pra tentar de novo.<br><span style="font-size:11px;opacity:.8;">${(e && e.message) ? e.message : ''}</span></div>`;
+    if(geradorGameAtual===g && document.getElementById('overlayGeradorFiltro').classList.contains('show')){
+      alerta.textContent=e.message || 'Não foi possível calcular agora. Verifique sua internet e tente novamente.';
+      alerta.classList.add('ativo');
+    }
   }finally{
-    btn.disabled = false;
-    if(btnSpinner) btnSpinner.style.display = 'none';
-    spinner.style.display = 'none';
+    btn.disabled=false;
+    btn.removeAttribute('aria-busy');
+    rotulo.textContent='Gerar jogos';
   }
 });
 
@@ -9734,7 +9750,7 @@ function renderGeradorResultado(g, jogos, maisAtrasadas, maisSairam, totalConcur
       <div id="geradorOportunidades" style="margin-top:7px;border:1px solid #EFE7F7;border-radius:10px;overflow:hidden;background:#FCFAFF;${conferindo ? '' : 'display:none;'}"><div style="padding:5px 7px;background:#F6F0FC;font-family:'Baloo 2',sans-serif;font-size:11px;font-weight:800;color:#7E22CE;">🏆 Oportunidades de premiação</div>${oportunidadesHtml}</div>
     </div>
     <div style="display:flex;gap:8px;margin-bottom:12px;">
-      <button id="geradorLimparBtn" class="download-btn" style="display:block;flex:1;margin-top:0;padding:7px;font-size:12px;background:#fff;color:#B91C1C;border:1.5px solid #B91C1C;"><span id="geradorLimparSpinner" style="display:none;width:11px;height:11px;border:2px solid rgba(185,28,28,.35);border-top-color:#B91C1C;border-radius:50%;margin-right:6px;vertical-align:middle;animation:girarBtn .6s linear infinite;"></span><span id="geradorLimparLabel">Limpar jogos</span></button>
+      <button id="geradorLimparBtn" class="download-btn" style="display:block;flex:1;margin-top:0;padding:7px;font-size:12px;background:#fff;color:#B91C1C;border:1.5px solid #B91C1C;"><span id="geradorLimparLabel">Limpar jogos</span></button>
       <a id="geradorJogarOnlineBtn" class="download-btn" href="https://loterias.caixa.gov.br/Paginas/${g.officialSlug}.aspx" target="_blank" rel="noopener" style="display:block;flex:1;margin-top:0;padding:7px;font-size:12px;text-align:center;text-decoration:none;box-sizing:border-box;">Jogar online</a>
     </div>
     <div id="geradorListaJogos"></div>
@@ -9758,18 +9774,11 @@ function renderGeradorResultado(g, jogos, maisAtrasadas, maisSairam, totalConcur
   // Jogos gerados aparecem no painel; a aba Meus jogos salvos lista apenas os salvos com nome.
   gfcMostrarTab('jogos');
 
-  document.getElementById('geradorLimparBtn').addEventListener('click', function(){
-    const limparBtn = this;
-    const limparSpinner = document.getElementById('geradorLimparSpinner');
-    limparBtn.disabled = true;
-    if(limparSpinner) limparSpinner.style.display = 'inline-block';
-    setTimeout(()=>{
-      out.innerHTML = '';
-      geradorUltimoJogosCtx = null;
-      limparGeradorEstado(g.code);
-      // Os jogos salvos permanecem acessíveis na aba própria.
-      gfcMostrarTab('config');
-    }, 350);
+  document.getElementById('geradorLimparBtn').addEventListener('click', ()=>{
+    geradorUltimoJogosCtx=null;
+    limparGeradorEstado(g.code);
+    gfcMostrarTab('config');
+    out.replaceChildren();
   });
 }
 
