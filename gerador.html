@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#f6f6ed">
 <meta name="thor-gerador-build" content="v410">
 <title>Gerador de Palpites</title>
-<link rel="stylesheet" href="./gerador-claro-v410.css">
+<link rel="stylesheet" href="./gerador-claro-v410.css?v=411">
 </head>
 <body>
 <header class="head">
@@ -25,8 +25,7 @@
     <div id="menu" role="group" aria-labelledby="tituloLoteria"></div>
     <input id="lot" type="hidden">
   </section>
-  <section class="painel">
-    <h2>02 Monte seus jogos</h2>
+  <section class="painel painel-montagem" aria-label="Monte seus jogos">
     <div class="campos">
       <div>
         <label for="qtdDezenas">🎲 Dezenas por jogo</label>
@@ -37,22 +36,27 @@
         <label for="qtdJogos">🎲 Quantidade de jogos (1 a 1000)</label>
         <input id="qtdJogos" type="number" inputmode="numeric" min="1" max="1000" value="30">
       </div>
+      <div>
+        <label for="conc">📊 Base de análise — concursos anteriores (3 a 100)</label>
+        <input id="conc" type="number" inputmode="numeric" min="3" max="100" value="10">
+      </div>
     </div>
-    <label for="conc">📊 Base de análise — concursos anteriores (3 a 100)</label>
-    <input id="conc" type="number" inputmode="numeric" min="3" max="100" value="10" aria-describedby="ajudaBase">
-    <p id="ajudaBase" class="ajuda">A análise consulta concursos anteriores disponíveis e compara padrões, atrasos e desempenho histórico.</p>
-    <p id="tituloTipo" class="rotulo">🟢 Tipo de palpite</p>
-    <div class="tipos" id="tipos" role="group" aria-labelledby="tituloTipo">
-      <button type="button" data-mode="sequential" aria-pressed="true">⚙ Sequencial</button>
-      <button type="button" data-mode="random" aria-pressed="false">⚒ Aleatório</button>
-      <button type="button" data-mode="balanced" aria-pressed="false">▥ Equilibrado</button>
+    <div class="painel-tipos">
+      <p id="tituloTipo" class="rotulo">🟢 Tipo de palpite</p>
+      <div class="tipos" id="tipos" role="group" aria-labelledby="tituloTipo">
+        <button type="button" data-mode="sequential" aria-pressed="true">⚙ Sequencial</button>
+        <button type="button" data-mode="random" aria-pressed="false">⚒ Aleatório</button>
+        <button type="button" data-mode="balanced" aria-pressed="false">▥ Equilibrado</button>
+      </div>
     </div>
-    <button id="gerar" class="primario" type="button">Gerar jogos ⟶</button>
+  </section>
+  <section class="painel painel-acoes" aria-label="Ações dos jogos">
     <div class="acoes">
-      <button id="salvar" type="button" disabled>Salvar</button>
-      <button id="compartilhar" type="button" disabled>Compartilhar</button>
-      <button id="copiar" type="button" disabled>Copiar</button>
-      <button id="limpar" type="button" disabled>Limpar</button>
+      <button id="gerar" type="button">🚀 Gerar jogos</button>
+      <button id="salvar" type="button" disabled>💾 Salvar</button>
+      <button id="limpar" type="button" disabled>🗑 Limpar</button>
+      <button id="compartilhar" type="button" disabled>📲 Compartilhar jogos</button>
+      <button id="copiar" type="button" disabled>▣ Copiar todos</button>
     </div>
     <p id="status" role="status"></p>
   </section>
@@ -71,7 +75,7 @@
   </section>
 </main>
 <script src="./thor-historico-loterias.js?v=thor-v179"></script>
-<script src="./gerador-claro-v410.js"></script>
+<script src="./gerador-claro-v410.js?v=411"></script>
 <script src="./gerador-padroes-avancados.js?v=thor7-v3-84"></script>
 <script src="./gerador-minimo-87.js?v=thor-v410"></script>
 </body>

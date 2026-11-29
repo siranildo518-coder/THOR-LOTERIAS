@@ -36,21 +36,86 @@ button:disabled { color: #7c8076; cursor: default; }
 #menu [data-key="timemania"] { --tom: #eef4e5; --ponto: #28985b; }
 #menu [data-key="duplasena"] { --tom: #faedf0; --ponto: #bd454f; }
 #menu [data-key="supersete"] { --tom: #f0f5e4; --ponto: #739f37; }
-#menu [aria-pressed="true"], .primario { color: #fff; background: var(--acao); border-color: var(--acao); }
+#menu [aria-pressed="true"] { color: #fff; background: var(--acao); border-color: var(--acao); }
 #menu [aria-pressed="true"]::before { background: #e9fbef; }
-.campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 3vw, 18px); margin-bottom: 13px; }
-.campos > div { display: flex; flex-direction: column; }
-.campos input { margin-top: auto; }
-label, .rotulo { display: block; font-size: clamp(.72rem, 2.9vw, 1rem); font-weight: 700; margin: 0 0 7px; }
-small, .ajuda { color: #596b5f; font-size: clamp(.68rem, 2.6vw, .88rem); line-height: 1.4; }
-small { margin: -3px 0 8px; }
-input:not([type="hidden"]) { width: 100%; min-width: 0; min-height: 37px; padding: 5px 10px; border: 1px solid var(--borda); border-radius: 11px; background: var(--papel); color: var(--verde); font-size: clamp(1rem, 4vw, 1.28rem); font-weight: 700; }
-.ajuda { margin: 7px 0 15px; }
-.tipos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.tipos button, .navegacao button { background: #f4f4ed; }
-.tipos [aria-pressed="true"] { background: #e4f0e5; border-color: #8ea796; }
-.primario { width: 100%; margin: 12px 0 10px; min-height: 40px; font-size: 1rem; }
-.primario:disabled { color: white; opacity: .72; }
+.painel-montagem, .painel-acoes {
+  border-color: #b4ab8b;
+  background: linear-gradient(#fafbf8, #e4e7e6);
+  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 6px #daddda, 0 2px 4px #3b40282b;
+  padding: clamp(10px, 2.6vw, 17px);
+}
+.campos, .tipos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(5px, 1.4vw, 11px);
+}
+.campos > div, .painel-tipos {
+  border: 1px solid #a8a9a6;
+  border-radius: clamp(12px, 2.7vw, 19px);
+  box-shadow: inset 0 0 0 2px #fff, 0 2px 3px #25262230;
+}
+.campos > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(6px, 1.9vw, 13px);
+  background: linear-gradient(145deg, #f3f4f4, #dfe1e2 58%, #f6f6f6);
+}
+label, .rotulo {
+  display: block;
+  margin: 0 0 6px;
+  color: #252529;
+  font-size: clamp(.68rem, 2.8vw, .95rem);
+  font-weight: 800;
+}
+small { margin: -2px 0 8px; color: #48484a; font-size: clamp(.63rem, 2.4vw, .8rem); }
+.campos input {
+  width: 100%;
+  min-width: 0;
+  min-height: clamp(36px, 8vw, 53px);
+  margin-top: auto;
+  padding: 6px 9px;
+  border: 1px solid #9b9ba2;
+  border-radius: 10px;
+  color: #202025;
+  background: linear-gradient(#fff, #e6e6e8);
+  box-shadow: inset 0 1px 3px #3a374730;
+  font-size: clamp(1.06rem, 4.2vw, 1.65rem);
+  font-weight: 800;
+}
+.painel-tipos { margin-top: 9px; padding: clamp(8px, 2vw, 12px); background: linear-gradient(110deg, #f8efda, #fbfaf2); }
+.tipos button, #copiar {
+  min-height: 43px;
+  color: #343039;
+  border-color: #b7b0bf;
+  background: linear-gradient(#fff, #dcdbe2);
+  box-shadow: inset 0 -2px 3px #55536531, 0 2px 3px #46405233;
+}
+.tipos [aria-pressed="true"], #gerar { --superior: #9352b9; --inferior: #321144; }
+.tipos [aria-pressed="true"], .acoes button:not(#copiar) {
+  color: #fff;
+  background: linear-gradient(var(--superior), var(--inferior));
+  text-shadow: 0 1px 2px #15101975;
+}
+.acoes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.acoes button:not(#copiar) {
+  min-height: clamp(44px, 9vw, 59px);
+  border: 3px double #ece0a8;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px #9a8754, inset 0 2px 3px #fff6, inset 0 -2px 3px #1b151947;
+  text-transform: uppercase;
+  font-size: clamp(.56rem, 2.25vw, .79rem);
+  padding-inline: 2px;
+}
+#salvar { --superior: #4f8293; --inferior: #132e3a; }
+#limpar { --superior: #e86e87; --inferior: #820f30; }
+#compartilhar { --superior: #dfb94f; --inferior: #735409; }
+#copiar { grid-column: 1 / -1; text-transform: uppercase; }
+.acoes button:disabled { opacity: .82; }
+.navegacao button { background: #f4f4ed; }
+@media (max-width: 359px) {
+  .acoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 #status { margin: 8px 0 0; color: var(--verde); font-size: .8rem; }
 #status:empty { display: none; }
 .resultado h2 { font: 700 clamp(.8rem, 3vw, 1rem)/1.3 Arial, sans-serif; text-transform: uppercase; }

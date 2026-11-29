@@ -172,6 +172,7 @@ function lerLimite(id, minimo, maximo, padrao) {
 $('gerar').onclick = async () => {
   const key = $('lot').value;
   const botao = $('gerar');
+  const rotulo = botao.textContent;
   if (!key || botao.disabled) return;
 
   const loteria = cfg[key];
@@ -226,7 +227,7 @@ $('gerar').onclick = async () => {
     $('status').textContent = 'Não foi possível carregar o histórico agora. Tente novamente.';
   } finally {
     for (const controle of controles) controle.disabled = false;
-    botao.textContent = 'Gerar jogos ⟶';
+    botao.textContent = rotulo;
   }
 };
 
