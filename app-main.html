@@ -296,7 +296,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v416-fechamento'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v417-fechamento'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4074,6 +4074,7 @@ html body #overlayGeradorFiltro #geradorFiltroResultado .gerador-jogo-ball.fixa-
   overflow-anchor: none;
   overscroll-behavior: none;
 }
+#overlayGeradorFiltro #geradorFiltroAnalise { min-height: 88px; }
 </style><style id="jogosCartoesV347">
 html body #overlayGeradorFiltro #geradorFiltroResultado .gerador-jogo-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:start!important;gap:7px!important;padding:8px!important}
 html body #overlayGeradorFiltro #geradorFiltroResultado .tp-game-number{grid-column:1;grid-row:1;justify-self:start;font-size:15px!important;color:#ffe373!important;background:#171717;border-radius:8px;padding:4px 9px;width:auto!important}
@@ -4508,7 +4509,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V416 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V417 · Base V240</span></footer>
 </div>
 
   <div class="contatos-conteudo">
@@ -5717,6 +5718,8 @@ body:has(#overlayListaResultados.show) #resultsSection{
     <div style="margin-top:4px;margin-bottom:14px;">
       <button type="button" id="gfcSalvarJogosTopo" style="display:block;width:100%;padding:9px;border-radius:8px;border:1.5px solid #16834d;background:linear-gradient(#35c679,#087c45);color:#fff;font-family:Arial,sans-serif;font-weight:700;font-size:11px;cursor:pointer;">Salvar jogos</button>
     </div>
+
+    <button type="button" id="gfcVerJogosGerados" class="download-btn" style="display:none;margin:0 0 12px;">Ver jogos gerados</button>
 
     <div id="geradorFiltroTabPanelConfig">
       <div class="gfc-dark-card" id="geradorFiltroConfigAvancada">
@@ -8255,7 +8258,10 @@ async function gfcBuscarHistorico(g,numeros){
     if(cache)return cache;
     try{
       const local=thorNormalizarHome(g,await window.ThorHistorico?.obter(g.altSlug,numero));
-      if(local?.concurso===numero)return local;
+      if(local?.concurso===numero){
+        CONCURSO_CACHE_LOTERIA.set(chaveCacheConcurso(g,numero),local);
+        return local;
+      }
     }catch(_){}
     return fetchConcursoLoteria(g,numero).catch(()=>null);
   }));
@@ -8407,7 +8413,7 @@ function resumoPremiacaoGerador(code){
   return `<div style="font-family:'Baloo 2',sans-serif;font-size:10.5px;line-height:1.25;color:#4C1D95;"><strong>🏆 Faixas de premiação:</strong> ${texto}${extra}</div>`;
 }
 
-let geradorUltimoResultado = null; // {gameCode, concurso, dezenas:Set} — resultado oficial mostrado agora no card
+let geradorUltimoResultado = null; // Resultado oficial exibido, com as dezenas e os dados originais.
 let geradorUltimoJogosCtx = null;  // dados dos últimos 50 jogos gerados, pra re-conferir quando o resultado oficial mudar (Anterior/Próximo)
 
 // ---------- salva os jogos gerados no aparelho, por loteria, pra continuarem lá
@@ -8473,28 +8479,27 @@ function abrirGeradorFiltro(code){
   if(drawerOv) drawerOv.classList.remove('show');
   document.getElementById('geradorFiltroTitulo').textContent = geradorGameAtual.nome;
 
-  const estadoSalvo = carregarGeradorEstado(geradorGameAtual.code);
-  if(estadoSalvo && Array.isArray(estadoSalvo.jogos) && estadoSalvo.jogos.length){
-    geradorUltimoJogosCtx = {
-      g: geradorGameAtual, jogos: estadoSalvo.jogos,
-      maisAtrasadas: estadoSalvo.maisAtrasadas||[], maisSairam: estadoSalvo.maisSairam||[],
-      totalConcursos: estadoSalvo.totalConcursos||0, numeroUltimo: estadoSalvo.numeroUltimo||0,
-      baseRepetidas: estadoSalvo.baseRepetidas||[], concursoBase: estadoSalvo.concursoBase||0, conferidoConcurso:null,
-      depSize: estadoSalvo.depSize||0
-    };
-    renderGeradorResultado(geradorGameAtual, estadoSalvo.jogos, estadoSalvo.maisAtrasadas||[],
-      estadoSalvo.maisSairam||[], estadoSalvo.totalConcursos||0, estadoSalvo.numeroUltimo||0, estadoSalvo.depSize||0);
-  } else {
-    document.getElementById('geradorFiltroResultado').innerHTML = '';
-    document.getElementById('geradorFiltroTabJogos').textContent = 'Meus jogos salvos';
-    gfcMostrarTab('config');
-    geradorUltimoJogosCtx = null;
-  }
+  const painel=document.getElementById('overlayGeradorFiltro');
+  window.thorAplicarTopoFechamento?.();
+  geradorUltimoResultado=null;
+  geradorUltimoJogosCtx=null;
+  geradorConferenciaToken++;
+  document.getElementById('geradorFiltroResultado').replaceChildren();
+  document.getElementById('geradorFiltroUltimoResultado').replaceChildren();
+  document.getElementById('geradorFiltroTabJogos').textContent='Meus jogos salvos';
   gfcInicializar(geradorGameAtual);
-  document.getElementById('overlayGeradorFiltro').classList.add('show');
-  document.getElementById('overlayGeradorFiltro').scrollTop=0;
-  resetScroll();
+
+  const estadoSalvo=carregarGeradorEstado(geradorGameAtual.code);
+  const jogosSalvos=Array.isArray(estadoSalvo?.jogos)
+    ? estadoSalvo.jogos.filter(jogo=>Array.isArray(jogo)&&jogo.length&&jogo.every(Number.isInteger))
+    : [];
+  if(jogosSalvos.length){
+    geradorUltimoJogosCtx={...estadoSalvo,g:geradorGameAtual,jogos:jogosSalvos,conferidoConcurso:null};
+  }
+  gfcMostrarTab('config');
   carregarUltimoResultadoGerador(geradorGameAtual);
+  painel.scrollTop=0;
+  painel.classList.add('show');
 }
 
 // Fonte padrão única: reaproveita exatamente a leitura do último resultado usada em Combinações.
@@ -8523,9 +8528,19 @@ async function buscarUltimoComoCombinacoes(g){
 async function carregarUltimoResultadoGerador(g, concurso){
   const box = document.getElementById('geradorFiltroUltimoResultado');
   if(!box) return;
-  const cacheImediato = obterConcursoCache(g, concurso);
+  const cacheImediato = concurso
+    ? obterConcursoCache(g,concurso)
+    : thorNormalizarHome(g,homeCache[g.slug]||THOR_RESULTADOS_ATUAIS.get(g.code));
   if(cacheImediato){
-    renderUltimoResultadoGerador(g, cacheImediato);
+    renderUltimoResultadoGerador(g,cacheImediato);
+    if(!concurso){
+      thorHomeResultadoAtual(g).then(data=>{
+        if(geradorGameAtual!==g || geradorUltimoResultado?.concurso!==cacheImediato.concurso) return;
+        if(Number(data?.concurso)>cacheImediato.concurso && !document.getElementById('geradorFiltroGerarBtn').disabled){
+          renderUltimoResultadoGerador(g,data);
+        }
+      }).catch(()=>{});
+    }
     return;
   }
   box.innerHTML = `<div class="res-loading">Buscando ${concurso ? 'concurso Nº '+concurso : 'o último resultado'} de ${g.nome}…</div>`;
@@ -8586,9 +8601,6 @@ function renderUltimoResultadoGerador(g, data){
   const btnProx = document.getElementById('geradorResProximo');
   if(btnProx) btnProx.addEventListener('click', ()=> abrirConcursoRapido(Number(data.concurso)+1));
 
-  // Pré-carrega os concursos vizinhos enquanto o usuário olha a tela.
-  // Assim os botões Anterior/Próximo normalmente não precisam esperar a rede.
-  fetchConcursoLoteria(g, data.concurso-1).catch(()=>{});
   fetchConcursoLoteria(g, data.concurso+1).then(prox=>{
     if(prox && prox.concurso){
       const n=Number(prox.concurso);
@@ -8599,7 +8611,8 @@ function renderUltimoResultadoGerador(g, data){
   // guarda o resultado oficial mostrado agora e, se já existem 50 jogos gerados pra essa
   // mesma loteria, re-confere eles na hora contra esse resultado (inclusive ao navegar
   // Anterior/Próximo pra um concurso diferente)
-  geradorUltimoResultado = { gameCode: g.code, concurso: data.concurso, dezenas: new Set(nums) };
+  CONCURSO_CACHE_LOTERIA.set(chaveCacheConcurso(g,data.concurso),data);
+  geradorUltimoResultado={gameCode:g.code,concurso:data.concurso,dezenas:new Set(nums),dados:data};
   if(geradorUltimoJogosCtx && geradorUltimoJogosCtx.g.code === g.code){
     // Confere os jogos em qualquer concurso diferente do usado para gerar os palpites.
     // Ao voltar ao concurso-base, mostra novamente a quantidade de repetidas.
@@ -8608,14 +8621,15 @@ function renderUltimoResultadoGerador(g, data){
     atualizarConferenciaGeradorLeve(geradorUltimoJogosCtx.g, geradorUltimoJogosCtx.jogos);
   }
 
-  // mostra logo abaixo do sorteio, automaticamente, as dezenas repetidas em relação ao concurso anterior
-  const analiseEl = document.getElementById('geradorFiltroAnalise');
-  if(analiseEl) analiseEl.innerHTML = '';
-  fetchConcursoLoteria(g, data.concurso-1).then(anteriorData=>{
-    if(!geradorGameAtual || geradorGameAtual.code !== g.code) return;
-    if(!geradorUltimoResultado || geradorUltimoResultado.concurso !== data.concurso) return; // usuário já navegou pra outro concurso
-    renderGeradorAnalise(g, data, anteriorData, 0, 0, 0, [], []);
-  }).catch(()=>{});
+  const anterior=obterConcursoCache(g,data.concurso-1);
+  if(anterior)renderGeradorAnalise(g,data,anterior,0,0,0,[],[]);
+  else{
+    document.getElementById('geradorFiltroAnalise').innerHTML='<p class="res-loading">Consultando o concurso anterior…</p>';
+    gfcBuscarHistorico(g,[data.concurso-1]).then(([anteriorData])=>{
+      if(geradorGameAtual!==g || geradorUltimoResultado?.dados!==data)return;
+      renderGeradorAnalise(g,data,anteriorData,0,0,0,[],[]);
+    }).catch(()=>{});
+  }
 }
 
 document.getElementById('geradorLoteriaVoltar').addEventListener('click', ()=>{
@@ -8645,6 +8659,7 @@ function gfcMostrarTab(tab){
     Object.assign(btnConfig.style, ativa);
     Object.assign(btnJogos.style, inativa);
   }
+  document.getElementById('gfcVerJogosGerados').style.display=tab==='config'&&geradorUltimoJogosCtx?.jogos.length?'block':'none';
   if(mudou)document.getElementById('overlayGeradorFiltro').scrollTop=0;
 }
 // Blindagem das abas internas do Fechamento personalizado: impede que o toque
@@ -8664,6 +8679,11 @@ document.getElementById('geradorFiltroTabConfig').addEventListener('click', (e)=
   e.preventDefault();
   e.stopPropagation();
   gfcMostrarTab('config');
+});
+document.getElementById('gfcVerJogosGerados').addEventListener('click',()=>{
+  const ctx=geradorUltimoJogosCtx;
+  if(ctx?.g!==geradorGameAtual || !ctx.jogos.length)return;
+  renderGeradorResultado(ctx.g,ctx.jogos,ctx.maisAtrasadas,ctx.maisSairam,ctx.totalConcursos,ctx.numeroUltimo,ctx.depSize);
 });
 document.getElementById('geradorFiltroTabJogos').addEventListener('click', (e)=>{
   e.preventDefault();e.stopPropagation();
@@ -8720,12 +8740,9 @@ document.getElementById('geradorFiltroGerarBtn').addEventListener('click', async
 
   try{
     const min = g.range.min, max = g.range.max;
-    // "ultimo" aqui é o concurso ATUAL — usado só pra exibir na tela (título, "concurso X"),
-    // nunca entra como base de cálculo/geração dos jogos.
-    const concursoEscolhido = geradorUltimoResultado?.gameCode===g.code ? Number(geradorUltimoResultado.concurso) : null;
-    const ultimo = await fetchConcursoLoteria(g, concursoEscolhido||undefined);
-    if(concursoEscolhido && Number(ultimo?.concurso)!==concursoEscolhido) throw new Error('O concurso escolhido ainda não está disponível');
-    if(!ultimo || !ultimo.concurso || !Array.isArray(ultimo.dezenas)) throw new Error('resposta inválida da API');
+    const resultadoExibido=geradorUltimoResultado?.gameCode===g.code?geradorUltimoResultado.dados:null;
+    const ultimo=resultadoExibido||await fetchConcursoLoteria(g);
+    if(!ultimo?.concurso || !Array.isArray(ultimo.dezenas))throw new Error('Resultado oficial indisponível. Tente novamente.');
     const numeroUltimo = ultimo.concurso;
 
     // janela de concursos ANTERIORES ao atual (nunca inclui numeroUltimo)
@@ -8809,6 +8826,7 @@ document.getElementById('geradorFiltroGerarBtn').addEventListener('click', async
   }catch(e){
     console.error('gerador multi-loteria falhou:', e);
     if(geradorGameAtual===g && document.getElementById('overlayGeradorFiltro').classList.contains('show')){
+      gfcMostrarTab('config');
       alerta.textContent=e.message || 'Não foi possível calcular agora. Verifique sua internet e tente novamente.';
       alerta.classList.add('ativo');
     }
@@ -17165,7 +17183,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 @keyframes thorAtualizarLaranjaV309{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
 #drawer #menuSairLogin{background:linear-gradient(160deg,#9d122f,#360619 65%,#180710)!important;border:1px solid #ff456899!important;box-shadow:inset 0 2px 6px #ff9ab866,0 0 12px #ff224477!important;margin-top:12px!important;margin-bottom:8px!important}
 #drawer #thorDrawerCreditos{margin-top:0!important;flex-shrink:0!important;background:transparent!important;border:0!important;color:#d9d8ed!important;padding:15px 10px calc(25px + env(safe-area-inset-bottom,0px))!important;font-size:12px!important}
-</style><script src="./calculadora-probabilidade-v331.js?v=thor7-v3-84"></script><script src="./calculadora-probabilidade-v336.js?v=thor7-v3-84"></script><script src="./fechamento-visual-v327.js?v=thor7-v3-84"></script><script src="./fechamento-detalhe-v328.js?v=thor7-v3-84"></script><script src="./fechamento-resultados-v330.js?v=thor7-v3-84"></script><script src="./gerador-palpites.js?v=thor7-v3-84"></script><script src="./resultados-auto-thor4.js?v=compartilhar-oficiais-20261022"></script><script src="./remover-conferidor-c3.js?v=thor7-oficial-c8"></script><script src="./exportar-jogos-oficial-c8.js?v=thor-v414-lotes"></script><script>(function(){function montarTopoHome(){var h=document.querySelector('#overlayListaResultados .home-header');if(!h||document.getElementById('thorHomeTopoImg'))return;h.innerHTML='<img id="thorHomeTopoImg" src="./thor-home-topo-v408.webp" alt="THOR LOTERIAS">'}function ligarEscolha(){var b=document.getElementById('btnEscolhaPraMim');if(!b)return;b.removeAttribute('data-home-target');b.onclick=function(e){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();location.href='./gerador.html?v=thor7-v315-salvar-lotomania-00-1910'}}function montarJogos(){if(document.getElementById('thorJogosBranco'))return;var tela=document.createElement('div');tela.id='thorJogosBranco';tela.innerHTML='<div id="thorJogosTopo"><img loading="lazy" id="thorJogosTopoImg" src="./thor-jogos-oficiais-topo.jpg" alt="THOR LOTERIAS"></div><div id="thorJogosConteudo"><div id="thorJogosLoterias"><button class="thorJogoLoteria ativa" type="button">Mega-Sena</button><button class="thorJogoLoteria" type="button">Lotofácil</button><button class="thorJogoLoteria" type="button">Quina</button><button class="thorJogoLoteria" type="button">Dia de Sorte</button><button class="thorJogoLoteria" type="button">Lotomania</button><button class="thorJogoLoteria" type="button">Super Sete</button><button class="thorJogoLoteria" type="button">Timemania</button><button class="thorJogoLoteria" type="button">Dupla Sena</button></div></div>';document.body.appendChild(tela);window.addEventListener('popstate',function(){tela.classList.remove('ativo')});tela.querySelectorAll('.thorJogoLoteria').forEach(function(b){b.onclick=function(){tela.querySelectorAll('.thorJogoLoteria').forEach(function(x){x.classList.remove('ativa')});b.classList.add('ativa')}});document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('button,a,[role="button"],.hs-item,.home-feature-card'):null;if(!a||tela.contains(a))return;var txt=(a.textContent||'').replace(/\s+/g,' ').trim();var side=a.matches&&a.matches('#homeSideNav .hs-item:last-child');if(txt==='Jogos'||/^Jogos\s/i.test(txt)||txt==='JOGOS OFICIAIS'||side){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();tela.classList.add('ativo');try{history.pushState({thorJogos:true},'',location.href)}catch(_){}}},true)}function revelar(){var h=document.getElementById('homeHero');if(!h)return false;document.documentElement.classList.add('thor-home-pronta');return true}function iniciar(){ligarEscolha();montarJogos()}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar,{once:true});else iniciar();if(!revelar()){var o=new MutationObserver(function(){ligarEscolha();montarJogos();if(revelar())o.disconnect()});o.observe(document.documentElement,{childList:true,subtree:true,characterData:true});setTimeout(function(){document.documentElement.classList.add('thor-home-pronta');o.disconnect()},8000)}})();</script>
+</style><script src="./calculadora-probabilidade-v331.js?v=thor7-v3-84"></script><script src="./calculadora-probabilidade-v336.js?v=thor7-v3-84"></script><script src="./fechamento-visual-v327.js?v=thor7-v3-84"></script><script src="./fechamento-detalhe-v328.js?v=thor7-v3-84"></script><script src="./fechamento-resultados-v330.js?v=thor-v417"></script><script src="./gerador-palpites.js?v=thor7-v3-84"></script><script src="./resultados-auto-thor4.js?v=compartilhar-oficiais-20261022"></script><script src="./remover-conferidor-c3.js?v=thor7-oficial-c8"></script><script src="./exportar-jogos-oficial-c8.js?v=thor-v414-lotes"></script><script>(function(){function montarTopoHome(){var h=document.querySelector('#overlayListaResultados .home-header');if(!h||document.getElementById('thorHomeTopoImg'))return;h.innerHTML='<img id="thorHomeTopoImg" src="./thor-home-topo-v408.webp" alt="THOR LOTERIAS">'}function ligarEscolha(){var b=document.getElementById('btnEscolhaPraMim');if(!b)return;b.removeAttribute('data-home-target');b.onclick=function(e){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();location.href='./gerador.html?v=thor7-v315-salvar-lotomania-00-1910'}}function montarJogos(){if(document.getElementById('thorJogosBranco'))return;var tela=document.createElement('div');tela.id='thorJogosBranco';tela.innerHTML='<div id="thorJogosTopo"><img loading="lazy" id="thorJogosTopoImg" src="./thor-jogos-oficiais-topo.jpg" alt="THOR LOTERIAS"></div><div id="thorJogosConteudo"><div id="thorJogosLoterias"><button class="thorJogoLoteria ativa" type="button">Mega-Sena</button><button class="thorJogoLoteria" type="button">Lotofácil</button><button class="thorJogoLoteria" type="button">Quina</button><button class="thorJogoLoteria" type="button">Dia de Sorte</button><button class="thorJogoLoteria" type="button">Lotomania</button><button class="thorJogoLoteria" type="button">Super Sete</button><button class="thorJogoLoteria" type="button">Timemania</button><button class="thorJogoLoteria" type="button">Dupla Sena</button></div></div>';document.body.appendChild(tela);window.addEventListener('popstate',function(){tela.classList.remove('ativo')});tela.querySelectorAll('.thorJogoLoteria').forEach(function(b){b.onclick=function(){tela.querySelectorAll('.thorJogoLoteria').forEach(function(x){x.classList.remove('ativa')});b.classList.add('ativa')}});document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('button,a,[role="button"],.hs-item,.home-feature-card'):null;if(!a||tela.contains(a))return;var txt=(a.textContent||'').replace(/\s+/g,' ').trim();var side=a.matches&&a.matches('#homeSideNav .hs-item:last-child');if(txt==='Jogos'||/^Jogos\s/i.test(txt)||txt==='JOGOS OFICIAIS'||side){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();tela.classList.add('ativo');try{history.pushState({thorJogos:true},'',location.href)}catch(_){}}},true)}function revelar(){var h=document.getElementById('homeHero');if(!h)return false;document.documentElement.classList.add('thor-home-pronta');return true}function iniciar(){ligarEscolha();montarJogos()}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar,{once:true});else iniciar();if(!revelar()){var o=new MutationObserver(function(){ligarEscolha();montarJogos();if(revelar())o.disconnect()});o.observe(document.documentElement,{childList:true,subtree:true,characterData:true});setTimeout(function(){document.documentElement.classList.add('thor-home-pronta');o.disconnect()},8000)}})();</script>
 
 <script id="qfZoomScriptV340">
 (function(){
