@@ -123,10 +123,49 @@ small { margin: -2px 0 8px; color: #48484a; font-size: clamp(.63rem, 2.4vw, .8re
 #concursoOficial { margin: 0; color: var(--verde); font-weight: 700; font-size: clamp(.8rem, 4vw, 1.15rem); }
 .balls { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
 .ball { display: grid; place-items: center; min-width: 27px; min-height: 27px; padding: 3px; border-radius: 50%; background: #e4f0e5; color: var(--verde); font-size: .76rem; font-weight: 700; }
-.game { border-top: 1px solid #dedfd6; padding: 10px 0; }
-.line { display: flex; align-items: center; justify-content: space-between; color: var(--verde); }
-.pct { color: var(--acao); font-weight: 700; }
-.copy-game { margin-top: 8px; padding-inline: 10px; }
+#palpites {
+  border: 0;
+  padding: clamp(5px, 2vw, 12px);
+  background: #fff8d8;
+}
+#palpites > h2 { margin: 5px 0 11px; color: #432456; }
+#out { display: grid; gap: 12px; }
+.game {
+  padding: clamp(10px, 2.4vw, 17px);
+  border: 1px solid #e0dce5;
+  border-radius: clamp(15px, 3vw, 22px);
+  background: #fff;
+}
+.game h3 { margin: 0; color: #432456; font-size: clamp(.94rem, 3.8vw, 1.2rem); }
+.game .balls {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: clamp(3px, 1vw, 7px);
+  margin: 10px 0 14px;
+}
+.game .ball {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  color: #242429;
+  font-size: clamp(.64rem, 2.7vw, 1.05rem);
+  background: radial-gradient(circle at 32% 25%, #fff, #f4f4f4 35%, #c6c6cb 63%, #8d8e94 100%);
+  box-shadow: 0 2px 5px #25232a3d;
+}
+.resumo-jogo, .acoes-jogo {
+  display: grid;
+  gap: clamp(4px, 1vw, 8px);
+}
+.resumo-jogo { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 11px; text-align: center; }
+.resumo-jogo > div { padding: 6px 2px; border-radius: 12px; background: #f3eff8; }
+.resumo-jogo dt { color: #655b70; text-transform: uppercase; font-size: clamp(.53rem, 2.1vw, .76rem); }
+.resumo-jogo dd { margin: 2px 0 0; color: #26202d; font-size: clamp(.75rem, 2.9vw, 1rem); font-weight: 800; }
+.acoes-jogo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.acoes-jogo button { min-height: 34px; border: 2px solid #e0dce8; border-radius: 11px; background: #fff; font-size: 1rem; }
+.delete-game { color: #564f60; }
+.copy-game { color: #4e2a64; }
 .thor-spinner { display: inline-block; width: .8em; height: .8em; border: 2px solid #ffffff66; border-top-color: white; border-radius: 50%; animation: girar .7s linear infinite; }
 @keyframes girar { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .thor-spinner { animation: none; } }

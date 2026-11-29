@@ -88,17 +88,66 @@ $('limpar').addEventListener('click', () => {
   $('status').textContent = 'Palpites limpos.';
 });
 
+const colunasVolante = {lotofacil: 5, megasena: 10, quina: 10, lotomania: 10, diadesorte: 7, timemania: 8, duplasena: 10};
+const fibonacci = new Set([1, 2, 3, 5, 8, 13, 21, 34, 55, 89]);
+
+function estatisticas(dezenas, key) {
+  const loteria = cfg[key];
+  const colunas = colunasVolante[key];
+  const linhas = Math.ceil((loteria.max - loteria.min + 1) / colunas);
+  const numeros = dezenas.map(dezena => key === 'lotomania' && dezena === 100 ? 0 : dezena);
+  const pares = numeros.filter(numero => numero % 2 === 0).length;
+  const primos = numeros.filter(numero => {
+    if (numero < 2) return false;
+    for (let divisor = 2; divisor * divisor <= numero; divisor++) {
+      if (numero % divisor === 0) return false;
+    }
+    return true;
+  }).length;
+  const moldura = colunas ? dezenas.filter(dezena => {
+    const posicao = dezena - loteria.min;
+    const linha = Math.floor(posicao / colunas);
+    const coluna = posicao % colunas;
+    return linha === 0 || linha === linhas - 1 || coluna === 0 || coluna === colunas - 1;
+  }).length : null;
+  return [
+    ['Par', pares],
+    ['Ímpar', numeros.length - pares],
+    ['Primo', primos],
+    ['Fibonacci', numeros.filter(numero => fibonacci.has(numero)).length],
+    ['Moldura', moldura ?? '—'],
+    ['Retrato', moldura === null ? '—' : numeros.length - moldura],
+    ['Múlt. 3', numeros.filter(numero => numero % 3 === 0).length],
+    ['Soma', numeros.reduce((total, numero) => total + numero, 0)]
+  ];
+}
+
+function exibirJogos() {
+  const {key, jogos} = atuais;
+  $('out').innerHTML = jogos.map((jogo, i) => {
+    const numero = i + 1;
+    const bolas = jogo.j.map(dezena => '<span class="ball">' + formatarDezena(dezena, key) + '</span>').join('');
+    const resumo = estatisticas(jogo.j, key).map(([nome, valor]) =>
+      '<div><dt>' + nome + '</dt><dd>' + valor + '</dd></div>'
+    ).join('');
+    return `<article class="game" data-indice="${i}">
+      <h3>Jogo ${numero}</h3>
+      <div class="balls">${bolas}</div>
+      <dl class="resumo-jogo">${resumo}</dl>
+      <div class="acoes-jogo">
+        <button class="delete-game" type="button" aria-label="Excluir jogo ${numero}" title="Excluir jogo ${numero}"><span aria-hidden="true">🗑</span></button>
+        <button class="copy-game" type="button" aria-label="Copiar jogo ${numero}" title="Copiar jogo ${numero}"><span aria-hidden="true">⧉</span></button>
+      </div>
+    </article>`;
+  }).join('');
+  $('palpites').hidden = !jogos.length;
+  for (const botao of botoesAcoes) botao.disabled = !jogos.length;
+}
+
 function render(jogos, key, n) {
   jogos.sort((a, b) => b.p - a.p);
   atuais = {key, jogos, n};
-  $('out').innerHTML = jogos.map((jogo, i) =>
-    '<article class="game"><div class="line"><strong>Jogo ' + String(i+1).padStart(2, '0') +
-    '</strong><span class="pct">' + jogo.p + '%</span></div><div class="balls">' +
-    jogo.j.map(dezena => '<span class="ball">' + formatarDezena(dezena, key) + '</span>').join('') +
-    '</div><button class="copy-game" type="button" data-indice="' + i + '">Copiar jogo</button></article>'
-  ).join('');
-  $('palpites').hidden = !jogos.length;
-  for (const botao of botoesAcoes) botao.disabled = !jogos.length;
+  exibirJogos();
   $('status').textContent = jogos.length + ' jogos gerados com base em ' + n + ' concursos.';
 }
 
@@ -125,8 +174,18 @@ async function copiarJogos(jogos) {
 }
 $('copiar').addEventListener('click', () => copiarJogos(atuais.jogos));
 $('out').addEventListener('click', evento => {
-  const botao = evento.target.closest('.copy-game');
-  if (botao) copiarJogos([atuais.jogos[Number(botao.dataset.indice)]]);
+  const botao = evento.target.closest('.copy-game, .delete-game');
+  if (!botao) return;
+  const indice = Number(botao.closest('.game').dataset.indice);
+  if (botao.matches('.copy-game')) {
+    copiarJogos([atuais.jogos[indice]]);
+    return;
+  }
+  atuais.jogos.splice(indice, 1);
+  exibirJogos();
+  $('status').textContent = 'Jogo excluído.';
+  const botoesExcluir = $('out').querySelectorAll('.delete-game');
+  (botoesExcluir[Math.min(indice, botoesExcluir.length - 1)] || $('gerar')).focus({preventScroll: true});
 });
 $('compartilhar').addEventListener('click', async () => {
   if (!navigator.share) return copiarJogos(atuais.jogos);
