@@ -1,5 +1,5 @@
 (function(){
-  var src='./Thor-Turbo.html?v=thor-turbo-nova-20261128';
+  var src='./Thor-Turbo.html?v=thor-turbo-v404';
   var layer,frame,notice,opened=false,loaded=false;
   function ensure(){
     if(layer)return;
