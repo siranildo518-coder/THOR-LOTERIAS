@@ -299,7 +299,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v432-restaurada-20261130'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v437-copiar-dezenas'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4516,7 +4516,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V432 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V437 · Base V240</span></footer>
 </div>
 
   <div class="contatos-conteudo">
@@ -4943,6 +4943,8 @@ body:has(#overlayListaResultados.show) #resultsSection{
           <option value="15">Top 15 dezenas</option>
         </select>
         <div id="gerarTopoPreview" style="margin-top:10px;"></div>
+        <button id="gerarCopiarDezenas" type="button" class="res-nav-btn" style="margin-bottom:8px" disabled>Copiar dezenas</button>
+        <span id="gerarCopiarStatus" role="status"></span>
         <button class="btn-confirm" id="gerarBtn" style="width:100%;margin-top:9px;padding:9px;border-radius:9px;border:none;font-size:12.5px;background:linear-gradient(135deg,var(--magenta),var(--violet));color:#fff;">GERAR DUPLAS</button>
       </div>
       <div id="gerarConteudo"></div>
@@ -10661,6 +10663,33 @@ function atualizarLabelGerarBtn(){
   btn.textContent = `GERAR ${nomeGrupo(tamanho, true).toUpperCase()}`;
 }
 
+const gerarCopiarDezenas=document.getElementById('gerarCopiarDezenas');
+const gerarCopiarStatus=document.getElementById('gerarCopiarStatus');
+gerarCopiarDezenas.addEventListener('click',async ()=>{
+  const texto=Array.from(document.querySelectorAll('#gerarTopoPreview .tend-ball'),bola=>bola.textContent.trim()).join(' ');
+  if(!texto)return;
+  try{
+    await navigator.clipboard.writeText(texto);
+    gerarCopiarStatus.textContent='Dezenas copiadas.';
+  }catch(_){
+    const campo=document.createElement('textarea');
+    campo.value=texto;
+    campo.readOnly=true;
+    campo.style.cssText='position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+    document.body.appendChild(campo);
+    try{
+      campo.select();
+      campo.setSelectionRange(0,texto.length);
+      gerarCopiarStatus.textContent=document.execCommand('copy')?'Dezenas copiadas.':'Não foi possível copiar.';
+    }catch(_){
+      gerarCopiarStatus.textContent='Não foi possível copiar.';
+    }finally{
+      campo.remove();
+      gerarCopiarDezenas.focus({preventScroll:true});
+    }
+  }
+});
+
 let gerarTopoPreviewToken = 0; // evita que uma busca antiga sobrescreva uma mais nova
 async function atualizarTopoPreview(){
   const preview = document.getElementById('gerarTopoPreview');
@@ -10673,6 +10702,8 @@ async function atualizarTopoPreview(){
   if(qtd > 100) qtd = 100;
   const topoN = topoEl ? parseInt(topoEl.value,10) : 6;
 
+  gerarCopiarDezenas.disabled=true;
+  gerarCopiarStatus.textContent='';
   delete preview.dataset.playGame;
   const playBtn=document.getElementById('thorGerarPlay');if(playBtn)playBtn.disabled=true;
   const meuToken = ++gerarTopoPreviewToken;
@@ -10712,6 +10743,7 @@ async function atualizarTopoPreview(){
       <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">Dezenas selecionadas com esse filtro (em ordem sequencial — azul mais escuro = maior chance de falhar):</div>
       <div style="display:flex;align-items:center;flex-wrap:wrap;margin-bottom:12px;">${bolas}</div>`;
     preview.dataset.playGame=g.code;
+    gerarCopiarDezenas.disabled=false;
     const playReady=document.getElementById('thorGerarPlay');if(playReady)playReady.disabled=false;
   }catch(e){
     if(meuToken !== gerarTopoPreviewToken) return;
@@ -17103,12 +17135,12 @@ function thorPrepararTelaEmSegundoPlano(preparar, atraso=600){
     if(e.type==='click'&&Date.now()-ultimoToque<650){e.preventDefault();e.stopImmediatePropagation();return}
     if(e.type==='pointerup'&&e.pointerType==='touch')ultimoToque=Date.now();
     e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-    abrir(b.id==='btnFalhasProHome'?'./falhas-pro.html?v=318-testar':'./gerador.html?v=thor-v432-restaurada-20261130');
+    abrir(b.id==='btnFalhasProHome'?'./falhas-pro.html?v=318-testar':'./gerador.html?v=thor-v437-copiar-dezenas');
   }
   document.addEventListener('pointerup',function(e){if(e.pointerType==='touch')acionar(e)},true);
   document.addEventListener('click',acionar,true);
   window.addEventListener('popstate',fechar);
-  thorPrepararTelaEmSegundoPlano(function(){preparar('./gerador.html?v=thor-v432-restaurada-20261130')});
+  thorPrepararTelaEmSegundoPlano(function(){preparar('./gerador.html?v=thor-v437-copiar-dezenas')});
 })();
 </script>
 
