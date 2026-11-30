@@ -79,8 +79,8 @@ jobs:
                   applicationId 'com.thorloterias.app'
                   minSdk 23
                   targetSdk 35
-                  versionCode 183
-                  versionName 'THOR 7 V183'
+                  versionCode 182
+                  versionName 'THOR 7 V182'
               }
           }
           EOF
@@ -150,59 +150,7 @@ jobs:
           import android.webkit.WebResourceRequest;
 
           public class MainActivity extends Activity {
-              private static final int SAVE_PNG = 430;
-              private static final String PNG_PREFIX = "data:image/png;base64,";
-              private byte[] pendingPng;
               private WebView webView;
-
-              private void savePng(String url) {
-                  if (url == null || !url.startsWith(PNG_PREFIX) || pendingPng != null) return;
-                  String source = webView.getUrl();
-                  if (source == null || !source.startsWith("https://siranildo518-coder.github.io/THOR-LOTERIAS/")) return;
-                  if (url.length() > 8 * 1024 * 1024) {
-                      pngMessage("Imagem muito grande para salvar.");
-                      return;
-                  }
-                  try {
-                      pendingPng = android.util.Base64.decode(url.substring(PNG_PREFIX.length()), android.util.Base64.DEFAULT);
-                      if (pendingPng.length < 8 || pendingPng[0] != (byte) 0x89 ||
-                          pendingPng[1] != 'P' || pendingPng[2] != 'N' || pendingPng[3] != 'G') {
-                          throw new IllegalArgumentException("PNG inválido");
-                      }
-                      android.content.Intent picker = new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT);
-                      picker.addCategory(android.content.Intent.CATEGORY_OPENABLE);
-                      picker.setType("image/png");
-                      picker.putExtra(android.content.Intent.EXTRA_TITLE, "dezenas-para-falhar.png");
-                      startActivityForResult(picker, SAVE_PNG);
-                  } catch (RuntimeException error) {
-                      pendingPng = null;
-                      pngMessage("Não foi possível abrir o seletor para salvar a imagem.");
-                  }
-              }
-
-              @Override protected void onActivityResult(int requestCode, int resultCode, android.content.Intent result) {
-                  super.onActivityResult(requestCode, resultCode, result);
-                  if (requestCode != SAVE_PNG) return;
-                  byte[] image = pendingPng;
-                  pendingPng = null;
-                  if (resultCode != RESULT_OK || result == null || result.getData() == null) return;
-                  if (image == null) {
-                      pngMessage("Abra o quadro e tente salvar a imagem novamente.");
-                      return;
-                  }
-                  try (java.io.OutputStream output = getContentResolver().openOutputStream(result.getData(), "w")) {
-                      if (output == null) throw new java.io.IOException("Arquivo indisponível");
-                      output.write(image);
-                  } catch (java.io.IOException | SecurityException error) {
-                      pngMessage("Não foi possível salvar a imagem.");
-                      return;
-                  }
-                  pngMessage("Imagem salva.");
-              }
-
-              private void pngMessage(String text) {
-                  android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_SHORT).show();
-              }
               @Override public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF07101F));
@@ -238,8 +186,7 @@ jobs:
                   // APK cliente: preserva localStorage/cookies (inclusive a trava), mas limpa SOMENTE cache web.
                   // Isso evita precisar usar "Limpar dados" quando o gerenciador publica um novo cliente.
                   webView.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
-                  webView.setDownloadListener((url, agent, disposition, mime, size) -> savePng(url));
-                  webView.loadUrl("https://siranildo518-coder.github.io/THOR-LOTERIAS/index.html?apk=183");
+                  webView.loadUrl("https://siranildo518-coder.github.io/THOR-LOTERIAS/index.html?apk=182");
               }
               @Override protected void onPause() {
                   android.webkit.CookieManager.getInstance().flush();
@@ -322,11 +269,11 @@ jobs:
         run: gradle :app:assembleDebug --stacktrace
 
       - name: Preparar APK
-        run: cp android-apk/app/build/outputs/apk/debug/app-debug.apk THOR-7-V183.apk
+        run: cp android-apk/app/build/outputs/apk/debug/app-debug.apk THOR-7-V182.apk
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: THOR-7-V183-APK
-          path: THOR-7-V183.apk
+          name: THOR-7-V182-APK
+          path: THOR-7-V182.apk
           retention-days: 30
