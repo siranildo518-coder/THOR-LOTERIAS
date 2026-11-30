@@ -75,7 +75,7 @@ function render(preserveAnchor=false){
  const contests=modoMatriz
   ? real.slice(-rows)
   : real.length?Array.from({length:last-first+1},(_,i)=>first+i):[];
- if(last)for(let i=1;i<=extraBlank;i++)contests.push(last+i);
+ if(last&&!modoMatriz)for(let i=1;i<=extraBlank;i++)contests.push(last+i);
  const verde=mode==='green';
  const html=[];
  for(const contest of contests){

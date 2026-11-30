@@ -1,7 +1,7 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v443-turbo-cronologia';
-const HOME_BUILD='Versão V443 ·';
+const CACHE_NAME='thor-loterias-v444-tabela-resultados';
+const HOME_BUILD='Versão V444 ·';
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
 const CORE=['./quentes-falhas-topo-v324.png','./falhas-banner-20261027.png','./combinacoes-topo-v229.png','./','./index.html','./index-core-thor7.html','./app-main.html','./tendencia-alta-queda-v389.css','./manifest.json','./icon-192.png','./thor-home-topo-v408.webp','./thor-home-topo-v409-mobile.webp','./cadastros-liberados.json'];
