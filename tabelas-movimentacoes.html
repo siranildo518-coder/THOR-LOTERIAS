@@ -88,7 +88,8 @@ function render(preserveAnchor=false){
  for(const contest of contests){
   const numeros=table[contest],set=new Set(numeros);
   const prefixo=verde?'C':'';
-  const borda=`<div class="edge${contest%10===0?' red':''}">${prefixo}${contest}</div>`;
+  const pendente=modoMatriz&&!numeros;
+  const borda=`<div class="edge${contest%10===0?' red':''}"${pendente?' data-pendente title="Aguardando resultado"':''}>${prefixo}${contest}</div>`;
   html.push(borda);
   for(let n=1;n<=total;n++){
    const hit=set.has(n);
