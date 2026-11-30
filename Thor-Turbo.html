@@ -1669,7 +1669,6 @@ setInterval(()=>{if(!$('home').classList.contains('hidden'))update()},15000);
    if(!ns.length||ns.some(n=>!Number.isInteger(n)))return null;
    return {...v,concurso:String(v.concurso),dezenas:ns};
  };
- const stamp=rows=>rows.reduce((m,r)=>Math.max(m,Number(r.concurso)||0),0);
  async function refresh(){
    if(busy)return;
    busy=true;status.textContent='Consultando resultados online…';
@@ -1697,7 +1696,6 @@ setInterval(()=>{if(!$('home').classList.contains('hidden'))update()},15000);
      window.dispatchEvent(new CustomEvent('thor-matrix-updated',{detail:{records:merged}}));
      // Notificar também componentes que escutam a mensagem da Matriz 8.5.
      window.dispatchEvent(new MessageEvent('message',{data:{type:'THOR_MATRIX_V85_DATA',records:merged}}));
-     const date=payload.dataExportacao?new Date(payload.dataExportacao).toLocaleString('pt-BR'):'não informada';
      const modalidades=['Lotofácil Turbo','Mega-Sena Turbo','Quina Turbo','Dia de Sorte Turbo','Lotomania Turbo','Dupla Sena Turbo'];
      const horarios=modalidades.map(nome=>Math.max(0,...fresh.filter(r=>r.modalidade===nome).map(r=>Date.parse(r.scheduledAt)||0)));
      const duplas=fresh.filter(r=>r.modalidade==='Dupla Sena Turbo');
@@ -1711,7 +1709,10 @@ setInterval(()=>{if(!$('home').classList.contains('hidden'))update()},15000);
      }
      mostrarAviso();
      const checkedAt=new Date().toLocaleString('pt-BR');
-     status.textContent='✓ Online: '+fresh.length+' registros · Base total: '+merged.length+' · Maior concurso: '+stamp(merged)+' · '+source+' · Fonte consultada: '+checkedAt;
+     const rodada=horaCompleta>0
+       ? ' · Último horário completo: '+new Date(horaCompleta).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+       : '';
+     status.textContent='✓ Online: '+fresh.length+' registros · Base total: '+merged.length+rodada+' · '+source+' · Fonte consultada: '+checkedAt;
    }catch(e){
      status.textContent='Sem conexão com o GitHub: '+e.message+' · Mantendo os dados já salvos.';
    }finally{busy=false;nextCheck=Date.now()+intervalo();renderCountdown()}
