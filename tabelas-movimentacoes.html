@@ -57,6 +57,8 @@ let lot=modoMatriz&&loteriasTurbo.includes(parametros.get('loteria'))?parametros
 select.value=lot;
 function color(n){const k=n%10;return ['white','red','yellow','green2','brown','blue','purple','black','gray','gold'][k]}
 function dims(){const total=CONFIG[lot].total;const avail=Math.max(1,window.innerWidth);const base=lot==='lotofacil'?(avail-56)/25:Math.max(14,(avail-56)/25);const cell=Math.max(7,base*scale),edge=28*scale;return {cell,edge,total}}
+const ordemMatriz={};
+let ordemSegundaDupla=[];
 function tabelaAtual(){
  return lot==='duplasena'&&sorteioDupla===2?segundaDupla:data[lot]||{};
 }
@@ -65,7 +67,9 @@ function render(preserveAnchor=false){
  const oldTop=viewport.scrollTop,oldHeight=viewport.scrollHeight;
  const wasAtBottom=oldTop+viewport.clientHeight>=oldHeight-40;
  const table=tabelaAtual();
- const real=Object.keys(table).map(Number).filter(Number.isInteger).sort((a,b)=>a-b);
+ const real=modoMatriz
+  ? (lot==='duplasena'&&sorteioDupla===2?ordemSegundaDupla:ordemMatriz[lot]||[])
+  : Object.keys(table).map(Number).filter(Number.isInteger).sort((a,b)=>a-b);
  const last=real[real.length-1]||0;
  const first=real.length?Math.max(real[0],last-rows+1):1;
  const contests=modoMatriz
@@ -108,7 +112,9 @@ function selecionarLoteria(key){
 function resetRange(){render();requestAnimationFrame(()=>{$('viewport').scrollTop=$('viewport').scrollHeight;});}
 async function loadOlder(){
  const table=tabelaAtual();
- const real=Object.keys(table).map(Number).filter(Number.isInteger).sort((a,b)=>a-b);
+ const real=modoMatriz
+  ? (lot==='duplasena'&&sorteioDupla===2?ordemSegundaDupla:ordemMatriz[lot]||[])
+  : Object.keys(table).map(Number).filter(Number.isInteger).sort((a,b)=>a-b);
  if(!real.length)return;
  const intervalo=modoMatriz?real.length:real[real.length-1]-real[0]+1;
  if(rows<intervalo){rows=Math.min(rows+20,intervalo);render(true);return}
@@ -260,9 +266,10 @@ if(modoMatriz){
  }
  estadoAnterior=estado;
  segundaDupla={};
+ ordemSegundaDupla=[];
  const quantidades={megasena:6,lotofacil:15,quina:5,diadesorte:7,duplasena:6,lotomania:20};
  for(const key of loteriasTurbo){
-  const tabela={};
+  const tabela={},ordemConcursos=[];
   for(const registro of Array.isArray(loterias[key])?loterias[key]:[]){
    if(!registro)continue;
    const n=Number(registro.concurso);
@@ -270,17 +277,19 @@ if(modoMatriz){
     const ordem=String(registro.sorteio||registro.numeroSorteio||registro.ordem||'');
     const segundo=registro.dezenasSegundoSorteio??registro.listaDezenasSegundoSorteio??registro.segundoSorteio?.dezenas??registro.sorteio2?.dezenas??registro.resultado2?.dezenas??registro.dezenas_2??registro.segundo_sorteio;
     const valores=dezenasDupla(n,segundo??(ordem.includes('2')?registro.dezenas:[]));
-    if(valores)segundaDupla[n]=valores;
+    if(valores&&!segundaDupla[n]){segundaDupla[n]=valores;ordemSegundaDupla.push(n);}
     if(ordem.includes('2'))continue;
    }
    const dezenas=key==='duplasena'?(registro.dezenasPrimeiroSorteio??registro.listaDezenasPrimeiroSorteio??registro.primeiroSorteio?.dezenas??registro.dezenas):registro.dezenas;
    const numeros=Array.isArray(dezenas)?dezenas.map(Number):[];
    if(numeros.length!==quantidades[key])continue;
    const item=extractResult(key,{concurso:n,dezenas:numeros});
-   if(item&&item.values.length===quantidades[key]&&new Set(item.values).size===item.values.length)tabela[item.n]=item.values;
+   if(item&&item.values.length===quantidades[key]&&new Set(item.values).size===item.values.length){if(!tabela[item.n]){tabela[item.n]=item.values;ordemConcursos.push(item.n);}}
   }
    data[key]=tabela;
+   ordemMatriz[key]=ordemConcursos.reverse();
   }
+  ordemSegundaDupla.reverse();
   if(loteriasTurbo.includes(evento.data.loteria)&&evento.data.loteria!==lot)selecionarLoteria(evento.data.loteria);
   else if(atualizado)render();
   else resetRange();
