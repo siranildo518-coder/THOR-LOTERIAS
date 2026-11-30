@@ -299,7 +299,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v435-imagem-tela-cheia'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v436-salvar-imagem'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4516,7 +4516,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V435 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V436 · Base V240</span></footer>
 </div>
 
   <div class="contatos-conteudo">
@@ -4944,6 +4944,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
         </select>
         <div id="gerarTopoPreview" style="margin-top:10px;"></div>
         <button id="gerarCopiarImagem" type="button" class="res-nav-btn" style="margin-bottom:8px" disabled>Copiar como imagem</button>
+        <button id="gerarSalvarImagem" type="button" class="res-nav-btn" style="margin-bottom:8px" disabled>Salvar imagem</button>
         <button class="btn-confirm" id="gerarBtn" style="width:100%;margin-top:9px;padding:9px;border-radius:9px;border:none;font-size:12.5px;background:linear-gradient(135deg,var(--magenta),var(--violet));color:#fff;">GERAR DUPLAS</button>
       </div>
       <div id="gerarConteudo"></div>
@@ -10675,6 +10676,9 @@ async function atualizarTopoPreview(){
   const topoN = topoEl ? parseInt(topoEl.value,10) : 6;
 
   const copiar=document.getElementById('gerarCopiarImagem');
+  const salvarImagem=document.getElementById('gerarSalvarImagem');
+  salvarImagem.disabled=true;
+  salvarImagem.onclick=null;
   copiar.disabled=true;
   copiar.textContent='Copiar como imagem';
   copiar.onclick=null;
@@ -10716,6 +10720,11 @@ async function atualizarTopoPreview(){
     preview.innerHTML = `
       <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">Dezenas selecionadas com esse filtro (em ordem sequencial — azul mais escuro = maior chance de falhar):</div>
       <div style="display:flex;align-items:center;flex-wrap:wrap;margin-bottom:12px;">${bolas}</div>`;
+    salvarImagem.disabled=false;
+    salvarImagem.onclick=()=>{
+      const canvas=criarImagemFalhas(preview,g.nome,qtd);
+      canvas.toBlob(arquivo=>mostrarImagemFalhas(arquivo),'image/png');
+    };
     copiar.disabled=false;
     copiar.onclick=()=>copiarImagemFalhas(preview,copiar,g.nome,qtd);
     preview.dataset.playGame=g.code;
@@ -10780,57 +10789,60 @@ async function copiarImagemFalhas(preview,botao,loteria,concursos){
     await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
     botao.textContent='Imagem copiada';
   }catch(_){
-    const arquivo=await png;
-    if(!arquivo)return;
-    const imagem=new File([arquivo],'dezenas-para-falhar.png',{type:'image/png'});
-    const painel=document.createElement('dialog');
-    painel.style.cssText='max-width:90vw;max-height:90dvh;color:#fff;background:#052c36;border:1px solid #71e8b2;border-radius:12px';
-    const foto=document.createElement('img');
-    foto.src=canvas.toDataURL('image/png');
-    foto.alt='Imagem das dezenas selecionadas';
-    foto.style.cssText='display:block;width:min(620px,78vw);margin-bottom:12px';
-    const salvar=document.createElement('a');
-    const url=URL.createObjectURL(arquivo);
-    salvar.href=url;
-    salvar.download=imagem.name;
-    salvar.textContent='Salvar PNG';
-    salvar.style.color='#fff';
-    const fechar=document.createElement('button');
-    fechar.type='button';
-    fechar.textContent='Fechar';
-    fechar.onclick=()=>painel.close();
-    const captura=document.createElement('button');
-    captura.type='button';
-    captura.textContent='Tela cheia para captura';
-    const instrucoes=document.createElement('p');
-    instrucoes.textContent='Se o download não iniciar, abra em tela cheia e use a captura de tela do celular. Toque na imagem para voltar.';
-    const controles=document.createElement('div');
-    controles.append(salvar,' ',captura,' ',fechar,instrucoes);
-    const estiloPainel=painel.style.cssText;
-    const estiloFoto=foto.style.cssText;
-    captura.onclick=()=>{
-      painel.style.cssText='position:fixed;inset:0;margin:0;border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:#052c36;display:flex;align-items:center;justify-content:center';
-      foto.style.cssText='display:block;max-width:100%;max-height:100%;object-fit:contain';
-      controles.hidden=true;
-    };
-    foto.onclick=()=>{
-      if(!controles.hidden)return;
-      painel.style.cssText=estiloPainel;
-      foto.style.cssText=estiloFoto;
-      controles.hidden=false;
-    };
-    painel.append(foto,controles);
-    if(navigator.canShare?.({files:[imagem]})){
-      const compartilhar=document.createElement('button');
-      compartilhar.type='button';
-      compartilhar.textContent='Compartilhar imagem';
-      compartilhar.onclick=()=>navigator.share({files:[imagem]}).catch(()=>{});
-      controles.insertBefore(compartilhar,instrucoes);
-    }
-    painel.addEventListener('close',()=>{URL.revokeObjectURL(url);painel.remove()},{once:true});
-    document.body.appendChild(painel);
-    painel.showModal();
+    mostrarImagemFalhas(await png);
   }
+}
+
+function mostrarImagemFalhas(arquivo){
+  if(!arquivo)return;
+  const imagem=new File([arquivo],'dezenas-para-falhar.png',{type:'image/png'});
+  const painel=document.createElement('dialog');
+  painel.style.cssText='max-width:90vw;max-height:90dvh;color:#fff;background:#052c36;border:1px solid #71e8b2;border-radius:12px';
+  const foto=document.createElement('img');
+  const url=URL.createObjectURL(arquivo);
+  foto.src=url;
+  foto.alt='Imagem das dezenas selecionadas';
+  foto.style.cssText='display:block;width:min(620px,78vw);margin-bottom:12px';
+  const salvar=document.createElement('a');
+  salvar.href=url;
+  salvar.download=imagem.name;
+  salvar.textContent='Salvar PNG';
+  salvar.style.color='#fff';
+  const fechar=document.createElement('button');
+  fechar.type='button';
+  fechar.textContent='Fechar';
+  fechar.onclick=()=>painel.close();
+  const captura=document.createElement('button');
+  captura.type='button';
+  captura.textContent='Tela cheia para captura';
+  const instrucoes=document.createElement('p');
+  instrucoes.textContent='Se o download não iniciar, abra em tela cheia e use a captura de tela do celular. Toque na imagem para voltar.';
+  const controles=document.createElement('div');
+  controles.append(salvar,' ',captura,' ',fechar,instrucoes);
+  const estiloPainel=painel.style.cssText;
+  const estiloFoto=foto.style.cssText;
+  captura.onclick=()=>{
+    painel.style.cssText='position:fixed;inset:0;margin:0;border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:#052c36;display:flex;align-items:center;justify-content:center';
+    foto.style.cssText='display:block;max-width:100%;max-height:100%;object-fit:contain';
+    controles.hidden=true;
+  };
+  foto.onclick=()=>{
+    if(!controles.hidden)return;
+    painel.style.cssText=estiloPainel;
+    foto.style.cssText=estiloFoto;
+    controles.hidden=false;
+  };
+  painel.append(foto,controles);
+  if(navigator.canShare?.({files:[imagem]})){
+    const compartilhar=document.createElement('button');
+    compartilhar.type='button';
+    compartilhar.textContent='Compartilhar imagem';
+    compartilhar.onclick=()=>navigator.share({files:[imagem]}).catch(()=>{});
+    controles.insertBefore(compartilhar,instrucoes);
+  }
+  painel.addEventListener('close',()=>{URL.revokeObjectURL(url);painel.remove()},{once:true});
+  document.body.appendChild(painel);
+  painel.showModal();
 }
 
 function renderGerarDuplas(itens, top, info){
@@ -17216,12 +17228,12 @@ function thorPrepararTelaEmSegundoPlano(preparar, atraso=600){
     if(e.type==='click'&&Date.now()-ultimoToque<650){e.preventDefault();e.stopImmediatePropagation();return}
     if(e.type==='pointerup'&&e.pointerType==='touch')ultimoToque=Date.now();
     e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-    abrir(b.id==='btnFalhasProHome'?'./falhas-pro.html?v=318-testar':'./gerador.html?v=thor-v435-imagem-tela-cheia');
+    abrir(b.id==='btnFalhasProHome'?'./falhas-pro.html?v=318-testar':'./gerador.html?v=thor-v436-salvar-imagem');
   }
   document.addEventListener('pointerup',function(e){if(e.pointerType==='touch')acionar(e)},true);
   document.addEventListener('click',acionar,true);
   window.addEventListener('popstate',fechar);
-  thorPrepararTelaEmSegundoPlano(function(){preparar('./gerador.html?v=thor-v435-imagem-tela-cheia')});
+  thorPrepararTelaEmSegundoPlano(function(){preparar('./gerador.html?v=thor-v436-salvar-imagem')});
 })();
 </script>
 
