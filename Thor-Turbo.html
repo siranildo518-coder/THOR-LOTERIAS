@@ -496,14 +496,29 @@ function thorContestDate(row){
  const date=String(row.data||row.date||row.dataApuracao||'').replace(/(?:\s*•)?(?:\s+|T)\d{1,2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2}|\s*(?:h|hrs|horas))?$/i,'');
  return [date,thorContestTime(row)].filter(Boolean).join(' • ');
 }
-function update(){[...lotteries.children].forEach((b,i)=>{b.classList.toggle('active',i===selected);b.style.setProperty('--accent',colors[i])});$('resultTitle').innerHTML='<span class="clover">☘️</span>'+names[selected]+' Turbo';$('screenLot').textContent=names[selected]+' Turbo';const rows=data();const r=rows[0];const exibicao=JSON.stringify([selected,r?.concurso,r?.data,thorContestTime(r||{}),r?.dezenas,r?.dezenasSegundoSorteio,r?.listaDezenasSegundoSorteio,r?.segundoSorteio,r?.sorteio2]);if(exibicao===ultimaExibicao)return;ultimaExibicao=exibicao;$('balls').replaceChildren();if(!r){$('drawMeta').innerHTML='<div class="no-data">Aguardando resultados da Matriz 8.5.<br>Nenhum concurso disponível neste arquivo.</div>';return}$('drawMeta').textContent=`${thorContestDate(r)} • Concurso ${r.concurso||'—'}`;const drawBalls=(nums,container)=>{nums.forEach(n=>{let ball=document.createElement('span');ball.className='ball';ball.textContent=String(n).padStart(2,'0');container.append(ball)})};
+function horarioResultadoTurbo(row){
+ const timestamp=Date.parse(row.scheduledAt||row.at||'');
+ if(Number.isFinite(timestamp))return timestamp;
+ const data=String(row.data||row.date||row.dataApuracao||'');
+ const iso=data.match(/^\d{4}-\d{2}-\d{2}/)?.[0];
+ const br=data.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+ const dia=iso||(br?br[3]+'-'+br[2]+'-'+br[1]:'');
+ if(!dia)return -Infinity;
+ const hora=thorContestTime(row).slice(0,5)||'00:00';
+ return Date.parse(dia+'T'+hora+':00-03:00')||-Infinity;
+}
+function ordenarUltimoResultadoTurbo(a,b){
+ const horaA=horarioResultadoTurbo(a),horaB=horarioResultadoTurbo(b);
+ return horaA!==horaB?horaB-horaA:Number(b.concurso)-Number(a.concurso)||Number(a.sorteio||1)-Number(b.sorteio||1);
+}
+function update(){[...lotteries.children].forEach((b,i)=>{b.classList.toggle('active',i===selected);b.style.setProperty('--accent',colors[i])});$('resultTitle').innerHTML='<span class="clover">☘️</span>'+names[selected]+' Turbo';$('screenLot').textContent=names[selected]+' Turbo';const rows=data().sort(ordenarUltimoResultadoTurbo);const r=rows[0];const exibicao=JSON.stringify([selected,r?.concurso,r?.data,thorContestTime(r||{}),r?.dezenas,r?.dezenasSegundoSorteio,r?.listaDezenasSegundoSorteio,r?.segundoSorteio,r?.sorteio2]);if(exibicao===ultimaExibicao)return;ultimaExibicao=exibicao;$('balls').replaceChildren();if(!r){$('drawMeta').innerHTML='<div class="no-data">Aguardando resultados da Matriz 8.5.<br>Nenhum concurso disponível neste arquivo.</div>';return}$('drawMeta').textContent=`${thorContestDate(r)} • Concurso ${r.concurso||'—'}`;const drawBalls=(nums,container)=>{nums.forEach(n=>{let ball=document.createElement('span');ball.className='ball';ball.textContent=String(n).padStart(2,'0');container.append(ball)})};
 if(selected===4){
  const parseNums=v=>Array.isArray(v)?v:(typeof v==='string'?(v.match(/\d+/g)||[]):[]);
  const first=parseNums(r.dezenasPrimeiroSorteio||r.listaDezenasPrimeiroSorteio||r.primeiroSorteio?.dezenas||r.dezenas);
  const secondOptions=[r.dezenasSegundoSorteio,r.listaDezenasSegundoSorteio,r.segundoSorteio?.dezenas,r.sorteio2?.dezenas,r.resultado2?.dezenas,r.dezenas_2,r.segundo_sorteio];
  let second=[];for(const candidate of secondOptions){const arr=parseNums(candidate);if(arr.length>=6){second=arr;break}}
  // A Matriz pode fornecer os sorteios em registros separados do mesmo concurso.
- if(!second.length){const other=rows.find(x=>x!==r&&String(x.concurso)===String(r.concurso)&&Array.isArray(x.dezenas)&&String(x.sorteio||x.numeroSorteio||x.ordem||'').includes('2'));if(other)second=parseNums(other.dezenas)}
+ if(!second.length){const other=rows.find(x=>x!==r&&String(x.concurso)===String(r.concurso)&&horarioResultadoTurbo(x)===horarioResultadoTurbo(r)&&Array.isArray(x.dezenas)&&String(x.sorteio||x.numeroSorteio||x.ordem||'').includes('2'));if(other)second=parseNums(other.dezenas)}
  $('balls').style.display='block';
  const addDraw=(label,nums)=>{const title=document.createElement('div');title.textContent=label;title.style.cssText='font-weight:800;color:#fff;text-align:center;margin:7px 0 5px';$('balls').append(title);const line=document.createElement('div');line.style.cssText='display:flex;flex-wrap:wrap;gap:6px;justify-content:center';drawBalls(nums,line);$('balls').append(line)};
  addDraw('1º SORTEIO',first);
