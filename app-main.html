@@ -299,7 +299,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v437-copiar-dezenas'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v438-copiar-bolinhas'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4516,7 +4516,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V437 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V438 · Base V240</span></footer>
 </div>
 
   <div class="contatos-conteudo">
@@ -4944,6 +4944,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
         </select>
         <div id="gerarTopoPreview" style="margin-top:10px;"></div>
         <button id="gerarCopiarDezenas" type="button" class="res-nav-btn" style="margin-bottom:8px" disabled>Copiar dezenas</button>
+        <button id="gerarCopiarBolinhas" type="button" class="res-nav-btn" style="margin-bottom:8px" disabled>Copiar bolinhas</button>
         <span id="gerarCopiarStatus" role="status"></span>
         <button class="btn-confirm" id="gerarBtn" style="width:100%;margin-top:9px;padding:9px;border-radius:9px;border:none;font-size:12.5px;background:linear-gradient(135deg,var(--magenta),var(--violet));color:#fff;">GERAR DUPLAS</button>
       </div>
@@ -10690,6 +10691,49 @@ gerarCopiarDezenas.addEventListener('click',async ()=>{
   }
 });
 
+const gerarCopiarBolinhas=document.getElementById('gerarCopiarBolinhas');
+gerarCopiarBolinhas.addEventListener('click',async ()=>{
+  const bolas=[...document.querySelectorAll('#gerarTopoPreview .tend-ball')];
+  if(!bolas.length)return;
+  const colunas=Math.min(bolas.length,8);
+  const tamanho=64;
+  const canvas=document.createElement('canvas');
+  canvas.width=colunas*tamanho*2;
+  canvas.height=Math.ceil(bolas.length/colunas)*tamanho*2;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(2,2);
+  ctx.font='900 25px sans-serif';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  bolas.forEach((bola,i)=>{
+    const x=(i%colunas+.5)*tamanho;
+    const y=(Math.floor(i/colunas)+.5)*tamanho;
+    const estilo=getComputedStyle(bola);
+    const cor=estilo.getPropertyValue('--thor-gerar-cor').trim()||estilo.backgroundColor;
+    const luz=ctx.createRadialGradient(x-10,y-17,2,x,y,29);
+    luz.addColorStop(0,'#eff5ff');
+    luz.addColorStop(.62,cor);
+    luz.addColorStop(1,cor);
+    ctx.fillStyle=luz;
+    ctx.beginPath();
+    ctx.arc(x,y,27,0,Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle=estilo.color;
+    ctx.fillText(bola.textContent.trim(),x,y+1);
+  });
+  try{
+    if(!navigator.clipboard?.write||!window.ClipboardItem)throw new Error('Cópia de imagem indisponível');
+    const png=new Promise((resolve,reject)=>canvas.toBlob(blob=>{
+      if(blob)resolve(blob);
+      else reject(new Error('PNG indisponível'));
+    },'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
+    gerarCopiarStatus.textContent='Bolinhas copiadas como imagem.';
+  }catch(_){
+    gerarCopiarStatus.textContent='Não foi possível copiar a imagem neste aparelho.';
+  }
+});
+
 let gerarTopoPreviewToken = 0; // evita que uma busca antiga sobrescreva uma mais nova
 async function atualizarTopoPreview(){
   const preview = document.getElementById('gerarTopoPreview');
@@ -10703,6 +10747,7 @@ async function atualizarTopoPreview(){
   const topoN = topoEl ? parseInt(topoEl.value,10) : 6;
 
   gerarCopiarDezenas.disabled=true;
+  gerarCopiarBolinhas.disabled=true;
   gerarCopiarStatus.textContent='';
   delete preview.dataset.playGame;
   const playBtn=document.getElementById('thorGerarPlay');if(playBtn)playBtn.disabled=true;
@@ -10744,6 +10789,7 @@ async function atualizarTopoPreview(){
       <div style="display:flex;align-items:center;flex-wrap:wrap;margin-bottom:12px;">${bolas}</div>`;
     preview.dataset.playGame=g.code;
     gerarCopiarDezenas.disabled=false;
+    gerarCopiarBolinhas.disabled=false;
     const playReady=document.getElementById('thorGerarPlay');if(playReady)playReady.disabled=false;
   }catch(e){
     if(meuToken !== gerarTopoPreviewToken) return;
@@ -17135,12 +17181,12 @@ function thorPrepararTelaEmSegundoPlano(preparar, atraso=600){
     if(e.type==='click'&&Date.now()-ultimoToque<650){e.preventDefault();e.stopImmediatePropagation();return}
     if(e.type==='pointerup'&&e.pointerType==='touch')ultimoToque=Date.now();
     e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-    abrir(b.id==='btnFalhasProHome'?'./falhas-pro.html?v=318-testar':'./gerador.html?v=thor-v437-copiar-dezenas');
+    abrir(b.id==='btnFalhasProHome'?'./falhas-pro.html?v=318-testar':'./gerador.html?v=thor-v438-copiar-bolinhas');
   }
   document.addEventListener('pointerup',function(e){if(e.pointerType==='touch')acionar(e)},true);
   document.addEventListener('click',acionar,true);
   window.addEventListener('popstate',fechar);
-  thorPrepararTelaEmSegundoPlano(function(){preparar('./gerador.html?v=thor-v437-copiar-dezenas')});
+  thorPrepararTelaEmSegundoPlano(function(){preparar('./gerador.html?v=thor-v438-copiar-bolinhas')});
 })();
 </script>
 
