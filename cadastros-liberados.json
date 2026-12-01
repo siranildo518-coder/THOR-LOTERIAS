@@ -3210,6 +3210,13 @@
       "criadoEm": "2026-12-01T18:16:53.822Z",
       "expiraEm": "2026-12-02T18:16:53.822Z",
       "ativo": true
+    },
+    {
+      "hash": "06eaad6003743a7dcdd62d64a33fec08d2c5f79afd650b1a9024b801e1658a83",
+      "compatHash": "szots1",
+      "criadoEm": "2026-12-01T18:23:03.245Z",
+      "expiraEm": "2026-12-02T18:23:03.245Z",
+      "ativo": true
     }
   ]
 }
