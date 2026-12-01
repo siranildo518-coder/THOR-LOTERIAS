@@ -1,5 +1,5 @@
 (function(){
-  const src='./Thor-Turbo.html?v=thor-turbo-v451-estimativa-falhas';
+  const src='./Thor-Turbo.html?v=thor-turbo-v452-estimativa-suavizada';
   let layer,frame,opened=false,loaded=false;
 
   function show(){
