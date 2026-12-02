@@ -151,6 +151,18 @@ async function get(n,signal){
   if(!n){
     // Ao abrir, consulta o resultado mais recente antes de reutilizar histórico antigo.
     const slug=lottery,found=[];
+    try{
+      const row=await window.ThorHistorico?.obter(slug);
+      const recente=row&&{numero:row.concurso,dataApuracao:row.data,listaDezenas:row.dezenas};
+      if(signal.aborted||slug!==lottery)throw Error('Consulta cancelada');
+      if(valid(recente)){
+        const salvo=Object.values(cache).filter(valid).sort((a,b)=>b.numero-a.numero)[0];
+        const resultado=salvo&&salvo.numero>recente.numero?salvo:compact(recente);
+        cache[resultado.numero]=resultado;
+        saveResultCache(slug,cache);
+        return resultado;
+      }
+    }catch(_){if(signal.aborted||slug!==lottery)throw Error('Consulta cancelada');}
     const urls=[
       'resultados-atualizados.json?rastreador='+Date.now(),
       'https://servicebus3.caixa.gov.br/portaldeloterias/api/'+slug+'?t='+Date.now(),
