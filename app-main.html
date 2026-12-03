@@ -77,17 +77,23 @@ function carregarScript(src){
   return new Promise((resolve, reject)=>{
     const s = document.createElement('script');
     s.src = src;
-    s.onload = resolve;
-    s.onerror = reject;
+    const limite=setTimeout(()=>falhar(),8000);
+    function falhar(){
+      clearTimeout(limite);
+      s.remove();
+      reject(new Error('Não foi possível carregar o serviço de login.'));
+    }
+    s.onload=()=>{clearTimeout(limite);resolve()};
+    s.onerror=falhar;
     document.head.appendChild(s);
   });
 }
 function carregarFirebase(){
   if(_promessaFirebase) return _promessaFirebase;
   _promessaFirebase = (async ()=>{
-    await carregarScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
-    await carregarScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
-    await carregarScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
+    if(!window.firebase?.initializeApp)await carregarScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+    if(!window.firebase?.auth)await carregarScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
+    if(!window.firebase?.firestore)await carregarScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
     if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 
     // As regras do Firestore exigem uma sessão autenticada. O cadastro e o login
@@ -106,7 +112,10 @@ function carregarFirebase(){
     if(!usuarioAtual)await auth.signInAnonymously();
     if(!auth.currentUser)throw new Error('Autenticação anônima não foi concluída.');
     dbFirestore=firebase.firestore();
-  })();
+  })().catch(erro=>{
+    _promessaFirebase=null;
+    throw erro;
+  });
   return _promessaFirebase;
 }
 </script>
@@ -175,7 +184,7 @@ async function verificarTravaAparelho(hash){
       }
       // Navegador: aceitar retorno no mesmo computador, sem liberar outro dispositivo.
       const ref = dbFirestore.collection('contas_ativadas').doc(hash);
-      const snap = await ref.get();
+      const snap = await ref.get({source:'server'});
       if(!snap.exists){
         await ref.set({deviceId,clientId,ativo:true,bloqueado:false,redefinirAparelho:false,ativadoEm:firebase.firestore.FieldValue.serverTimestamp()});
         return {ok:true};
@@ -192,13 +201,13 @@ async function verificarTravaAparelho(hash){
       }
       if(dados.clientId===clientId || (!dados.clientId&&dados.deviceId===deviceId))return {ok:true};
       return {ok:false,motivo:'outro_aparelho'};
-    }catch(e){console.error('Falha ao validar computador:',e);return {ok:false,motivo:'sem_internet'};}
+    }catch(e){console.error('Falha ao validar computador:',e);return {ok:false,motivo:e?.code==='permission-denied'?'vinculo_negado':'servico_login'};}
   }
 
   try{
     await carregarFirebase();
     const ref = dbFirestore.collection('contas_ativadas').doc(hash);
-    const snap = await ref.get();
+    const snap = await ref.get({source:'server'});
 
     // REGRA GERAL: usuário recém-criado nasce sem aparelho vinculado.
     // No primeiro login válido pelo APK, este aparelho é gravado automaticamente
@@ -255,7 +264,7 @@ async function verificarTravaAparelho(hash){
       : {ok:false, motivo:'outro_aparelho'};
   }catch(e){
     console.error('Falha ao verificar a trava:', e);
-    return {ok:false, motivo:'sem_internet'};
+    return {ok:false, motivo:e?.code==='permission-denied'?'vinculo_negado':'servico_login'};
   }
 }
 
@@ -299,7 +308,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v454-abertura-turbo'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v455-login-aparelho'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -827,7 +836,13 @@ function montarTelaLogin(){
         erroEl.textContent = 'Esta conta já está em uso em outro aparelho.';
       } else {
         erroEl.style.color = '#B7791F';
-        erroEl.textContent = 'Sem conexão com a internet. Conecte-se para entrar.';
+        erroEl.textContent = resultado.motivo==='conta_bloqueada'
+          ? 'Esta conta está bloqueada.'
+          : resultado.motivo==='vinculo_negado'
+            ? 'O serviço recusou a verificação do aparelho. Fale com o suporte.'
+            : navigator.onLine===false
+              ? 'Sem conexão com a internet. Conecte-se para entrar.'
+              : 'Não foi possível confirmar o aparelho agora. Toque em Entrar para tentar novamente.';
       }
     } else {
       erroEl.style.color = '#B7791F';
@@ -4516,7 +4531,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V454 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V455 · Base V240</span></footer>
 </div>
 
   <div class="contatos-conteudo">
