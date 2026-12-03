@@ -844,7 +844,7 @@ $('lotteryToggle').onclick=()=>{const menu=$('tabs');menu.hidden=!menu.hidden;$(
 $('previous').onclick=()=>moveContest(-1);$('next').onclick=()=>moveContest(1);
 
 const apiNames={'Lotofácil':'lotofacil','Mega-Sena':'megasena','Quina':'quina','Dia de Sorte':'diadesorte','Dupla Sena':'duplasena','Lotomania':'lotomania'};
-let lastSource='Matriz 8.5',checkInfo='',matrixRecords=[];
+let lastSource='Matriz 8.5',checkInfo='',matrixRecords=[],matrizCompartilhada=false;
 function savedResults(){return new Map()}
 function showAvailableHistory(){return false}
 function matrixHistory(records,lot){
@@ -853,12 +853,19 @@ function matrixHistory(records,lot){
  const row=map.get(num)||{num,date:r.data||'',horario:r.horario,scheduledAt:r.scheduledAt,vals:null};if(horarioResultadoTurbo(r)!==horarioResultadoTurbo(row))continue;if(Number(r.sorteio||1)===2)row.vals2=vals;else row.vals=vals;map.set(num,row);}
  return [...map.values()].filter(r=>r.vals&&(lot!=='Dupla Sena'||r.vals2)).sort((a,b)=>ordenarUltimoResultadoTurbo({...b,concurso:b.num},{...a,concurso:a.num}));
 }
-async function loadAutomatic(){if(loading)return;loading=true;const lot=lottery,id=++requestId;
- try{try{const res=await fetch('https://raw.githubusercontent.com/siranildo518-coder/Thor-Teste/main/thor-turbo/resultados.json?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const raw=await res.json();matrixRecords=raw.records||[];}catch(e){if(!matrixRecords.length)throw e;}
+async function loadAutomatic(recebido=false){if(loading&&recebido!==true)return;loading=true;const lot=lottery,id=++requestId;
+ try{if(!matrizCompartilhada)try{const res=await fetch('https://raw.githubusercontent.com/siranildo518-coder/Thor-Teste/main/thor-turbo/resultados.json?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const raw=await res.json();if(!matrizCompartilhada)matrixRecords=raw.records||[];}catch(e){if(!matrixRecords.length)throw e;}
  if(id!==requestId||lot!==lottery)return;const result=matrixHistory(matrixRecords,lot);if(!result.length)throw Error('Sem concursos completos da Matriz 8.5 para esta modalidade.');
  const old=history[position]?.num;const acompanhar=position>=history.length-1;history=result;position=!acompanhar&&old!=null&&result.some(r=>r.num===old)?result.findIndex(r=>r.num===old):result.length-1;currentContest=history[position].num;draws=activeDraws();if(old!==currentContest){stats=[];fixedStats=[];fixedDraws=[];generated=[];fixedNumbers=[];fixedBase=null;fixedPrediction=null;prediction=null;}render();$('status').className='muted success';$('status').textContent='Matriz 8.5 · '+result.length+' concursos · Último concurso '+result[result.length-1].num;
  }catch(e){$('status').className='muted error';$('status').textContent='Matriz 8.5: '+e.message;}finally{if(id===requestId)loading=false;}}
 async function quickCheck(){if(!document.hidden)await loadAutomatic()}
+window.addEventListener('message',evento=>{
+ const mensagem=evento.data;
+ if(evento.source!==parent||evento.origin!==location.origin||mensagem?.type!=='THOR_MATRIX_V85_DATA'||!Array.isArray(mensagem.records)||!mensagem.records.length)return;
+ matrizCompartilhada=true;
+ matrixRecords=mensagem.records;
+ loadAutomatic(true);
+});
 $('refresh').onclick=loadAutomatic;
 // Cruza cada unidade com as outras 9 (pares) e com os 36 pares restantes (trios).
 // O índice é descritivo do histórico, não uma probabilidade futura.

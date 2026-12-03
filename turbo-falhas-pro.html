@@ -286,9 +286,11 @@ const $=x=>document.getElementById(x),fmt=n=>String(n).padStart(2,'0');let rows=
 function norm(j){let a=j.listaDezenas||j.dezenas||j.numeros||j.listaDezenasSorteio1||[];if(a.length&&typeof a[0]==='object')a=a.map(x=>x.dezena||x.numero||x.valor);return{numero:+(j.numero||j.concurso||j.numeroConcurso||0),data:j.dataApuracao||j.data||'',nums:a.map(x=>parseInt(String(x).replace(/\D/g,''),10)).filter(Number.isFinite)}}// Fonte exclusiva: Matriz Loto Turbo 8.5 publicada no GitHub. Cálculos preservados.
 const THOR_FALHAS_MATRIX_URL='https://raw.githubusercontent.com/siranildo518-coder/Thor-Teste/main/thor-turbo/resultados.json';
 const THOR_FALHAS_MATRIX_API='https://api.github.com/repos/siranildo518-coder/Thor-Teste/contents/thor-turbo/resultados.json';
+let thorFalhasMatrizCompartilhada=null;
 let thorFalhasCache=null,thorFalhasCacheTime=0,thorFalhasPending=null;
 function thorFalhasMode(k){return String(k||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'').replace(/turbo/g,'')}
 async function thorFalhasGetRecords(){
+ if(thorFalhasMatrizCompartilhada)return thorFalhasMatrizCompartilhada;
  if(thorFalhasCache&&Date.now()-thorFalhasCacheTime<90000)return thorFalhasCache;
  if(thorFalhasPending)return thorFalhasPending;
  thorFalhasPending=(async()=>{
@@ -458,9 +460,9 @@ calculate=function(){
 /* V64: carrega o concurso mais recente ao abrir; preserva cálculos originais. */
 (function(){
  let lastRefresh=0;
- async function refreshLatest(){
-  if(document.hidden)return;
-  if(Date.now()-lastRefresh<45000)return;
+ async function refreshLatest(forcar=false){
+  if(document.hidden&&!forcar)return;
+  if(!forcar&&Date.now()-lastRefresh<45000)return;
   lastRefresh=Date.now();
   try{const records=await thorFalhasGetRecords();const mode=thorFalhasMode(key);
    const latest=concursosFalhas(records,mode).at(-1);
@@ -468,9 +470,16 @@ calculate=function(){
    else if(latest&&!rows.length&&!$('calc').disabled)await loadCalc(0,true);
   }catch(e){console.warn('Falhas Pro: sincronização',e);}
  }
- window.addEventListener('focus',refreshLatest);
+ window.addEventListener('focus',()=>refreshLatest());
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLatest()});
- window.addEventListener('message',e=>{if(e.data==='thor-falhas-refresh')refreshLatest()});
+ window.addEventListener('message',e=>{
+  if(e.source!==parent||e.origin!==location.origin)return;
+  const mensagem=e.data;
+  if(mensagem?.type==='THOR_MATRIX_V85_DATA'&&Array.isArray(mensagem.records)&&mensagem.records.length){
+   thorFalhasMatrizCompartilhada=mensagem.records;
+   refreshLatest(true);
+  }else if(mensagem==='thor-falhas-refresh')refreshLatest();
+ });
  setTimeout(refreshLatest,100);
 })();
 </script>

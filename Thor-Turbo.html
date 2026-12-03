@@ -1133,7 +1133,15 @@ function desdobradorHistorico(nome){
  return Object.values(raw).flat().filter(r=>r?.modalidade===nome+' Turbo'&&Array.isArray(r.dezenas)).sort(ordenarUltimoResultadoTurbo);
 }
 window.addEventListener('thor-matrix-updated',()=>desdobradorFrame.contentWindow?.atualizarMatrizDesdobrador?.());
-function preparar_thorFalhasProFrame(){const frame=document.getElementById('thorFalhasProFrame');if(!frame.hasAttribute('src'))frame.src='./turbo-falhas-pro.html?v=454';}
+function sincronizarFalhasProTurbo(){
+ const frame=document.getElementById('thorFalhasProFrame');
+ if(!frame.hasAttribute('src'))return;
+ const records=lerMatrizTurbo();
+ if(Array.isArray(records)&&records.length)frame.contentWindow?.postMessage({type:'THOR_MATRIX_V85_DATA',records},location.origin);
+}
+document.getElementById('thorFalhasProFrame').addEventListener('load',sincronizarFalhasProTurbo);
+window.addEventListener('thor-matrix-updated',sincronizarFalhasProTurbo);
+function preparar_thorFalhasProFrame(){const frame=document.getElementById('thorFalhasProFrame');if(!frame.hasAttribute('src'))frame.src='./turbo-falhas-pro.html?v=456';}
 const thorTabelaVerdeFrame=document.createElement('iframe');
 thorTabelaVerdeFrame.title='Tabela Verde';
 thorTabelaVerdeFrame.style.cssText='display:none;position:fixed;inset:0;width:100vw;height:100dvh;border:0;background:#ececec;z-index:2147483640';
@@ -1211,7 +1219,7 @@ function showFeature(name){
   $('home').classList.add('hidden');$('featureScreen').classList.add('hidden');
   thorTrendFrame.style.display='none';thorPalFrame.style.display='none';
   thorLinesFrame.style.display='none';
-  const falhasFrame=document.getElementById('thorFalhasProFrame');falhasFrame.style.display='block';preparar_thorFalhasProFrame();window.scrollTo(0,0);return;
+  const falhasFrame=document.getElementById('thorFalhasProFrame');falhasFrame.style.display='block';preparar_thorFalhasProFrame();sincronizarFalhasProTurbo();window.scrollTo(0,0);return;
  }
  if(name==='Linhas e Colunas Pro'){
   currentFeature=name;$('home').classList.add('hidden');$('featureScreen').classList.add('hidden');
@@ -1830,9 +1838,15 @@ window.addEventListener('thor-turbo-rota',evento=>{
  if(evento.detail.thorTurboPage==='unidades')open(false);
  else if(overlay){overlay.remove();overlay=null}
 });
+function sincronizarUnidades(){
+ const frame=overlay?.querySelector('iframe');
+ const records=window.__thorMatrixBridgeData;
+ if(frame&&Array.isArray(records)&&records.length)frame.contentWindow?.postMessage({type:'THOR_MATRIX_V85_DATA',records},location.origin);
+}
+window.addEventListener('thor-matrix-updated',sincronizarUnidades);
 function open(registrar=true){if(overlay)return;
  if(registrar)window.thorNavegarTurbo({thorTurboPage:'unidades'});
- overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:2147483645;opacity:0;background:#fff8cf';const f=document.createElement('iframe');f.style.cssText='width:100%;height:100%;border:0;display:block';f.title='Falhas de unidade e dezenas — Matriz 8.5';f.src='./turbo-falhas-unidades.html?v=454';const opening=overlay;f.addEventListener('load',()=>{if(overlay===opening)opening.style.opacity='1'},{once:true});opening.append(f);document.body.append(opening);}
+ overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:2147483645;opacity:0;background:#fff8cf';const f=document.createElement('iframe');f.style.cssText='width:100%;height:100%;border:0;display:block';f.title='Falhas de unidade e dezenas — Matriz 8.5';f.src='./turbo-falhas-unidades.html?v=456';const opening=overlay;f.addEventListener('load',()=>{if(overlay===opening){opening.style.opacity='1';sincronizarUnidades()}},{once:true});opening.append(f);document.body.append(opening);}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(!b?.closest('#features')||!b.textContent.includes('Falhas de unidade e dezenas'))return;
