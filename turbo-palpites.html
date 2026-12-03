@@ -1,0 +1,415 @@
+<!doctype html><html lang="pt-BR"><head><style id="thor-touch-controls">
+html, body { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none; }
+input, textarea, [contenteditable]:not([contenteditable="false"]) { -webkit-user-select: text !important; user-select: text !important; -webkit-touch-callout: default; }
+img { -webkit-user-drag: none; }
+</style>
+<script>
+function thorContestTime(row){
+ const date=String(row.data||row.date||row.dataApuracao||'');
+ const clock=String(row.horario??row.hora??'').trim();
+ const match=clock.match(/^([01]?\d|2[0-3])(?:[:h]([0-5]\d))?(?::[0-5]\d)?(?:\s*(?:h|hrs|horas))?$/i)
+  ||date.match(/(?:\s|T)([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?(?:\s*(?:h|hrs|horas))?$/i);
+ if(match)return match[1].padStart(2,'0')+':'+(match[2]||'00')+' Horas';
+ const timestamp=row.scheduledAt||row.at||(/T.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(date)?date:'');
+ const instant=new Date(timestamp);
+ if(!Number.isFinite(instant.getTime()))return '';
+ return new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(instant)+' Horas';
+}
+function horarioResultadoTurbo(row){
+ const timestamp=Date.parse(row.scheduledAt||row.at||'');
+ if(Number.isFinite(timestamp))return timestamp;
+ const data=String(row.data||row.date||row.dataApuracao||'');
+ const iso=data.match(/^\d{4}-\d{2}-\d{2}/)?.[0];
+ const br=data.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+ const dia=iso||(br?br[3]+'-'+br[2]+'-'+br[1]:'');
+ if(!dia)return -Infinity;
+ const hora=thorContestTime(row).slice(0,5)||'00:00';
+ return Date.parse(dia+'T'+hora+':00-03:00')||-Infinity;
+}
+function ordenarUltimoResultadoTurbo(a,b){
+ const horaA=horarioResultadoTurbo(a),horaB=horarioResultadoTurbo(b);
+ return horaA!==horaB?horaB-horaA:Number(b.concurso)-Number(a.concurso)||Number(a.sorteio||1)-Number(b.sorteio||1);
+}
+function thorContestDate(row){
+ const date=String(row.data||row.date||row.dataApuracao||'').replace(/(?:\s*•)?(?:\s+|T)\d{1,2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2}|\s*(?:h|hrs|horas))?$/i,'');
+ return [date,thorContestTime(row)].filter(Boolean).join(' • ');
+}
+</script><script>
+document.addEventListener('contextmenu', function (event) {
+ const target = event.target;
+ if (target instanceof Element && target.closest('textarea,input:not([type="button"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),[contenteditable]:not([contenteditable="false"])')) return;
+ event.preventDefault();
+}, true);
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}body{margin:0;background:#fff5d4;font:14px Arial;color:#211b10}.top{position:sticky;top:0;background:linear-gradient(#ffe38b,#edb944);padding:7.4px;border-bottom:3px solid #2b2214;z-index:3;display:flex;align-items:center;gap:7.4px}.top button{width:auto}.top strong{font-size:17.9px}.wrap{padding:7.4px;max-width:584.8px;margin:auto}.card{background:linear-gradient(135deg,#fffbe5,#ffe083);border:2px solid #29221b;border-radius:17.2px;padding:9.6px;margin-bottom:8.9px;box-shadow:0 3px 7px #0002}.heading{background:#252525;color:#ffe18a;border-radius:9.5px;padding:8.9px;font-weight:bold;margin-bottom:8.9px}.line{display:flex;gap:5.2px;align-items:center}.line>*{min-width:0}button{border:2px solid #29251c;background:linear-gradient(#fff2ba,#f4bd38);border-radius:10.3px;padding:7.4px;font-weight:bold;color:#211b10;cursor:pointer}button.primary{background:linear-gradient(#ffe377,#e7a51b)}button.save{background:linear-gradient(#34bb76,#087b48);color:white}.line button{flex:0 0 auto}input,select{border:2px solid #38342b;border-radius:9.5px;padding:7.4px;background:white;font-size:15px;min-width:0}input[type=number]{width:100%;text-align:center;font-weight:bold}.step{display:flex;align-items:center;gap:5.2px}.step input{flex:1}.step button{width:44.7px;font-size:19.7px;padding:5.2px}.step #repOpen{flex:1;width:auto;background:white;font-size:17.9px;border:2px solid #38342b;padding:6.7px}.filters button{font-size:12px;padding:5.2px 3px;min-height:31px;border-radius:7.7px}.filters{gap:3.7px}.choices button{font-size:12.2px;padding:5.2px;min-width:31.8px}label{display:block;font-weight:bold;font-size:12px;margin:9.6px 0 4.4px}.balls{display:flex;flex-wrap:wrap;justify-content:center;gap:3.7px;margin:6.7px 0}.ball{display:inline-flex;width:30.1px;height:30.1px;align-items:center;justify-content:center;border-radius:50%;font-weight:bold;background:radial-gradient(circle at 30% 22%,#777,#202020 72%);color:#fff;box-shadow:0 2px 4px #0005}.ball.rep{background:radial-gradient(circle at 30% 22%,#b38df0,#5b248c 75%)}.ball.gold{background:radial-gradient(circle at 30% 22%,#fff7be,#f0af12 75%);color:#191919}.muted{color:#625947;text-align:center;font-size:12px}.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5.9px}.filters button{min-height:27.5px;padding:3.7px 3px;font-size:11px;position:relative;line-height:1.15}.filters button.active{background:linear-gradient(#fff2ba,#f4bd38);color:#211b10}.filters button .filter-badges{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:3px}.filters button .filter-badges i{font-style:normal;background:#fff;border:1px solid #423524;border-radius:3.4px;min-width:16.3px;padding:2px 3px;font-size:10px;font-weight:bold;color:#252525}.filters{gap:3.7px}.picker{display:none;background:#fff;border:2px solid #a32ab0;border-radius:12.9px;padding:8.9px;margin:8.9px 0}.picker.show{display:block}.picker strong{color:#79239e}.choices{display:flex;flex-wrap:wrap;gap:5.9px;margin:8.9px 0}.choices button{min-width:39.6px;background:linear-gradient(#fff,#e6e6e6);border:1px solid #ddd;color:#4c2378;box-shadow:0 4px 0 #aaa}.choices button.selected{background:linear-gradient(#b467df,#5e169a);color:white;box-shadow:0 3px 0 #361060}.picker-actions{display:flex;justify-content:flex-end;gap:5.9px}.picker-actions button:last-child{background:#7622b6;color:white}.rep-open{width:100%;margin:5.9px 0;background:linear-gradient(#fff,#f0e4fc);color:#68239c}.actions{display:grid;grid-template-columns:1fr 1fr;gap:5.9px;margin-top:10.4px}.game{padding:6.7px 3px;border-bottom:1px solid #d8b85c}.game b{font-size:12px}.status{font-size:12px;padding:5.9px;text-align:center}select{width:100%}</style>
+<style id="pal-game-cards">
+#games{margin-top:8.9px}
+#games .game{border:2px solid #30271b;border-radius:17.2px;padding:9.6px 8.1px;margin:8.9px 0;background:linear-gradient(120deg,#fffbe8,#ffe28b);box-shadow:0 2px 4px #0002}
+#games .game.awarded{background:linear-gradient(125deg,#ffe4a0 0%,#ffbb5a 55%,#f39936 100%);border-color:#ad6c19;box-shadow:inset 0 0 0 2px #ffe8ae,0 2px 4px #0002}#games .game-head{display:flex;align-items:center;justify-content:space-between;gap:5.9px;margin-bottom:8.9px}
+#games .game-name{display:inline-block;background:#1f1f1f;color:white;border-radius:8.6px;padding:3.7px 6.7px;font-size:11px}
+#games .award{background:linear-gradient(#ffdf91,#f2a847);border:1.5px solid #a56c13;border-radius:9.5px;color:#39240b;padding:3.7px 5.9px;font-size:11px;font-weight:800}
+#games .award.none{background:linear-gradient(#f7edcd,#e9d69f);color:#655536}
+#games .balls{justify-content:flex-start;gap:3.7px 3px}
+#games .ball{width:30.1px;height:30.1px;background:radial-gradient(circle at 30% 20%,#fff,#e8e8e8 76%);color:#111;font-size:12.2px}
+#games .ball.hit{background:radial-gradient(circle at 29% 20%,#dbb2ff,#762ba5 77%);color:#fff}
+#games .game-foot{font-size:11px;color:#635942;margin-top:7.4px}
+.clear-games{width:100%;background:linear-gradient(#ff8b87,#cf3442);color:white;padding:6.7px;margin-bottom:3.7px}
+</style>
+<style id="fechamento-banner-loterias">
+.top{display:none!important}
+.new-banner{position:sticky;top:0;z-index:10;width:100%;line-height:0;overflow:hidden}
+.new-banner img{display:block;width:100%;height:86px;max-height:86px;object-fit:fill;object-position:center}
+.lot-picker{position:relative;margin:0 0 8.9px}
+#lotOpen{display:block;width:100%;min-height:34.4px;background:linear-gradient(#ffe59a,#e6ad28);border:2px solid #29231b;border-radius:9.5px;font-size:15px;font-weight:900}
+.lot-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4.4px;margin-top:5.2px}
+.lot-choices[hidden]{display:none!important}
+.lot-choices button{font-size:12px;padding:6.7px 3px;border-radius:7.7px}
+</style><style id="pal-saved-styles">
+.pal-modal[hidden]{display:none!important}
+.pal-modal{position:fixed;inset:0;background:#0009;z-index:999;display:grid;place-items:center;padding:11.1px}
+.pal-modal-box{width:min(361.2px,95vw);padding:12.6px;border:2px solid #27211a;border-radius:14.6px;background:linear-gradient(#fff8d7,#f2c85e);box-shadow:0 8px 24px #0007}
+.pal-modal-box h3{margin:0 0 8.9px}.pal-modal-box label{display:block;margin-bottom:5.2px}
+.pal-modal-box input{width:100%;padding:8.9px}.pal-modal-actions{display:flex;gap:6.7px;margin-top:10.4px}.pal-modal-actions button{flex:1}
+</style><style id="saved-model-style">
+/* Tela Jogos Salvos no estilo do modelo enviado */
+.saved-result-header{background:linear-gradient(#15d078,#087b48);color:#fff;border:2px solid #d5a344;border-radius:12px 12px 0 0;text-align:center;font-size:16px;font-weight:900;padding:8.9px;margin-top:8.9px}
+.pal-saved-screen{background:#071326!important;color:#fff!important;padding:7.4px 8.9px 59.2px!important}
+.saved-tabs{display:flex!important;gap:5.2px!important;overflow-x:auto!important;grid-template-columns:none!important;scrollbar-width:none;padding:3px 0 7.4px;margin-bottom:5.2px!important}
+.saved-tabs button{flex:0 0 auto!important;white-space:nowrap;background:#102b41!important;color:#fff!important;border:2px solid #d7a04d!important;border-radius:24.1px!important;padding:7.4px 9.6px!important;font-weight:800!important;font-size:12px!important}
+.saved-tabs button.active{background:linear-gradient(#ffc86a,#e98c13)!important;color:#fff!important}
+.saved-generated-heading{background:linear-gradient(#073f33,#13b668)!important;color:#fff!important;border:2px solid #d9ad50!important;border-radius:11.2px 11.2px 0 0!important;margin:5.9px 0 0!important;padding:8.1px!important}
+.saved-list{border:2px solid #d5a344;border-radius:0 0 12px 12px;padding:6.7px;background:#fff;min-height:73.1px}
+.saved-list button{background:linear-gradient(#fff8d0,#f4bf49)!important;color:#20180c!important;border:2px solid #bd8a2f!important;border-radius:10.3px!important}
+.saved-list p{color:#444}
+.saved-actions{display:flex!important;gap:5.9px!important;margin:8.9px 0!important}
+.saved-actions button{min-width:0!important;flex:1!important;border:2px solid #e5b85e!important;border-radius:10.3px!important;padding:9.6px 5.2px!important;font-size:12px!important;font-weight:900!important}
+.saved-actions #savedDelete{background:linear-gradient(#fa5b54,#bc0c17)!important;color:#fff!important}
+.saved-actions #savedDeleteOK{background:linear-gradient(#1dd478,#047843)!important;color:#fff!important}
+.saved-detail{background:transparent!important;border:0!important;padding:0!important;color:#fff!important}
+#savedTitle{background:#fff!important;color:#52277c!important;border:2px solid #d5a344!important;border-radius:10.3px!important;padding:8.9px!important;margin:8.9px 0 0!important;font-size:16px!important}
+#savedContest{background:#fff!important;color:#4e5967!important;border-left:2px solid #d5a344;border-right:2px solid #d5a344;text-align:center!important;padding:7.4px!important;margin:0!important}
+.saved-nav{background:#fff!important;border-left:2px solid #d5a344;border-right:2px solid #d5a344;margin:0!important;padding:5.9px!important}
+.saved-nav button{border-radius:50%!important;background:linear-gradient(#27a8e9,#07539d)!important;color:#fff!important;border:3px solid #d7a147!important;min-width:45.6px!important;min-height:45.6px!important;font-size:16.9px!important}
+.saved-nav input{background:#fff!important;border:0!important;color:#374454!important;font-size:19.7px!important;font-weight:900!important}
+#savedDraw{background:#fff!important;border-left:2px solid #d5a344!important;border-right:2px solid #d5a344!important;display:flex!important;flex-wrap:wrap!important;gap:3.7px!important;padding:6.7px!important;justify-content:center!important}
+#savedDraw .ball{background:linear-gradient(145deg,#43d77e,#05844c)!important;border:2px solid #e3b64d!important;color:#fff!important;box-shadow:0 2px 4px #0003!important}
+#savedDate{background:#fff!important;color:#6a7582!important;border:2px solid #d5a344!important;border-top:0!important;border-radius:0 0 12px 12px!important;text-align:center!important;padding:6.7px!important;margin-bottom:8.9px!important}
+#savedGames .game{background:#fff!important;border:3px solid #d9aa4b!important;border-radius:13.8px!important;padding:8.9px 6.7px!important;margin:8.9px 0!important;box-shadow:none!important}
+#savedGames .game.awarded{background:linear-gradient(125deg,#fff0c7,#ffd478,#ffac3c)!important}
+#savedGames .game-name{background:transparent!important;color:#243142!important;font-size:12.2px!important}
+#savedGames .award{background:#eef0f3!important;color:#1f2a3a!important;border-radius:17.2px!important;font-weight:800!important}
+#savedGames .balls{display:flex!important;flex-wrap:wrap!important;gap:3.7px!important;justify-content:center!important}
+#savedGames .ball{background:linear-gradient(145deg,#43d77e,#087d4a)!important;border:2px solid #d5a344!important;color:#fff!important;box-shadow:0 2px 4px #0003!important}
+#savedGames .ball.hit{background:linear-gradient(145deg,#4cdd8b,#058048)!important;color:#fff!important}
+#savedCopy,#savedListBack{width:100%!important;background:linear-gradient(#27d77e,#098a49)!important;border:2px solid #d5a344!important;color:#fff!important;border-radius:10.3px!important;padding:9.6px!important;margin-top:7.4px!important;font-weight:900!important}
+#savedListBack{background:linear-gradient(#ffde8e,#e7a634)!important;color:#20190d!important}
+</style><style>
+#newSaved[hidden],#newSavedDetail[hidden],#newSavedList[hidden],#newSavedConfirm[hidden]{display:none!important}
+#newSaved{position:fixed;inset:0;z-index:80;overflow-y:auto;background:#fff5cd;color:#241b12;padding:7.4px 7.4px 48.1px;font-family:Arial,sans-serif}
+#newSaved button{cursor:pointer;font-weight:800;border:2px solid #29211a;border-radius:11.2px;padding:7.4px;background:linear-gradient(#fff0a6,#f2bc39);color:#201912}
+.ns-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4.4px;margin:5.9px 0 8.9px}.ns-tabs button{font-size:11px;padding:6.7px 2px!important}.ns-tabs .sel{background:linear-gradient(#38312a,#15110f)!important;color:#ffe083!important}
+.ns-result{background:white;border:2px solid #bd8b23;border-radius:14.6px;overflow:hidden;margin:7.4px 0 8.9px}
+.ns-heading{background:linear-gradient(#fff2b0,#f0b92e);color:#20190e;text-align:center;padding:8.9px;font-weight:900}
+.ns-controls{display:flex;align-items:center;justify-content:space-between;gap:6.7px;padding:7.4px}
+.ns-controls button{width:48.2px;height:44.7px;flex-shrink:0;background:linear-gradient(#ffe58b,#e6a52a)!important;font-size:20.7px}
+.ns-controls input{width:100%;min-width:43px;text-align:center;border:2px solid #c09a4b;border-radius:10.3px;padding:7.4px;font-size:17.9px;font-weight:bold}
+.ns-date{text-align:center;font-size:12px;padding-bottom:4.4px;color:#66502e}
+.ns-balls{display:flex;justify-content:center;flex-wrap:wrap;gap:4.4px;padding:7.4px 5.2px 11.1px}
+.ns-ball{display:inline-flex;align-items:center;justify-content:center;width:27.5px;height:27.5px;border-radius:50%;border:2px solid #c9982c;background:radial-gradient(circle at 35% 25%,#fff4bb,#f4c34b 70%,#c98e1e);font-size:12.2px;font-weight:900;color:#281b08}
+.ns-ball.hit{background:radial-gradient(circle at 35% 20%,#fff3ae,#f5b835);border-color:#c78c20}
+.ns-actions{display:flex;gap:5.9px;margin:8.9px 0}.ns-actions button{flex:1}.ns-actions .danger{background:linear-gradient(#ff8b78,#d62c2c)!important;color:white!important}
+.ns-list-title{font-weight:900;margin:8.9px 2px 5.2px}.ns-name{display:flex;gap:5.2px;align-items:center;margin:5.2px 0}.ns-name button{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ns-name input{width:20.6px;height:20.6px;accent-color:#d53126}
+.ns-card{border:2px solid #b88724;background:linear-gradient(#fffdf4,#ffe7a4);border-radius:12.9px;padding:7.4px;margin:7.4px 0}
+.ns-cardhead{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:bold}.ns-cardhead span{border-radius:7.7px;background:#ffe08a;padding:5.2px}.ns-card.prize{background:linear-gradient(#ffe29a,#f7ad43)}.ns-card.thor-max-premio{background:linear-gradient(135deg,#c6ffd0,#70f5a0,#2bd978)!important;border:2px solid #087e3c!important;box-shadow:0 0 0 2px #b7ffcc,0 0 16px #24d66c88!important}.ns-card.thor-max-premio .ns-cardhead span{background:#e5ffb8!important;color:#075d2a!important;border:1px solid #289d4a!important}
+.ns-subtitle{font-size:15px;font-weight:900;color:#69400b;margin:8.9px 3px}
+#newSavedConfirm{position:fixed;inset:0;background:#0009;z-index:90;display:grid;place-items:center;padding:11.1px}#newSavedConfirm>div{background:#fff4c9;border:2px solid #9c742c;border-radius:12.9px;padding:14.8px;width:min(326.8px,95vw)}
+</style><style id="ns-clean-reset">
+/* Remover somente os botoes riscados da tela Jogos Salvos; preservar controles de sorteio e lista. */
+#newSaved>.ns-actions,#newSaved #nsDeleteActions{display:none!important}
+/* Sorteio: bolinhas pretas, numeros brancos, sem borda nem sombra. */
+#newSaved #nsDraw .ns-ball{background:#111!important;background-image:none!important;color:#fff!important;border:0!important;outline:0!important;box-shadow:none!important;text-shadow:none!important}
+</style><style id="saved-header-horizontal">
+.ns-topbar{position:sticky;top:-8.6px;z-index:12;background:linear-gradient(180deg,#ffef9a,#e9ac28);border:2px solid #2a2115;border-radius:10.3px;color:#241b10;text-align:center;font-size:17.9px;font-weight:900;letter-spacing:.5px;padding:9.6px 5.9px;margin:0 0 7.4px}
+#newSaved .ns-tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;gap:5.2px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 1px 6.7px;margin:0 0 7.4px}
+#newSaved .ns-tabs::-webkit-scrollbar{display:none}
+#newSaved .ns-tabs button{flex:0 0 auto!important;min-width:90.3px;white-space:nowrap;scroll-snap-align:start;font-size:12px!important;padding:7.4px 8.9px!important}
+</style><style id="saved-compact-black-balls">
+/* Sorteio e jogos salvos: bolinhas pretas, compactas e sem borda */
+#nsDraw .ns-ball, #nsGames .ns-ball, #nsGames .ns-ball.hit,
+#savedDraw .ball, #savedGames .ball, #savedGames .ball.hit {
+ width:23.2px!important;height:23.2px!important;min-width:23.2px!important;min-height:23.2px!important;
+ padding:0!important;border:0!important;outline:0!important;border-radius:50%!important;
+ background:#111!important;background-image:none!important;color:#fff!important;
+ font-size:12px!important;font-weight:800!important;line-height:27px!important;
+ box-shadow:none!important;text-shadow:none!important;transform:none!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+#nsDraw.ns-balls, #nsGames .ns-balls, #savedDraw, #savedGames .balls {
+ gap:3.7px!important;justify-content:center!important;
+}
+</style><style id="saved-games-match-generated">
+/* Nomes salvos: um por linha, largura total, sem colunas */
+#newSaved #nsNames{display:block!important;width:100%!important}
+#newSaved #nsNames .ns-name{display:flex!important;width:100%!important;min-width:0!important;margin:5.9px 0!important}
+#newSaved #nsNames .ns-name button{display:block!important;flex:1!important;width:100%!important;min-width:0!important;text-align:left!important;background:linear-gradient(180deg,#fff0a0,#f3be42)!important;border:2px solid #2a211b!important;border-radius:11.2px!important;color:#21180e!important;font-size:13.2px!important;padding:8.9px 10.4px!important}
+/* Cartões no mesmo estilo dos jogos gerados */
+#newSaved #nsGames .ns-card{background:linear-gradient(125deg,#fffbe8 0%,#ffe79b 100%)!important;border:2px solid #30271e!important;border-radius:15.5px!important;padding:9.6px 7.4px 13.3px!important;margin:8.9px 0!important;box-shadow:0 2px 4px #0002!important}
+#newSaved #nsGames .ns-card.prize{background:linear-gradient(125deg,#fff7d8,#ffdf8a)!important}
+#newSaved #nsGames .ns-cardhead{margin-bottom:8.9px!important;align-items:center!important}
+#newSaved #nsGames .ns-cardhead b{display:inline-block!important;background:#232323!important;color:#fff!important;padding:7.4px 8.9px!important;border-radius:8.6px!important;font-size:13.2px!important}
+#newSaved #nsGames .ns-cardhead span{background:#ffe0a0!important;color:#55422c!important;border:1px solid #b48c40!important;padding:7.4px 8.9px!important;border-radius:9.5px!important;font-size:12.2px!important}
+#newSaved #nsGames .ns-balls{display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:4.4px!important;padding:3px 1px 5.9px!important}
+/* Jogo salvo: acertos roxos, restantes brancos; sorteio continua preto */
+#newSaved #nsGames .ns-ball{width:26.7px!important;height:26.7px!important;min-width:26.7px!important;min-height:26.7px!important;line-height:31px!important;background:#f8f8f8!important;background-image:none!important;color:#161616!important;border:0!important;outline:0!important;box-shadow:0 2px 4px #0002!important;font-size:12px!important}
+#newSaved #nsGames .ns-ball.hit{background:linear-gradient(145deg,#c48de5,#742aa7)!important;color:#fff!important;box-shadow:0 2px 4px #0002!important}
+#newSaved #nsDraw .ns-ball{background:#111!important;color:#fff!important;border:0!important;box-shadow:none!important}
+</style><style id="thor-names-row-3d-balls">
+/* Nomes compactos, alinhados numa unica faixa rolavel */
+#newSaved #nsNames{display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;gap:5.2px!important;overflow-x:auto!important;overflow-y:hidden!important;max-width:100%!important;padding:3.7px 2px 8.9px!important;scrollbar-width:thin!important;-webkit-overflow-scrolling:touch!important}
+#newSaved #nsNames .ns-name{display:flex!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:154.8px!important;margin:0!important;align-items:center!important;gap:3px!important}
+#newSaved #nsNames .ns-name button{display:block!important;flex:0 0 auto!important;width:auto!important;max-width:137.6px!important;min-width:55.9px!important;margin:0!important;padding:5.9px 8.9px!important;font-size:12px!important;border-radius:9.5px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-align:center!important}
+#newSaved #nsNames .ns-name input[type=checkbox]{flex:0 0 auto!important;width:15.5px!important;height:15.5px!important}
+/* Bola branca com volume 3D no gerador e nos cartoes salvos. Acertos continuam roxos. */
+#games .ball:not(.hit),#newSaved #nsGames .ns-ball:not(.hit){background:radial-gradient(circle at 28% 22%,#fff 0%,#fdfdfd 26%,#e6e8e8 58%,#c3c8c8 83%,#a6adaf 100%)!important;color:#171717!important;border:0!important;border-radius:50%!important;box-shadow:inset -2px -3px 5px #7775,inset 2px 2px 3px #fff,0 2px 4px #0003!important;text-shadow:0 1px 0 #fff8!important}
+</style><style id="thor-final-saved-style">
+#newSaved .ns-banner{height:80.8px;width:100%;overflow:hidden;border:2px solid #dba72b;border-radius:11.2px;margin:0 0 6.7px;background:#111}
+#newSaved .ns-banner img{display:block;width:100%;height:100%;object-fit:fill}
+#newSaved .ns-quick-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4.4px;margin:7.4px 0 8.9px}
+#newSaved .ns-quick-actions button{min-width:0;font-size:11px;padding:7.4px 2px;border-radius:8.6px;white-space:nowrap;background:linear-gradient(#ffe99c,#eeb839);border:2px solid #282019}
+#newSaved .ns-quick-actions .danger{background:linear-gradient(#fa8581,#d52e32);color:#fff}
+#newSaved #nsDeleteActions:not([hidden]){display:flex!important;gap:5.9px;margin:5.9px 0}
+#newSaved #nsDeleteActions button{flex:1;font-size:11px;padding:6.7px 3px}
+#newSaved #nsNames .ns-name.is-selected button{background:linear-gradient(#7deaa5,#1cb75b)!important;color:#0c3119!important;border-color:#126d37!important}
+#newSaved #nsNames .ns-name button{font-size:11px!important;min-width:48.2px!important;max-width:94.6px!important;padding:5.2px 7.4px!important;border-radius:8.6px!important}
+#newSaved #nsNames{gap:3.7px!important}
+#newSaved #nsGames .ns-cardhead b{padding:3.7px 6.7px!important;border-radius:6.9px!important;font-size:11px!important;min-height:0!important}
+#newSaved #nsGames .ns-cardhead span{padding:3.7px 6.7px!important;border-radius:6.9px!important;font-size:11px!important;min-height:0!important}
+#newSaved #nsGames .ns-cardhead{margin-bottom:5.9px!important}
+#newSaved #nsGames .ns-ball.hit{
+ background:radial-gradient(ellipse at 24% 17%,#c6a1eb 0%,#9868bf 13%,#724a9f 46%,#5c3b84 77%,#3e285e 100%)!important;
+ box-shadow:inset 2px 3px 3px #e4c9f3a8,inset -3px -5px 6px #32184d66,0 2px 3px #0003!important;
+ color:white!important;text-shadow:0 1px 2px #20102e!important
+}
+#newSaved #nsDraw .ns-ball{
+ background:radial-gradient(circle at 25% 17%,#5b5b5b 0%,#282828 28%,#111 66%,#000 100%)!important;
+ box-shadow:inset 1px 2px 3px #9997,inset -2px -3px 4px #000b!important;
+ border:0!important;color:#fff!important
+}
+</style><style id="thor-generator-3buttons">
+.actions.thor-three-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4.4px!important}
+.actions.thor-three-actions button{min-width:0!important;font-size:11px!important;padding:8.9px 2px!important;white-space:nowrap!important;transition:transform .12s ease,box-shadow .12s ease!important}
+.actions.thor-three-actions #openSavedGames{background:linear-gradient(#ffe99a,#f2bc38)!important;color:#231a0c!important;border:2px solid #352817!important;border-radius:10.3px!important;font-weight:900!important}
+.actions.thor-three-actions #generate{box-shadow:inset 0 2px 2px #fff7,0 4px 0 #966319,0 5px 6px #0004!important}
+.actions.thor-three-actions #generate:active,.actions.thor-three-actions #generate.thor-working{transform:translateY(4px)!important;box-shadow:inset 0 4px 8px #6d431b8c,0 1px 0 #966319!important}
+.actions.thor-three-actions #save:active,.actions.thor-three-actions #save.thor-working,.actions.thor-three-actions #save.thor-pressed{transform:translateY(3px)!important;box-shadow:inset 0 4px 8px #084d2b99!important}
+@media(max-width:360px){.actions.thor-three-actions button{font-size:9px!important;letter-spacing:-.2px!important}}
+</style><style id="thor-latest-ui-tweaks">
+#newSaved #nsGames{margin-top:3.7px!important}
+#newSaved #newSavedDetail{margin-top:3px!important}
+#newSaved #nsDeleteTop{margin-top:3.7px!important}
+#newSaved #nsDeleteTop #nsDeleteActions:not([hidden]){display:flex!important;gap:5.2px!important;margin:3.7px 0 5.9px!important}
+#newSaved #nsDeleteTop #nsDeleteActions[hidden]{display:none!important}
+#newSaved .ns-controls button{height:36.1px!important;min-height:0!important;padding:3px 5.9px!important;line-height:1!important}
+#newSaved .ns-controls input{height:37.8px!important;min-height:0!important}
+#newSaved #nsDraw .ns-ball{width:26.7px!important;height:26.7px!important;min-width:26.7px!important;min-height:26.7px!important;font-size:12px!important}
+#newSaved #nsNames{margin-bottom:3px!important;padding-bottom:3px!important}
+#newSaved .ns-list-title{margin-bottom:3px!important}
+</style><style>main,.wrap{margin-inline:auto}.tabs,.lottery-tabs{justify-content:safe center}.actions,.controls{justify-content:center}</style><style id="thor-v39-saved-visible-metadata">
+/* Estilo aplicado DENTRO da tela Meus Jogos, não na janela principal. */
+#newSaved #nsNames{display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;overflow-x:auto!important;gap:8px!important;padding:5px 3px 12px!important}
+#newSaved #nsNames .ns-name{display:flex!important;flex:0 0 170px!important;width:170px!important;min-width:170px!important;max-width:170px!important;height:auto!important;align-items:stretch!important;margin:0!important}
+#newSaved #nsNames .ns-name button{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:112px!important;box-sizing:border-box!important;padding:9px 7px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:center!important;line-height:1.15!important}
+#newSaved #nsNames .ns-entry-title{display:block!important;width:100%!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:12px!important;font-weight:800!important}
+#newSaved #nsNames .ns-entry-date{display:block!important;width:100%!important;white-space:nowrap!important;font-size:15px!important;font-weight:900!important}
+#newSaved #nsNames .ns-entry-time{display:block!important;width:100%!important;white-space:nowrap!important;font-size:17px!important;font-weight:900!important;color:#2a1b08!important}
+#newSaved #nsNames .ns-entry-contest{display:block!important;width:100%!important;white-space:nowrap!important;font-size:11px!important;font-weight:700!important}
+</style><style id="thor-v40-compact-saved-cards">
+#newSaved #nsNames{display:flex!important;flex-flow:row nowrap!important;gap:9px!important;overflow-x:auto!important;padding:7px 3px 11px!important;align-items:stretch!important}
+#newSaved #nsNames .ns-name{flex:0 0 148px!important;width:148px!important;min-width:148px!important;max-width:148px!important;align-items:stretch!important}
+#newSaved #nsNames .ns-name button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;min-height:100px!important;height:auto!important;gap:0!important;padding:7px 6px!important;border-radius:16px!important;border:2px solid #514323!important;background:linear-gradient(145deg,#fff8db,#f5d581)!important;box-shadow:0 2px 5px #0002!important;color:#233128!important;overflow:hidden!important;white-space:normal!important}
+#newSaved #nsNames .ns-entry-title{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-clamp:2!important;overflow:hidden!important;white-space:normal!important;text-overflow:ellipsis!important;overflow-wrap:anywhere!important;max-width:100%!important;min-height:32px!important;line-height:1.15!important;font-size:13px!important;font-weight:900!important;text-align:center!important}
+#newSaved #nsNames .ns-entry-date{display:block!important;width:100%!important;margin-top:5px!important;padding-top:5px!important;border-top:1px solid #a18a4e!important;font-size:13px!important;font-weight:800!important;white-space:nowrap!important;text-align:center!important}
+#newSaved #nsNames .ns-entry-time{display:block!important;width:100%!important;margin-top:3px!important;font-size:16px!important;font-weight:900!important;color:#2d2312!important;white-space:nowrap!important;text-align:center!important}
+#newSaved #nsNames .ns-entry-contest{display:none!important}
+</style></head><body>
+<div class="new-banner"><img src="./turbo-imagens/5d7139f078d6.webp" alt="Fechamento Personalizado"></div><main class="wrap"><div class="card"><div class="lot-picker"><button type="button" id="lotOpen" aria-expanded="false">Lotofácil ▾</button><div id="lotChoices" class="lot-choices" hidden></div></div><div class="heading" id="title">Resultado atual</div><div class="line"><button id="prev">◀◀</button><input id="concurso" type="number" placeholder="Concurso" style="flex:1"><button id="next">▶▶</button></div><div class="balls" id="result"></div><div class="muted" id="date"></div></div><div class="card"><div class="heading" id="repTitle">Repetidas do concurso anterior</div><div class="balls" id="repeats"></div><div class="muted" id="repInfo"></div></div><div class="card"><div class="heading">⚙ CONFIGURAÇÕES AVANÇADAS</div><label>NÚMERO DE DEZENAS POR JOGO</label><div class="step"><button data-step="size:-1">−</button><input type="number" id="size"><button data-step="size:1">+</button></div><label>REPETIDAS DO CONCURSO ATUAL PARA O PRÓXIMO</label><div class="step"><button data-step="rep:-1">−</button><button type="button" id="repOpen" class="rep-value">9</button><input type="number" id="rep" value="9" hidden><button data-step="rep:1">+</button></div><label>QUANTIDADE DE JOGOS (1–5000)</label><div class="step"><button data-step="qty:-1">−</button><input type="number" id="qty" value="10"><button data-step="qty:1">+</button></div><label>🛠 FILTROS PERSONALIZADOS (deixe vazio para não aplicar)</label><div class="filters" id="filters"></div><div id="picker" class="picker"><strong id="pickerTitle"></strong><div class="choices" id="choices"></div><div class="picker-actions"><button id="pickerClear">LIMPAR</button><button id="pickerOk">OK</button></div></div><button id="clearFilters" style="width:100%;background:linear-gradient(#ff7777,#c62039);color:white;margin-top:15px">🧹 LIMPAR FILTROS</button><div class="actions thor-three-actions"><button class="primary" id="generate">GERAR JOGOS</button><button class="save" id="save">SALVAR JOGOS</button><button type="button" id="openSavedGames">JOGOS SALVOS</button></div><div class="status" id="status">Aguardando os concursos da Matriz 8.5.</div></div><div class="card"><div class="heading">JOGOS GERADOS</div><button type="button" id="clearGames" class="clear-games">🧹 LIMPAR JOGOS</button><div id="games" class="muted">Nenhum jogo gerado.</div></div></main>
+<div id="saveNameOverlay" class="pal-modal" hidden><div class="pal-modal-box"><h3>Salvar jogos</h3><label for="saveGameName">Nome dos jogos</label><input id="saveGameName" maxlength="70" placeholder="Ex.: Meus jogos de hoje"><div class="pal-modal-actions"><button id="cancelSave" type="button">CANCELAR</button><button id="confirmSave" type="button">OK</button></div></div></div>
+
+<script>
+const $=id=>document.getElementById(id);let records=[],current=null,generated=[],lot='lf';const specs={mega:[60,6],lf:[25,15],quina:[80,5],dia:[31,7],dupla:[50,6],loto:[100,50]};let range=specs.lf;
+const filterNames=[['pares','Pares'],['impares','Ímpares'],['primos','Primos'],['fib','Fibonacci'],['moldura','Moldura'],['centro','Centro'],['fixas','Fixas'],['mult3','Múltiplos de 3'],['soma','Soma']];
+const chosen={};let pickerKey=null;filterNames.forEach(([id])=>chosen[id]=[]);chosen.repetidas=[];
+$('filters').innerHTML=filterNames.map(([id,name])=>'<button type="button" data-filter="'+id+'"><span>'+name+'</span><span class="filter-badges"></span></button>').join('');
+function rangeOptions(key){
+ let size=Math.min(range[0],Math.max(1,Number($('size').value)||range[1]));
+ if(key==='repetidas')return Array.from({length:Math.min(size,range[1])+1},(_,i)=>i);
+ if(key==='fixas')return Array.from({length:range[0]},(_,i)=>i+1);
+ if(key==='soma'){let minSum=size*(size+1)/2,maxSum=size*(2*range[0]-size+1)/2,a=[];for(let v=Math.ceil(minSum/5)*5;v<=maxSum&&a.length<160;v+=5)a.push(v);return a}
+ const max=range[0],sets=filterSets(max),pred={pares:n=>n%2===0,impares:n=>n%2!==0,primos:prime,fib:n=>fib.has(n),moldura:n=>sets.mold.has(n),centro:n=>sets.cent.has(n),mult3:n=>n%3===0}[key];
+ if(!pred)return [];
+ let matching=0;for(let n=1;n<=max;n++)if(pred(n))matching++;
+ let minimum=Math.max(0,size-(max-matching)),maximum=Math.min(size,matching);
+ return Array.from({length:maximum-minimum+1},(_,i)=>i+minimum);
+}
+function openPicker(key){pickerKey=key;$('picker').classList.add('show');$('pickerTitle').textContent='Escolha as quantidades de '+(key==='repetidas'?'Repetidas':filterNames.find(x=>x[0]===key)?.[1]);$('choices').innerHTML=rangeOptions(key).map(n=>'<button type="button" data-value="'+n+'" class="'+(chosen[key].includes(n)?'selected':'')+'">'+String(n).padStart(key==='fixas'?2:1,'0')+'</button>').join('');if(key==='repetidas')$('repOpen').closest('.step').after($('picker'));else $('filters').after($('picker'));$('picker').scrollIntoView({block:'nearest',behavior:'smooth'})}
+$('filters').onclick=e=>{let b=e.target.closest('[data-filter]');if(b)openPicker(b.dataset.filter)};
+$('repOpen').onclick=()=>openPicker('repetidas');
+$('choices').onclick=e=>{let b=e.target.closest('[data-value]');if(!b||!pickerKey)return;let n=Number(b.dataset.value);chosen[pickerKey]=chosen[pickerKey].includes(n)?chosen[pickerKey].filter(x=>x!==n):[...chosen[pickerKey],n].sort((a,b)=>a-b);b.classList.toggle('selected',chosen[pickerKey].includes(n));updateFilterBadges()};
+$('pickerClear').onclick=()=>{if(pickerKey){chosen[pickerKey]=[];updateFilterBadges();openPicker(pickerKey)}};
+function updateFilterBadges(){
+ document.querySelectorAll('[data-filter]').forEach(b=>{
+  let vals=chosen[b.dataset.filter];b.classList.toggle('active',vals.length>0);
+  b.querySelector('.filter-badges').innerHTML=vals.map(v=>'<i>'+String(v).padStart(b.dataset.filter==='fixas'?2:1,'0')+'</i>').join('');
+ });
+ $('repOpen').textContent=chosen.repetidas.length?chosen.repetidas.join(' × '):$('rep').value;
+}
+$('pickerOk').onclick=()=>{$('picker').classList.remove('show');updateFilterBadges()};
+$('clearFilters').onclick=()=>{Object.keys(chosen).forEach(k=>chosen[k]=[]);$('picker').classList.remove('show');updateFilterBadges()};
+
+const lotNames={mega:'Mega-Sena',lf:'Lotofácil',quina:'Quina',dia:'Dia de Sorte',dupla:'Dupla Sena',loto:'Lotomania'};
+$('lotChoices').innerHTML=Object.entries(lotNames).map(([id,name])=>'<button type="button" data-lot="'+id+'">'+name+'</button>').join('');
+$('lotOpen').onclick=()=>{const c=$('lotChoices');c.hidden=!c.hidden;$('lotOpen').setAttribute('aria-expanded',String(!c.hidden))};
+$('lotChoices').onclick=e=>{const b=e.target.closest('[data-lot]');if(!b)return;$('lotChoices').hidden=true;if(b.dataset.lot===lot)return;parent.postMessage({type:'THOR_PAL_CHANGE_LOT',lot:b.dataset.lot},'*')};
+
+function normalized(r){return {...r,concurso:Number(r.concurso||r.numero),dezenas:(r.dezenas||r.numeros||[]).map(Number).filter(Number.isFinite)}}
+function paintBalls(el,nums,cls){$(el).innerHTML=nums.map(n=>'<span class="ball '+(cls||'')+'">'+String(n===100?0:n).padStart(2,'0')+'</span>').join('')}
+function render(){current=records.find(r=>r.concurso===Number($('concurso').value))||null;paintGenerated();if(!current){paintBalls('result',[]);paintBalls('repeats',[]);$('date').textContent='Concurso não encontrado na base Lotobanca.';$('repInfo').textContent='';return}paintBalls('result',current.dezenas,'gold');$('date').textContent=thorContestDate(current);let prev=records[records.indexOf(current)+1];$('repTitle').textContent='Repetidas do concurso '+(current.concurso-1)+' para '+current.concurso;if(prev){let set=new Set(prev.dezenas);let reps=current.dezenas.filter(n=>set.has(n));paintBalls('repeats',reps,'rep');$('repInfo').textContent=reps.length+' dezenas repetidas'}else{paintBalls('repeats',[]);$('repInfo').textContent='Concurso anterior não disponível na base.'}$('status').textContent='Base Lotobanca: '+records.length+' concursos disponíveis.';paintGenerated()}
+function sync(msg){generated=[];lot=msg.lot||lot;$('lotOpen').textContent=(lotNames[lot]||'Loteria')+' ▾';$('lotChoices').hidden=true;range=specs[lot]||specs.lf;records=(msg.records||[]).map(normalized).filter(r=>r.concurso>0&&r.dezenas.length).sort(ordenarUltimoResultadoTurbo);$('title').textContent='Resultado atual — '+(msg.name||'Lotobanca');$('size').value=range[1];$('rep').value=Math.min(range[1],Math.round(range[1]*range[1]/range[0]));$('repOpen').textContent=$('rep').value;Object.keys(chosen).forEach(k=>chosen[k]=[]);$('picker').classList.remove('show');updateFilterBadges();$('concurso').value=records[0]?.concurso||'';render()}
+window.addEventListener('message',e=>{if(e.data?.type==='THOR_PAL_DATA')sync(e.data)});$('concurso').addEventListener('input',render);$('prev').onclick=()=>{$('concurso').value=Number($('concurso').value)-1;render()};$('next').onclick=()=>{$('concurso').value=Number($('concurso').value)+1;render()};document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{let[id,d]=b.dataset.step.split(':');let el=$(id);el.value=Math.max(id==='qty'?1:0,Number(el.value||0)+Number(d));if(id==='rep'){chosen.repetidas=[];$('repOpen').textContent=el.value}});
+const prime=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};const fib=new Set([1,2,3,5,8,13,21,34,55,89]);
+function filterSets(max){const mold=new Set(),cent=new Set();if(lot==='lf'){for(let n=1;n<=25;n++){let row=Math.floor((n-1)/5),col=(n-1)%5;(row===0||row===4||col===0||col===4?mold:cent).add(n)}}else{const cols=10,rows=Math.ceil(max/cols);for(let n=1;n<=max;n++){let row=Math.floor((n-1)/cols),col=(n-1)%cols;(row===0||row===rows-1||col===0||col===cols-1?mold:cent).add(n)}}return {mold,cent}}
+function passes(game,sets,repCount){let fs={pares:n=>n%2===0,impares:n=>n%2===1,primos:prime,fib:n=>fib.has(n),moldura:n=>sets.mold.has(n),centro:n=>sets.cent.has(n),mult3:n=>n%3===0};return filterNames.every(([id])=>{let values=chosen[id];if(!values.length)return true;if(id==='soma')return values.includes(game.reduce((a,b)=>a+b,0));if(id==='fixas')return values.every(n=>game.includes(n));return values.includes(game.filter(fs[id]).length)})}
+function sample(a,k){let c=a.slice();for(let i=0;i<k;i++){let j=i+Math.floor(Math.random()*(c.length-i));[c[i],c[j]]=[c[j],c[i]]}return c.slice(0,k)}
+$('generate').onclick=()=>{if(!current){$('status').textContent='Selecione um concurso válido da Lotobanca.';return}let [max,min]=range,size=Number($('size').value),rep=Number($('rep').value),qty=Number($('qty').value);if(!Number.isInteger(size)||size<min||size>max||!Number.isInteger(rep)||rep<0||rep>size||!Number.isInteger(qty)||qty<1||qty>5000){$('status').textContent='Confira as quantidades de dezenas, repetidas e jogos.';return}// Repetidas são SEMPRE dezenas do concurso selecionado, nunca de outro concurso.
+let prev=new Set(current.dezenas),all=Array.from({length:max},(_,i)=>i+1),other=all.filter(n=>!prev.has(n));
+let reps=(chosen.repetidas.length?chosen.repetidas:[rep]).filter(n=>Number.isInteger(n)&&n>=0&&n<=prev.size&&size-n<=other.length&&n<=size);
+if(!reps.length){$('status').textContent='Quantidade de repetidas impossível para este jogo.';return}
+let sets=filterSets(max),seen=new Set();generated=[];
+let attempts=Math.min(450000,Math.max(15000,qty*600));
+for(let i=0;i<attempts&&generated.length<qty;i++){
+ let n=reps[i%reps.length];
+ let g=sample([...prev],n).concat(sample(other,size-n)).sort((a,b)=>a-b);
+ // Garante a quantidade EXATA de dezenas do concurso escolhido em cada jogo.
+ if(g.filter(v=>prev.has(v)).length!==n)continue;
+ let key=g.join(',');if(!seen.has(key)&&passes(g,sets,n)){seen.add(key);generated.push(g)}
+}
+paintGenerated();$('status').textContent=generated.length+' de '+qty+' jogos gerados com repetidas EXATAS do concurso '+current.concurso+': '+reps.join(', ')+'.'+(generated.length<qty?' Ajuste os filtros para gerar mais.':'')};
+
+function paintGenerated(){
+ const box=$('games');if(!box)return;
+ if(!generated.length){box.textContent='Nenhum jogo gerado.';return}
+ const hitSet=new Set(current?.dezenas||[]);
+ const max=range[0],sizeDefault=range[1];
+ box.innerHTML=generated.map((g,i)=>{
+  const hits=g.filter(n=>hitSet.has(n)).length;
+  const eligible=g.length===sizeDefault
+    ?(lot==='lf'?hits>=11&&hits<=15:lot==='mega'||lot==='dupla'?hits>=3:lot==='quina'?hits>=2:lot==='dia'?hits>=4:lot==='loto'?hits===20:hits===sizeDefault)
+    :hits===sizeDefault;
+  const award=eligible?('Premiado: '+hits+' pontos'):(hits+' pontos');
+  const evens=g.filter(n=>n%2===0).length;
+  const repeated=g.filter(n=>hitSet.has(n)).length;
+  return '<div class="game '+(eligible?'awarded':'')+'"><div class="game-head"><b class="game-name">Jogo '+(i+1)+'</b><span class="award '+(eligible?'':'none')+'">'+award+'</span></div><div class="balls">'+g.map(n=>'<span class="ball '+(hitSet.has(n)?'hit':'')+'">'+String(n===100?0:n).padStart(2,'0')+'</span>').join('')+'</div></div>'
+ }).join('');
+}
+$('clearGames').onclick=()=>{generated=[];paintGenerated();$('status').textContent='Jogos gerados foram limpos.'};
+
+$('save').onclick=()=>{if(!generated.length){$('status').textContent='Gere os jogos antes de salvar.';return}
+ $('saveGameName').value='';$('saveNameOverlay').hidden=false;$('saveGameName').focus()};
+$('cancelSave').onclick=()=>{$('saveNameOverlay').hidden=true};
+$('confirmSave').onclick=()=>{const nome=$('saveGameName').value.trim();if(!nome){$('saveGameName').focus();return}
+ $('saveNameOverlay').hidden=true;parent.postMessage({type:'THOR_PAL_SAVE',lot,concurso:current?.concurso||0,nome,jogos:generated.map(g=>g.slice())},'*');
+ $('status').textContent='Salvando '+generated.length+' jogos...'};
+$('saveGameName').addEventListener('keydown',e=>{if(e.key==='Enter')$('confirmSave').click()});
+window.addEventListener('message',e=>{if(e.data?.type==='THOR_PAL_SAVED'){ $('status').textContent='Jogos salvos neste navegador com sucesso.';void 0}});parent.postMessage({type:'THOR_PAL_READY'},'*');
+(function(){
+ const generateButton=$('generate'),saveButton=$('save'),savedButton=$('openSavedGames'),confirmButton=$('confirmSave');
+ const originalGenerate=generateButton.onclick;
+ let generating=false;
+ generateButton.onclick=function(){
+  if(generating)return;
+  if(!current){originalGenerate.call(this);return}
+  generating=true;generateButton.disabled=true;generateButton.classList.add('thor-working');
+  generateButton.textContent='GERANDO...';$('status').textContent='Gerando jogos...';
+  setTimeout(()=>{try{originalGenerate.call(generateButton)}finally{
+    generateButton.textContent='GERAR JOGOS';generateButton.disabled=false;
+    generateButton.classList.remove('thor-working');generating=false;
+    if(generated.length){$('games').scrollIntoView({block:'start',behavior:'smooth'})}
+  }},850);
+ };
+ const originalSave=saveButton.onclick;
+ saveButton.onclick=function(){saveButton.classList.add('thor-pressed');setTimeout(()=>saveButton.classList.remove('thor-pressed'),170);originalSave.call(this)};
+ const originalConfirm=confirmButton.onclick;
+ let saving=false;
+ confirmButton.onclick=function(){
+  if(saving)return;
+  if(!$('saveGameName').value.trim()){originalConfirm.call(this);return}
+  saving=true;confirmButton.disabled=true;confirmButton.textContent='SALVANDO...';
+  saveButton.classList.add('thor-working');saveButton.textContent='SALVANDO...';
+  setTimeout(()=>{try{originalConfirm.call(confirmButton)}finally{
+    confirmButton.disabled=false;confirmButton.textContent='OK';saving=false;
+    saveButton.classList.remove('thor-working');saveButton.textContent='SALVAR JOGOS';
+  }},700);
+ };
+ savedButton.onclick=()=>parent.postMessage({type:'THOR_PAL_OPEN_SAVED'},'*');
+})();
+</script><section id="newSaved" hidden><div class="ns-banner"><img alt="Meus Jogos" src="./turbo-imagens/c90431f0e0b1.webp"></div><div class="ns-tabs" id="nsTabs"></div><div class="ns-result"><div class="ns-heading" id="nsHeading">Resultado Oficial</div><div class="ns-controls"><button type="button" id="nsPrev">◀◀</button><input type="number" id="nsContest"><button type="button" id="nsNext">▶▶</button></div><div class="ns-date" id="nsDate"></div><div class="ns-balls" id="nsDraw"></div></div><div class="ns-quick-actions"><button type="button" id="nsCopy">COPIAR</button><button type="button" class="danger" id="nsDelete">LIMPAR JOGOS</button><button type="button" id="nsMy">SELECIONAR</button></div><div id="nsDeleteTop"></div><div id="newSavedList"><div class="ns-list-title">Meus jogos salvos</div><div id="nsNames"></div></div><div id="newSavedDetail" hidden><div id="nsGames"></div></div><div class="ns-actions" id="nsDeleteActions" hidden><button id="nsCancelDelete">CANCELAR</button><button class="danger" id="nsConfirmDelete">OK — EXCLUIR</button></div></section><div id="newSavedConfirm" hidden><div><b>Excluir jogos selecionados?</b><p>Essa ação não poderá ser desfeita.</p><div class="ns-actions"><button id="nsNo">Cancelar</button><button class="danger" id="nsYes">OK — Excluir</button></div></div></div><script>
+(()=>{
+const $=id=>document.getElementById(id);
+const thorSavedStyle=document.createElement('style');thorSavedStyle.textContent="#nsNames{display:grid!important;grid-template-columns:repeat(2,112px)!important;gap:7px!important;overflow:visible!important;align-items:start!important;justify-content:start!important}#nsNames .ns-name{width:112px!important;min-width:112px!important;max-width:112px!important;flex:none!important;margin:0!important}#nsNames .ns-name button{box-sizing:border-box!important;width:112px!important;min-height:66px!important;height:66px!important;max-height:66px!important;padding:4px!important;border-radius:12px!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;align-items:stretch!important;gap:3px!important;overflow:hidden!important}#nsNames .ns-entry-title{font-size:11px!important;line-height:1.1!important;font-weight:800!important;max-width:100%!important;white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important;display:block!important}#nsNames .ns-entry-meta{background:#fffdf1!important;border:1px solid #aa8e4e!important;border-radius:6px!important;box-sizing:border-box!important;width:100%!important;min-height:36px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;padding:2px!important;gap:1px!important}#nsNames .ns-entry-date{background:transparent!important;border:0!important;padding:0!important;margin:0!important;width:auto!important;font-size:10px!important;line-height:1.1!important;font-weight:750!important;white-space:nowrap!important}#nsNames .ns-entry-time{background:transparent!important;border:0!important;padding:0!important;margin:0!important;width:auto!important;font-size:11px!important;line-height:1.1!important;font-weight:850!important;white-space:nowrap!important}\n#newSaved #nsNames .ns-name button{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;height:94px!important;min-height:94px!important;padding:5px!important;gap:4px!important;border:1px solid #34382d!important;border-radius:14px!important;background:linear-gradient(135deg,#fff6d6,#efd383)!important;color:#233128!important}\n#newSaved #nsNames .ns-entry-title{display:block!important;min-height:20px!important;line-height:20px!important;font-size:15px!important;font-weight:900!important;margin:0!important;padding:0!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}\n#newSaved #nsNames .ns-entry-meta{box-sizing:border-box!important;display:flex!important;flex:1 1 auto!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;width:100%!important;min-height:56px!important;margin:0!important;padding:4px 2px!important;gap:1px!important;background:#fffefa!important;border:1px solid #555b4d!important;border-radius:9px!important;box-shadow:inset 0 1px 3px #00000014!important}\n#newSaved #nsNames .ns-entry-date,#newSaved #nsNames .ns-entry-time{display:block!important;flex:0 0 auto!important;width:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;text-align:center!important;line-height:18px!important;white-space:nowrap!important;color:#233128!important}\n#newSaved #nsNames .ns-entry-date{font-size:12px!important;font-weight:800!important}\n#newSaved #nsNames .ns-entry-time{font-size:14px!important;font-weight:900!important}\n#newSaved #nsNames .ns-entry-meta::before,#newSaved #nsNames .ns-entry-meta::after,#newSaved #nsNames .ns-entry-date::before,#newSaved #nsNames .ns-entry-date::after{content:none!important;display:none!important}\n";document.head.appendChild(thorSavedStyle);
+$('nsDeleteTop').appendChild($('nsDeleteActions'));
+const labels={mega:'Mega-Sena',lf:'Lotofácil',quina:'Quina',dia:'Dia de Sorte',dupla:'Dupla Sena',loto:'Lotomania'};
+let entries=[],activeLot='lf',activeIndex=-1,contest=0,draws=[],deleteMode=false,selected=new Set();
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const balls=(nums,hit)=>nums.map(n=>'<span class="ns-ball '+(hit?.has(Number(n))?'hit':'')+'">'+String(Number(n)===100?0:n).padStart(2,'0')+'</span>').join('');
+function enter(items,id){entries=Array.isArray(items)?items:[];activeIndex=entries.findIndex(e=>e.id===id);if(activeIndex<0&&id)activeIndex=entries.length-1;
+ activeLot=entries[activeIndex]?.loteria||'lf';contest=0;deleteMode=false;selected.clear();$('newSaved').hidden=false;
+
+ render();request();}
+function request(){parent.postMessage({type:'THOR_PAL_GET_CONTESTS',lot:activeLot},'*')}
+function render(){ $('nsTabs').innerHTML=Object.entries(labels).map(([id,name])=>'<button type="button" data-lot="'+id+'" class="'+(id===activeLot?'sel':'')+'">'+name+'</button>').join('');
+ $('nsHeading').textContent='Resultado Oficial - '+labels[activeLot];$('nsContest').value=contest||'';
+ $('nsNames').innerHTML=entries.map((e,i)=>({...e,i})).filter(e=>(e.loteria||e.lot)===activeLot).map(e=>'<div class="ns-name '+(activeIndex===e.i?'is-selected':'')+'">'+(deleteMode?'<input type="checkbox" data-check="'+e.i+'" '+(selected.has(e.i)?'checked':'')+'>':'')+'<button data-entry="'+e.i+'"><span class="ns-entry-title">'+esc(e.nome||'Jogos salvos')+'</span><span class="ns-entry-meta"><span class="ns-entry-date">'+esc(String(e.dataLocal||((e.salvoEm)?new Date(e.salvoEm).toLocaleDateString('pt-BR'):'Data não informada')).split('/').join('_'))+'</span><span class="ns-entry-time">'+esc(e.horaLocal||((e.salvoEm)?new Date(e.salvoEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'Horário não informado'))+'</span></span></button></div>').join('')||'<p>Nenhum jogo salvo nesta loteria.</p>';
+ $('nsDeleteActions').hidden=!deleteMode; $('nsDelete').textContent=deleteMode?'CANCELAR LIMPEZA':'LIMPAR JOGOS';
+ if(activeIndex<0||!entries[activeIndex]||(entries[activeIndex].loteria||entries[activeIndex].lot)!==activeLot){$('newSavedDetail').hidden=true;activeIndex=-1}
+ else{ $('newSavedDetail').hidden=false;void 0}
+ renderDraw();}
+function renderDraw(){const row=draws.find(x=>Number(x.concurso||x.numero)===contest);const nums=(row?.dezenas||row?.numeros||[]).map(Number);const hits=new Set(nums);
+ $('nsDate').textContent=row?'Concurso '+contest+(thorContestDate(row)?' · '+thorContestDate(row):''):'Concurso '+(contest||'')+' · resultado não disponível';
+ $('nsDraw').innerHTML=balls(nums);$('nsContest').value=contest||'';
+ if(activeIndex<0)return;
+ const entry=entries[activeIndex];const defaultSizes={mega:6,lf:15,quina:5,dia:7,dupla:6,loto:50};
+ $('nsGames').innerHTML=(entry.jogos||[]).map((g,i)=>{const nums=Array.isArray(g)?g:(g.dezenas||[]);const n=nums.filter(x=>hits.has(Number(x))).length;const size=defaultSizes[activeLot];const win=!!row&&nums.length>=size&&n===(activeLot==='loto'?20:size);
+ return '<div class="ns-card '+(win?'thor-max-premio':'')+'"'+(win?' style="background:linear-gradient(135deg,#d6ffe1,#6cf59b,#26d76d)!important;border:3px solid #078c3e!important;box-shadow:0 0 0 2px #baffc7,0 0 18px #17d45b99!important"':'')+'><div class="ns-cardhead"><b>'+(win?'👑 JOGO PREMIADO — ':'')+'Jogo '+(i+1)+'</b><span>'+(win?'👑 ':'')+(row?n+' pontos':'Sem resultado')+'</span></div><div class="ns-balls">'+balls(nums,hits)+'</div></div>'}).join('')}
+$('nsTabs').onclick=e=>{const b=e.target.closest('[data-lot]');if(!b)return;activeLot=b.dataset.lot;activeIndex=-1;contest=0;draws=[];render();request()};
+$('nsNames').onclick=e=>{const box=e.target.closest('[data-check]');if(box){const i=Number(box.dataset.check);box.checked?selected.add(i):selected.delete(i);return}const b=e.target.closest('[data-entry]');if(!b)return;activeIndex=Number(b.dataset.entry);render()};
+$('nsPrev').onclick=()=>{if(contest>1){contest--;renderDraw()}};$('nsNext').onclick=()=>{contest++;renderDraw()};$('nsContest').onchange=()=>{contest=Number($('nsContest').value);renderDraw()};
+$('nsMy').onclick=()=>{deleteMode=false;selected.clear();activeIndex=-1;render();$('nsNames').scrollIntoView({block:'nearest',behavior:'smooth'})};
+$('nsDelete').onclick=()=>{deleteMode=!deleteMode;selected.clear();activeIndex=-1;render()};$('nsCancelDelete').onclick=()=>{deleteMode=false;selected.clear();render()};
+$('nsConfirmDelete').onclick=()=>{if(selected.size)$('newSavedConfirm').hidden=false};$('nsNo').onclick=()=>{$('newSavedConfirm').hidden=true};
+$('nsYes').onclick=()=>{const ids=[...selected].map(i=>entries[i]?.id).filter(Boolean);parent.postMessage({type:'THOR_PAL_DELETE_SAVED',ids,indices:[...selected]},'*');entries=entries.filter((_,i)=>!selected.has(i));activeIndex=-1;deleteMode=false;selected.clear();$('newSavedConfirm').hidden=true;render()};
+$('nsCopy').onclick=async()=>{
+ if(activeIndex<0){alert('Selecione primeiro um nome na lista de jogos.');return}
+ const entry=entries[activeIndex];
+ const games=(entry.jogos||[]).map(g=>Array.isArray(g)?g:(g.dezenas||[])).filter(g=>g.length);
+ if(!games.length){alert('Este conjunto não possui jogos para copiar.');return}
+ // Formato de volante: somente dezenas, um jogo por linha, sem cabeçalhos.
+ const str=games.map(g=>g.map(n=>String(Number(n)===100?0:n).padStart(2,'0')).join(' ')).join('\n');
+ const copyButton=$('nsCopy');if(copyButton.disabled)return;copyButton.disabled=true;copyButton.textContent='COPIANDO...';await new Promise(resolve=>setTimeout(resolve,420));
+ let copied=false;
+ try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(str);copied=true}}catch(err){}
+ if(!copied){
+  const ta=document.createElement('textarea');ta.value=str;ta.setAttribute('readonly','');
+  ta.style.cssText='position:fixed;left:0;top:0;opacity:0;z-index:-1';document.body.appendChild(ta);
+  ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);
+  try{copied=document.execCommand('copy')}catch(err){}ta.remove();
+ }
+ if(copied){copyButton.textContent='JOGOS COPIADOS ✓';setTimeout(()=>{copyButton.textContent='COPIAR';copyButton.disabled=false},1250)}
+ else{copyButton.textContent='COPIAR';copyButton.disabled=false;const ta=document.createElement('textarea');ta.value=str;ta.style.cssText='width:100%;height:130px';
+  const dialog=document.createElement('div');dialog.style.cssText='position:fixed;inset:12%;z-index:9999;background:#fff5c9;padding:14px;border:2px solid #222;border-radius:12px';
+  dialog.innerHTML='<p>Selecione e copie os jogos abaixo:</p>';dialog.appendChild(ta);const close=document.createElement('button');close.textContent='FECHAR';close.onclick=()=>dialog.remove();dialog.appendChild(close);document.body.appendChild(dialog);ta.focus();ta.select()}
+};
+window.addEventListener('message',e=>{if(e.data?.type==='THOR_PAL_SAVED')enter(e.data.items,e.data.id);if(e.data?.type==='THOR_PAL_OPEN_SAVED_DATA')enter(e.data.items||[],null);if(e.data?.type==='THOR_PAL_CONTESTS'){draws=(e.data.records||[]).slice().sort(ordenarUltimoResultadoTurbo);if(!contest)contest=Number(draws[0]?.concurso||draws[0]?.numero)||0;renderDraw()}});
+window.addEventListener('message',e=>{if(e.data?.type==='THOR_PAL_CLOSE_SAVED'){$('newSaved').hidden=true;$('newSavedConfirm').hidden=true;deleteMode=false;selected.clear()}});
+})();
+</script></body></html>

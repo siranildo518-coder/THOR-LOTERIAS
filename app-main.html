@@ -299,7 +299,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v453-resultados-oficiais'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v454-abertura-turbo'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4516,7 +4516,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V453 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V454 · Base V240</span></footer>
 </div>
 
   <div class="contatos-conteudo">
@@ -11638,7 +11638,9 @@ async function thorAutoAtualizarTodas(force=false){
   await Promise.allSettled(GAMES.map(async g=>{
    const dado=thorNormalizarHome(g,base?.[g.altSlug]);
    if(dado)thorSalvarResultadoCompartilhado(g,dado);
-   await thorRenovarResultado(g,THOR_RESULTADOS_ATUAIS.get(g.code)||dado||null);
+   let salvo=null;
+   try{salvo=thorNormalizarHome(g,JSON.parse(localStorage.getItem('thor_home_resultado_'+g.slug)||'null'))}catch(_){}
+   await thorRenovarResultado(g,THOR_RESULTADOS_ATUAIS.get(g.code)||dado||salvo);
   }));
   if(typeof homeGameAtual!=='undefined'&&homeGameAtual)carregarHomeHero(homeGameAtual,true);
  }finally{thorAutoTodasEmCurso=false}
@@ -11660,27 +11662,6 @@ async function thorHomeResultadoAtual(g){
  if(data){thorRenovarResultado(g,data).catch(()=>{});return data}
  return await thorRenovarResultado(g,null);
 }
-
-/* Sincroniza todas as modalidades na abertura e ao voltar ao aplicativo.
-   Exibe cache imediatamente, mas consulta fontes novas sem exigir toque em Atualizar. */
-let thorSyncTodasEmCurso=false,thorSyncTodasUltima=0;
-async function thorSincronizarTodasLoterias(forcar=false){
- if(thorSyncTodasEmCurso||(!forcar&&Date.now()-thorSyncTodasUltima<90000)||navigator.onLine===false)return;
- thorSyncTodasEmCurso=true;thorSyncTodasUltima=Date.now();
- try{
-  await Promise.allSettled(GAMES.map(async g=>{
-   const antigo=THOR_RESULTADOS_ATUAIS.get(g.code);
-   const salvo=(()=>{try{return JSON.parse(localStorage.getItem('thor_home_resultado_'+g.slug)||'null')}catch(_){return null}})();
-   const base=antigo||thorNormalizarHome(g,salvo);
-   const atual=await thorRenovarResultado(g,base);
-   if(atual&&(!base||atual.concurso>=base.concurso))thorSalvarResultadoCompartilhado(g,atual);
-  }));
- }finally{thorSyncTodasEmCurso=false}
-}
-window.addEventListener('load',()=>{setTimeout(()=>thorSincronizarTodasLoterias(true),300)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)thorSincronizarTodasLoterias(true)});
-window.addEventListener('online',()=>thorSincronizarTodasLoterias(true));
-setInterval(()=>{if(!document.hidden)thorSincronizarTodasLoterias()},120000);
 
 async function carregarHomeHero(g,usarCache=false){
   let data = homeCache[g.slug];
@@ -17064,17 +17045,17 @@ function thorQuandoTelaPronta(frame, mostrar){
     clearInterval(intervalo);
     mostrar();
   }
-  const intervalo=setInterval(conferir,75);
+  const intervalo=setInterval(conferir,32);
   setTimeout(()=>clearInterval(intervalo),30000);
   frame.addEventListener('load',conferir);
 }
-function thorPrepararTelaEmSegundoPlano(preparar, atraso=600){
+function thorPrepararTelaEmSegundoPlano(preparar, atraso=600, limite){
   const rede=navigator.connection;
   if(rede?.saveData||/^(slow-2g|2g)$/.test(rede?.effectiveType||''))return;
   function agendar(){
     setTimeout(()=>{
       if(document.hidden||!document.querySelector('#overlayListaResultados.show'))return;
-      if('requestIdleCallback' in window)requestIdleCallback(preparar);
+      if('requestIdleCallback' in window)requestIdleCallback(preparar,limite?{timeout:limite}:undefined);
       else preparar();
     },atraso);
   }
@@ -17352,7 +17333,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   },1600);
  },true);
 })();</script>
-<script id="thorLoteriasTurboV389">document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#btnLoteriasTurboBreve');if(!b)return;e.preventDefault();e.stopImmediatePropagation();location.href='./Thor-Turbo.html?v=thor-turbo-v453-resultados-oficiais';},true);</script><script id="thorFalhasProPreloadV399">(function(){var started=false;function warm(){if(started)return;started=true;fetch('./falhas-pro.html?v=thor7-v399-falhas-pro-instant',{credentials:'same-origin'}).catch(function(){});}if('requestIdleCallback'in window)requestIdleCallback(warm,{timeout:1800});else setTimeout(warm,750);})();</script><style id="thorHomeButtonsDirectV401">
+<script id="thorLoteriasTurboV389">document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#btnLoteriasTurboBreve');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(typeof window.thorAbrirLoteriasTurbo==='function')window.thorAbrirLoteriasTurbo();else location.href='./Thor-Turbo.html?v=thor-turbo-v454';},true);</script><script id="thorFalhasProPreloadV399">(function(){var started=false;function warm(){if(started)return;started=true;fetch('./falhas-pro.html?v=thor7-v399-falhas-pro-instant',{credentials:'same-origin'}).catch(function(){});}if('requestIdleCallback'in window)requestIdleCallback(warm,{timeout:1800});else setTimeout(warm,750);})();</script><style id="thorHomeButtonsDirectV401">
 #overlayListaResultados button,#homeSideNav button,#overlayListaResultados .home-feature-card,#overlayListaResultados .home-tab{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;transition:none!important;animation:none!important}
 #overlayListaResultados button:active,#homeSideNav button:active,#overlayListaResultados .home-feature-card:active,#overlayListaResultados .home-tab:active{transform:none!important;filter:none!important;transition:none!important;animation:none!important}
 #homeSideNav .hs-item:active,#homeSideNav .hs-menu:active{transform:none!important;box-shadow:none!important}

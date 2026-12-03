@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><style id="thor-touch-controls">
+html, body { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none; }
+input, textarea, [contenteditable]:not([contenteditable="false"]) { -webkit-user-select: text !important; user-select: text !important; -webkit-touch-callout: default; }
+img { -webkit-user-drag: none; }
+</style>
+<script>
+function thorContestTime(row){
+ const date=String(row.data||row.date||row.dataApuracao||'');
+ const clock=String(row.horario??row.hora??'').trim();
+ const match=clock.match(/^([01]?\d|2[0-3])(?:[:h]([0-5]\d))?(?::[0-5]\d)?(?:\s*(?:h|hrs|horas))?$/i)
+  ||date.match(/(?:\s|T)([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?(?:\s*(?:h|hrs|horas))?$/i);
+ if(match)return match[1].padStart(2,'0')+':'+(match[2]||'00')+' Horas';
+ const timestamp=row.scheduledAt||row.at||(/T.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(date)?date:'');
+ const instant=new Date(timestamp);
+ if(!Number.isFinite(instant.getTime()))return '';
+ return new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(instant)+' Horas';
+}
+function horarioResultadoTurbo(row){
+ const timestamp=Date.parse(row.scheduledAt||row.at||'');
+ if(Number.isFinite(timestamp))return timestamp;
+ const data=String(row.data||row.date||row.dataApuracao||'');
+ const iso=data.match(/^\d{4}-\d{2}-\d{2}/)?.[0];
+ const br=data.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+ const dia=iso||(br?br[3]+'-'+br[2]+'-'+br[1]:'');
+ if(!dia)return -Infinity;
+ const hora=thorContestTime(row).slice(0,5)||'00:00';
+ return Date.parse(dia+'T'+hora+':00-03:00')||-Infinity;
+}
+function ordenarUltimoResultadoTurbo(a,b){
+ const horaA=horarioResultadoTurbo(a),horaB=horarioResultadoTurbo(b);
+ return horaA!==horaB?horaB-horaA:Number(b.concurso)-Number(a.concurso)||Number(a.sorteio||1)-Number(b.sorteio||1);
+}
+function thorContestDate(row){
+ const date=String(row.data||row.date||row.dataApuracao||'').replace(/(?:\s*•)?(?:\s+|T)\d{1,2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2}|\s*(?:h|hrs|horas))?$/i,'');
+ return [date,thorContestTime(row)].filter(Boolean).join(' • ');
+}
+</script><script>
+document.addEventListener('contextmenu', function (event) {
+ const target = event.target;
+ if (target instanceof Element && target.closest('textarea,input:not([type="button"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),[contenteditable]:not([contenteditable="false"])')) return;
+ event.preventDefault();
+}, true);
+</script>
+<meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Desdobrador Pro • Dourado</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fff8d9;color:#25221b;font:600 14px Arial,sans-serif}button,input{font:inherit}button{cursor:pointer}main{max-width:740px;margin:auto;padding-bottom:30px}.hero{min-height:132px;display:flex;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at top,#fff8b7,#e9ad27 70%,#77500c);border-bottom:5px solid #25221b;box-shadow:0 4px 10px #0005;color:#fff;text-shadow:2px 3px 3px #3b2409,-1px -1px #fff;font:bold italic clamp(32px,8vw,55px) Georgia,serif;line-height:.85}.hero small{font-size:.66em}.tabs{display:flex;gap:7px;overflow-x:auto;padding:12px 5px;background:#24211b}.tabs button{flex:1 0 110px;white-space:nowrap;padding:13px 8px;border-radius:14px;border:2px solid #eee2b0;background:linear-gradient(#fff6c6,#d6a533);box-shadow:0 3px 4px #0008}.tabs button.active{background:linear-gradient(#51402b,#16130f);color:#ffdc74}.panel{position:relative;margin:12px 7px;border:3px solid #27231d;border-radius:18px;padding:12px;background:linear-gradient(140deg,#fffce4,#ffeda0 60%,#f6d66b);box-shadow:inset 0 0 0 3px #fff5bd,0 3px 5px #0004}.lotteryTitle{background:linear-gradient(90deg,#8d5d0a,#f9d46a,#a8730b);border-radius:12px;color:white;text-shadow:1px 2px #4a300c;text-align:center;padding:15px 42px;font-size:clamp(27px,7vw,42px);font-weight:900}.counter{position:absolute;right:15px;top:21px;background:linear-gradient(#555,#151515);border-radius:12px;color:white;text-align:center;padding:5px 8px;font-size:24px}.counter small{display:block;font-size:9px;font-weight:400}.balls{display:grid;grid-template-columns:repeat(5,43px);justify-content:center;gap:5px;margin:15px auto}.ball{height:43px;width:43px;border-radius:50%;border:1px solid #777;background:radial-gradient(circle at 35% 18%,#999,#323232 57%,#111);color:white;box-shadow:1px 3px 4px #0005;font-weight:800}.ball.selected{background:radial-gradient(circle at 35% 18%,#fff8b1,#e0a52d 60%,#8d5a00);color:#211700;border:2px solid #111}.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:7px}.actions button,.btn{border:2px solid #51432b;border-radius:11px;padding:10px 12px;background:linear-gradient(#fff8cd,#e1b647);box-shadow:0 3px 4px #0003}.actions .red,.red{background:linear-gradient(#ffb4a8,#c52227)!important;color:white}.actions .blue,.blue{background:linear-gradient(#a9d5ed,#20628e)!important;color:white}.actions .green,.green{background:linear-gradient(#bbf6c7,#25884d)!important}.minor{font-size:12px;padding:8px}.controls{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:8px;text-align:center}.controls input,.stat input{width:100%;min-width:0;border:2px solid #55472d;border-radius:10px;padding:10px;text-align:center;background:#fffef3}.controls label,.stat label{display:block;font-size:11px;margin-bottom:4px}.controls button{padding:10px 4px}.contest{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}.contest input{width:95px;padding:9px;border:2px solid #55472d;border-radius:8px;text-align:center}.playHeader{display:flex;align-items:center;gap:9px}.pill{background:linear-gradient(#fff7c6,#e2b441);border:1px solid #777;border-radius:20px;padding:8px 13px}.status{font-size:12px}.playGrid{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px;margin-top:9px}.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.slot{height:42px;display:grid;place-items:center;border:2px solid #716342;border-radius:8px;background:linear-gradient(#4c4b48,#141414);color:white}.slot.filled{background:linear-gradient(#fff5b1,#d6a234);color:#211900}.stats{display:grid;gap:7px}.stat{padding:5px;border-radius:10px;background:#e9cf83;text-align:center;border:1px solid #9a7b37}.stat input{padding:7px}.playFoot{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.playFoot button{flex:1;min-width:72px}.switch{margin-left:auto;border-radius:12px;padding:8px 12px;border:2px solid #777;background:#252525;color:white}.switch.on{background:#268e51}.resultCard{border:2px solid #302820;border-radius:15px;margin:10px 0;padding:10px;background:linear-gradient(130deg,#fffbe1,#f6d56b)}.resultCard header{display:flex;justify-content:space-between;align-items:center}.tag{background:#222;color:#ffe081;border-radius:9px;padding:8px}.nums{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.num{border-radius:50%;width:35px;height:35px;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,white,#d9d6c7);box-shadow:0 2px 4px #0004}.notice{color:#5e543c;font-size:12px;text-align:center;margin:9px}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:white;padding:12px;border-radius:10px;display:none;z-index:9;max-width:90vw;text-align:center}@media(max-width:390px){.panel{margin:8px 4px;padding:9px}.balls{grid-template-columns:repeat(5,39px);gap:4px}.ball{width:39px;height:39px}.playGrid{grid-template-columns:minmax(0,1fr) 108px}.slot{height:36px}.actions button{padding:8px 6px;font-size:12px}}
+
+/* Controles de concursos compactados, sem alterar os demais quadros */
+.panel:has(.controls){padding:9px 10px 10px}
+.controls{grid-template-columns:1fr 0.95fr .72fr;gap:6px;align-items:center}
+.controls .btn{width:100%;padding:7px 4px;font-size:12px;line-height:1.15;min-height:39px;border-radius:10px}
+.controls input{padding:7px 3px;font-size:13px;height:39px;border-radius:9px}
+.controls label{font-size:11px;margin-bottom:3px}
+.contest{gap:6px;margin-top:8px}
+.contest .btn{padding:6px 11px;min-width:40px;min-height:35px;font-size:16px}
+.contest input{width:82px;padding:6px;font-size:15px;height:35px}
+.contest small{font-size:11px}
+.panel:has(.controls) .notice{font-size:11px;line-height:1.3;margin:7px 0 2px}
+@media(max-width:390px){.panel:has(.controls){padding:8px 7px}.controls{gap:5px}.controls .btn{font-size:11px;padding:6px 2px}.controls input{font-size:12px}}
+
+/* Grade de dezenas: 10 por linha nas loterias maiores; 5 na Lotofácil */
+.balls{grid-template-columns:repeat(10,minmax(0,1fr));width:min(100%,590px);gap:clamp(2px,0.7vw,6px)}
+.ball{width:100%;height:auto;aspect-ratio:1/1;min-width:0;font-size:clamp(10px,2.9vw,18px);padding:0}
+.balls.five-cols{grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,300px)}
+@media(max-width:390px){.balls{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}.ball{width:100%;height:auto}.balls.five-cols{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* Bolinhas brancas: número preto grande, sem sombras; Lotofácil compacta */
+.ball,.ball.selected{background:linear-gradient(145deg,#ffffff 0%,#f8faf9 55%,#e5ebe8 100%)!important;color:#101010!important;text-shadow:none!important;box-shadow:none!important;border:1px solid #e0e5e2!important;font-weight:900!important;font-family:Arial,sans-serif!important;font-size:clamp(12px,3.25vw,19px)!important;}
+.ball.selected{outline:2px solid #c58a18;outline-offset:-2px;}
+.balls.five-cols{width:min(100%,245px)!important;gap:5px!important;}
+.balls.five-cols .ball{font-size:clamp(14px,4vw,19px)!important;}
+.num{background:linear-gradient(145deg,#fff,#e6ece9)!important;color:#111!important;text-shadow:none!important;box-shadow:none!important;font-weight:900!important;}
+
+/* Bolinhas brancas peroladas conforme referência enviada */
+.ball,.ball.selected,.num{background:radial-gradient(ellipse at 29% 19%,#ffffff 0%,#f9f8f5 24%,#ecece8 57%,#d4d6d1 100%)!important;color:#111!important;text-shadow:none!important;box-shadow:none!important;font-weight:900!important;}
+.ball{border:1px solid #e7e7e3!important;}
+.ball.selected{outline:2px solid #c58a18;outline-offset:-2px;}
+
+/* Atualização: prata acetinada conforme imagem, sem sombra nas dezenas */
+.ball,.ball.selected,.num{background:radial-gradient(ellipse at 42% 31%,#ffffff 0%,#f4f6f7 21%,#d7dfe5 43%,#aebbc9 69%,#66758b 91%,#424e60 100%)!important;color:#101010!important;text-shadow:none!important;box-shadow:none!important;font-weight:900!important;}
+.ball{border:1px solid #a9b2bc!important;}
+.ball.selected{outline:2px solid #c58a18;outline-offset:-2px;}
+/* Abas de loterias menores e mais compactas */
+.tabs{gap:5px!important;padding:7px 5px!important;}
+.tabs button{flex:0 0 auto!important;min-width:86px!important;padding:8px 10px!important;border-radius:11px!important;font-size:12px!important;line-height:1.15!important;}
+@media(max-width:390px){.tabs button{min-width:78px!important;padding:7px 8px!important;font-size:11px!important;}}
+
+/* Botões superiores compactos e amarelos; excluir vermelho apenas quando ativado */
+.selection-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%;}
+.selection-actions button{min-width:0;padding:8px 2px!important;font-size:clamp(9px,2.45vw,13px)!important;line-height:1.1;min-height:36px;border:2px solid #574525;border-radius:11px;background:linear-gradient(#fff8c9,#f4d768 50%,#dba832)!important;color:#201a0e!important;box-shadow:0 2px 3px #0003;white-space:nowrap;}
+.selection-actions button.mode-active-red{background:linear-gradient(#ffaba0,#e9433f 55%,#ae1119)!important;color:white!important;border-color:#8e2021;}
+.selection-actions button.mode-active-gold{outline:2px solid #8b6312;outline-offset:-3px;}
+@media(max-width:390px){.selection-actions{gap:3px}.selection-actions button{font-size:clamp(8px,2.45vw,11px)!important;padding:7px 1px!important;min-height:33px}}
+/* Quadro superior sem faixa de título, com dezenas mais acima */
+.panel:has(> #balls){padding-top:7px!important}
+.miniCounter{font-size:11px;text-align:right;color:#68552b;margin:0 4px 2px}
+.panel:has(> #balls) .balls{margin:4px auto 12px!important}
+.ball.selected{background:linear-gradient(150deg,#5d5d5d,#080808)!important;color:#fff!important;border:1px solid #222!important;outline:0!important}
+.ball.fixedBall{background:linear-gradient(145deg,#aaf4b5,#0b9c43 75%,#08712e)!important;color:#fff!important;outline:0!important;border:1px solid #168344!important}
+.ball.excludedBall{opacity:.33!important;filter:grayscale(1)}
+.selection-actions button.mode-active-green{background:linear-gradient(#aaf3bd,#0c9a42)!important;color:white!important}
+.selection-actions button.mode-active-blue{background:linear-gradient(#a3dcfa,#13649c)!important;color:white!important}
+/* Plays menores, sem perder controles */
+#plays .panel{padding:8px!important;margin-top:8px!important;margin-bottom:8px!important}
+.playHeader{gap:5px!important}.pill{padding:5px 9px!important;font-size:13px!important}.switch{padding:5px 9px!important;font-size:13px!important}
+.playGrid{grid-template-columns:minmax(0,1fr) 105px!important;gap:5px!important;margin-top:6px!important}
+.slots{gap:3px!important}.slot{height:clamp(24px,7.4vw,34px)!important;border-radius:6px!important;font-size:12px!important}
+.stats{gap:4px!important}.stat{padding:3px!important;border-radius:7px!important}.stat label{font-size:10px!important;margin-bottom:2px!important}.stat input{padding:5px 2px!important;font-size:13px!important}
+.playFoot{gap:4px!important;margin-top:7px!important}.playFoot button{padding:7px 3px!important;font-size:11px!important;min-width:0!important}
+
+/* Ajuste: barra de ações em linha única e cabeçalho mais baixo */
+.hero{min-height:76px!important;height:76px!important;font-size:clamp(25px,6vw,39px)!important;line-height:.9!important}
+.hero small{font-size:.57em!important}
+#gameActions{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;flex-wrap:nowrap!important}
+#gameActions button{min-width:0!important;padding:9px 2px!important;font-size:clamp(9px,2.2vw,13px)!important;line-height:1.05!important;white-space:normal!important;border-radius:9px!important}
+@media(max-width:390px){.hero{min-height:66px!important;height:66px!important}#gameActions{gap:3px!important}#gameActions button{font-size:9px!important;padding:8px 1px!important}}
+
+/* Bordas finas, acabamento amarelo rente à borda, conforme referência */
+.panel{border:2px solid #30291c!important;border-radius:17px!important;box-shadow:inset 0 0 0 2px #e6bd43,0 3px 5px #0003!important;padding:10px!important}
+#plays .panel{padding:9px!important;border:2px solid #30291c!important;box-shadow:inset 0 0 0 2px #e6bd43,0 3px 5px #0003!important}
+.resultCard{border-width:1.5px!important}
+/* Os três botões de cada Play terminam antes da área marcada em azul */
+#plays .playFoot{width:70%!important;max-width:440px!important;margin-left:0!important;margin-right:auto!important;justify-content:flex-start!important;flex-wrap:nowrap!important;gap:5px!important}
+#plays .playFoot button{flex:1 1 0!important;min-width:0!important;padding:7px 2px!important;font-size:clamp(10px,2.7vw,13px)!important;white-space:nowrap!important}
+@media(max-width:390px){#plays .playFoot{width:71%!important}}
+
+/* Ações compactas em uma linha */
+.selection-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
+.selection-actions button{min-width:0!important;padding:7px 2px!important;font-size:clamp(10px,2.6vw,13px)!important;white-space:nowrap!important;border-radius:9px!important}
+@media(max-width:390px){.selection-actions button{font-size:10px!important;padding:7px 1px!important}}
+
+/* Lotofácil mais compacta e painel de dezenas menor */
+.balls.five-cols{width:min(100%,208px)!important;gap:4px!important;margin:3px auto 8px!important}
+.balls.five-cols .ball{font-size:clamp(12px,3.5vw,17px)!important}
+.panel:has(> #balls){padding:7px 9px 8px!important}
+/* Botões dos Plays: amarelos em repouso, coloridos apenas quando ativados */
+#plays .playFoot button{background:linear-gradient(#fff8cf,#e5b947)!important;color:#221c13!important;border-color:#594728!important}
+#plays .playFoot button.play-exclude-active{background:linear-gradient(#ffaaaa,#cc2229)!important;color:white!important}
+#plays .playFoot button.play-fix-active{background:linear-gradient(145deg,#baf6c3,#24ad59 55%,#087539)!important;color:white!important}
+#plays .playFoot button.play-unfold-active{background:linear-gradient(#b6e4ff,#2179ad)!important;color:white!important}
+#plays{display:none}#plays.visible{display:block}
+.play-visibility-row{display:flex;justify-content:flex-end;align-items:center;margin-top:4px;padding-right:3px}
+#playsVisibility{min-width:54px;padding:5px 9px;font-weight:800;border:2px solid #8e8067;border-radius:13px;background:linear-gradient(#494949,#202020);color:white;font-size:15px}
+#playsVisibility.on{background:linear-gradient(#4cbd7b,#08753b)}
+/* Compactar área inferior: botão ON/OFF imediatamente abaixo das ações */
+.panel:has(> #balls) .selection-actions{margin-bottom:0!important}
+.panel:has(> #balls) .play-visibility-row{margin-top:1px!important;padding:0 3px 0 0!important;min-height:0!important}
+#playsVisibility{min-width:51px!important;min-height:27px!important;height:27px!important;padding:1px 8px!important;font-size:12px!important;line-height:1!important;border-radius:10px!important}
+.panel:has(> #balls){padding-bottom:5px!important}
+/* Topo e abas permanecem visíveis durante a rolagem */
+.hero{position:sticky;top:0;z-index:30;min-height:85px!important;font-size:clamp(27px,7vw,43px)!important}
+.tabs{position:sticky;top:85px;z-index:29;box-shadow:0 3px 6px #0004}
+/* ON/OFF menor, próximo às ações com pequena separação */
+.panel:has(> #balls) .play-visibility-row{margin-top:5px!important;padding-right:3px!important}
+#playsVisibility{height:22px!important;min-height:22px!important;min-width:48px!important;padding:0 7px!important;font-size:11px!important;border-radius:9px!important}
+.play-help{font-size:clamp(10px,2.4vw,13px);font-weight:900;color:#080808;text-align:center;flex:1;line-height:1.2;padding:0 7px}.play-visibility-row{gap:5px}#playsVisibility{flex-shrink:0}.play-help{border:1.5px solid #25211b;border-radius:9px;padding:5px 7px!important;background:linear-gradient(#fff9db,#ffe69b);display:flex;align-items:center;justify-content:center;gap:5px;min-height:29px}.play-help:not(.is-on)::after{content:"➜";font-size:18px;font-weight:900;color:#191919;line-height:1;flex-shrink:0}.play-visibility-row{align-items:center}@keyframes cruzamentoPisca{0%,45%{opacity:1;transform:scale(1)}50%,95%{opacity:0;transform:scale(.45)}100%{opacity:1;transform:scale(1)}}.live-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#13bd54;border:1px solid #087b32;flex-shrink:0;animation:cruzamentoPisca .85s steps(1,end) infinite!important;will-change:opacity,transform} .play-help span{color:#080808;font-weight:900}.alert-symbol{font-size:18px!important;font-weight:900!important;color:#050505!important;background:#f32424!important;background:transparent!important;border:0!important;border-radius:0;width:27px;height:25px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0} #plays .playFoot{width:calc(100% - 110px)!important;max-width:none!important;box-sizing:border-box!important}#plays .playFoot button{min-height:37px!important;white-space:normal!important;line-height:1.12!important;font-size:clamp(11px,3vw,14px)!important}
+ .reduce-picker{display:block;width:100%;height:29px;min-height:29px;padding:0 4px;border:1.5px solid #574c34;border-radius:9px;background:#fffdf1;font-size:16px;line-height:27px;font-weight:800;color:#171717;cursor:pointer} 
+/* Etiquetas Play 1 e Play 2 menores, com acabamento verde */
+#plays .playHeader .pill{background:linear-gradient(180deg,#c9f8d1 0%,#5bd485 55%,#168a47 100%)!important;color:#10391e!important;border:1px solid #237c48!important;border-radius:14px!important;padding:3px 8px!important;font-size:12px!important;font-weight:800!important;line-height:1.2!important;white-space:nowrap!important;box-shadow:0 1px 2px #0002!important}
+
+/* Painéis compactos com bordas pretas e acabamento amarelo */
+.playGrid .stats .stat{border:2px solid #272019!important;background:linear-gradient(160deg,#fff0b6,#e6b84d)!important;box-shadow:inset 0 0 0 2px #f9d977;border-radius:10px!important}
+.playGrid .stats .stat input,.playGrid .stats .stat .reduce-picker{border:2px solid #24201a!important;background:#fffdf3!important;border-radius:9px!important;color:#17140d;font-weight:800}
+.playGrid .stats .stat-combinations input:focus{outline:2px solid #b9800c;outline-offset:1px}
+
+.conferidor-trigger{display:block;margin:9px auto 4px;padding:8px 28px;background:linear-gradient(#fff5ba,#e6b843);border:2px solid #24211b;border-radius:11px;color:#211b13;font-weight:900;box-shadow:0 2px 3px #0003}
+.conf-overlay{display:none;position:fixed;inset:0;z-index:1500;background:#0009;align-items:center;justify-content:center;padding:10px}.conf-overlay.show{display:flex}
+.conf-box{width:min(96vw,690px);max-height:90dvh;overflow-y:auto;padding:15px 12px;background:linear-gradient(115deg,#fffbe1,#ffe083);border:4px solid #27231e;border-radius:24px;box-shadow:inset 0 0 0 5px #eac66d,0 8px 25px #0007}
+.conf-title{background:linear-gradient(90deg,#171717,#333);color:#ffe18b;font-size:20px;font-weight:900;padding:17px 13px;border-radius:16px;border:1px solid #ac8b43}
+.conf-nav{display:flex;align-items:center;justify-content:center;gap:9px;margin:16px auto}.conf-nav button{background:linear-gradient(#fff9c8,#f4c528);border:3px solid #222;border-radius:15px;padding:10px;font-size:20px;font-weight:900;min-width:55px}.conf-nav input{width:min(42vw,170px);height:56px;text-align:center;border:3px solid #222;border-radius:15px;background:white;font-size:24px;font-weight:900}
+.conf-balls{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:12px 0}.conf-ball{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 20%,#999,#282a2c 57%,#080808);color:white;font-weight:900;font-size:clamp(10px,2.8vw,17px);box-shadow:0 2px 3px #0004}
+.conf-date{text-align:center;color:#6e6041;font-size:15px;margin:12px}.conf-status{text-align:center;font-size:12px;min-height:20px}.conf-bottom{display:flex;gap:8px;justify-content:center}.conf-bottom button{padding:10px 17px;border:2px solid #29231c;border-radius:12px;background:linear-gradient(#fff4b6,#e8b744);font-weight:900}.conf-bottom button:last-child{background:#29231c;color:#ffe188}.num.drawn-number{background:radial-gradient(circle at 30% 20%,#f6d3ff,#762fa9)!important;color:white!important}
+
+#normalGenerateBtn:disabled{background:linear-gradient(#bbb,#777)!important;color:#eee!important;opacity:.58;cursor:not-allowed;box-shadow:none!important;filter:grayscale(1)}
+
+/* Barra inferior: mais larga, rente às bordas, botões compactos com relevo 3D */
+.panel:has(> #gameActions){margin:8px 3px!important;padding:7px 8px!important;border:3px solid #28221a!important;border-radius:21px!important;box-shadow:inset 0 0 0 3px #fff5b6,0 3px 5px #0005!important}
+#gameActions{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:7px!important;width:100%!important;align-items:stretch!important}
+#gameActions button{width:100%!important;min-height:37px!important;height:39px!important;padding:3px 5px!important;border:2px solid #29241d!important;border-radius:11px!important;font-size:clamp(12px,3.35vw,16px)!important;font-weight:800!important;line-height:1.06!important;white-space:normal!important;text-shadow:0 1px 0 #ffffff55!important;box-shadow:inset 0 2px 1px #ffffffa8,inset 0 -3px 2px #8b622b55,0 3px 0 #8c682c,0 4px 5px #0005!important;background:linear-gradient(180deg,#fff9d3 0%,#ffe58b 36%,#e8b544 75%,#d59b25 100%)!important;color:#251b0d!important}
+#gameActions button.green{background:linear-gradient(180deg,#d3ffe0 0%,#87e5aa 38%,#2cb66a 75%,#178044 100%)!important;color:#14271a!important}
+#gameActions button:active{transform:translateY(2px)!important;box-shadow:inset 0 2px 4px #0003,0 1px 0 #8c682c!important}
+@media(max-width:390px){.panel:has(> #gameActions){margin-left:2px!important;margin-right:2px!important;padding:6px!important}#gameActions{gap:5px!important}#gameActions button{height:37px!important;min-height:37px!important;font-size:12px!important}}
+</style><style>.group-overlay{display:none;position:fixed;inset:0;background:#000b;z-index:110;align-items:center;justify-content:center;padding:12px}.group-overlay.show{display:flex}.group-box{width:min(430px,96vw);background:linear-gradient(#fff9d8,#f1d06e);border:2px solid #28231b;border-radius:15px;padding:16px;box-shadow:0 10px 30px #0008}.group-box h3{margin:0 0 12px;text-align:center}.group-box label{display:block;margin:9px 0;font-weight:bold}.group-box input{display:block;width:100%;padding:10px;border:1.5px solid #55452a;border-radius:9px;background:#fffef1;font-size:17px}.group-buttons{display:flex;gap:10px;margin-top:12px}.group-buttons button{flex:1;padding:12px;border:1.5px solid #55452a;border-radius:10px;background:linear-gradient(#fff6bc,#dbac39);font-weight:bold}.group-note{font-size:12px;margin:8px 0}.group-title{font-weight:900;background:#25211b;color:#ffda74;padding:8px;border-radius:8px;margin-top:12px}.group-detail{font-size:12px;margin:6px 0}.group-games{display:grid;gap:4px}.group-games .group-row{font-size:12px;padding:5px;background:#fff8d8;border-radius:5px;word-break:break-word} .reduce-picker{display:block;width:100%;height:29px;min-height:29px;padding:0 4px;border:1.5px solid #574c34;border-radius:9px;background:#fffdf1;font-size:16px;line-height:27px;font-weight:800;color:#171717;cursor:pointer} </style><style>.config-overlay{display:none;position:fixed;inset:0;background:#000b;z-index:100;align-items:center;justify-content:center;padding:12px}.config-overlay.show{display:flex}.config-box{width:min(100%,650px);background:linear-gradient(135deg,#fefefe,#c6c9cc);border:5px ridge #c89b32;outline:3px solid #222;border-radius:16px;padding:13px;box-shadow:0 10px 30px #0009}.config-box h2{background:linear-gradient(110deg,#080d10,#343c40);color:white;padding:14px 10px;font-size:clamp(15px,4vw,23px);margin:0 0 10px}.config-fields{background:#0c1115;padding:14px 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-radius:9px}.config-fields label{color:white;font-size:clamp(10px,2.7vw,15px);font-weight:bold}.config-fields input{display:block;width:100%;min-width:0;margin-top:8px;padding:10px 5px;background:linear-gradient(#1e333d,#020a0d);color:#fff;border:2px solid #cbb66b;border-radius:9px;font-size:22px}.config-box p{font-size:12px;color:#242424}.config-buttons{display:flex;gap:10px;justify-content:flex-end}.config-buttons button{padding:11px 20px;border-radius:9px;border:2px solid #493d25;background:linear-gradient(#fff5b6,#dfb23b);font-weight:bold}#configError{color:#b00020;font-weight:bold;margin:8px 0} .reduce-picker{display:block;width:100%;height:29px;min-height:29px;padding:0 4px;border:1.5px solid #574c34;border-radius:9px;background:#fffdf1;font-size:16px;line-height:27px;font-weight:800;color:#171717;cursor:pointer} </style><style>
+/* Moldura metálica inspirada na referência enviada */
+.config-overlay{padding:10px;background:rgba(0,0,0,.76)}
+.config-box{width:min(100%,740px);border:5px solid #d3a52e;outline:3px solid #222;border-radius:12px;padding:15px;background:linear-gradient(135deg,#f6f8f8 0%,#8d949a 18%,#e6e8e8 35%,#8a9197 70%,#f2f3f2 100%);box-shadow:inset 0 0 0 4px #f7df83,inset 0 0 0 9px #525a60,0 12px 28px #0009}
+.config-box h2{margin:0 0 5px;padding:13px 9px;background:linear-gradient(115deg,#10171a 36%,#404b50 65%,#c9d1d5 100%);border-bottom:3px solid #f1f1e9;font-size:clamp(14px,3.3vw,23px);display:flex;align-items:center;gap:8px}
+.config-gear{font-size:24px;color:#f8c83b;text-shadow:0 1px 2px #000}
+.config-fields{background:linear-gradient(140deg,#101619,#05090c);border:2px solid #e5e3d8;clip-path:polygon(5% 0,95% 0,100% 11%,100% 89%,95% 100%,5% 100%,0 89%,0 11%);border-radius:0;padding:18px 13px 10px;gap:9px}
+.config-fields label{font-size:clamp(10px,2.6vw,17px);white-space:nowrap}
+.config-input{display:flex;align-items:center;margin-top:9px;background:linear-gradient(#23343b,#01080b);border:2px solid #cbb76e;border-radius:8px;box-shadow:0 2px 3px #bba85d;overflow:hidden}
+.config-fields input{border:0!important;box-shadow:none!important;background:transparent!important;margin:0!important;min-width:0;width:100%;padding:10px 5px!important;font-size:clamp(17px,4vw,27px)!important;appearance:textfield}
+.config-input>span{color:#f3ce51;font-size:23px;padding:0 7px 0 0;pointer-events:none}
+.config-instruction{background:#0a0e11;color:#e2e2e2!important;margin:0!important;padding:12px 14px 17px;font-size:clamp(11px,2.5vw,15px)!important;line-height:1.4}
+.config-buttons{padding-top:12px}.config-buttons button{font-size:16px;padding:9px 18px}
+@media(max-width:380px){.config-box{padding:9px}.config-fields{gap:5px;padding:15px 7px 9px}.config-fields label{font-size:9px}.config-fields input{padding:8px 3px!important}.config-input>span{padding-right:3px}}
+ .reduce-picker{display:block;width:100%;height:29px;min-height:29px;padding:0 4px;border:1.5px solid #574c34;border-radius:9px;background:#fffdf1;font-size:16px;line-height:27px;font-weight:800;color:#171717;cursor:pointer} </style><style>
+/* Jogos gerados: dez dezenas por fileira, no tamanho da grade superior */
+.resultCard .nums{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;gap:clamp(2px,.7vw,6px)!important;width:100%;margin-top:10px}
+.resultCard .num{width:100%!important;height:auto!important;aspect-ratio:1/1;border-radius:50%;font-size:clamp(10px,2.8vw,17px);font-weight:900;min-width:0;box-shadow:none;background:radial-gradient(circle at 35% 22%,#fff,#e2e8ec 53%,#9aafbf);color:#101010}
+@media(max-width:390px){.resultCard{padding:7px!important}.resultCard .nums{gap:3px!important}}
+/* Cabeçalho e identificação dos jogos mais baixos */
+.resultCard .tag{padding:3px 9px!important;font-size:13px!important;line-height:1.15!important;border-radius:7px!important;min-height:0!important}
+.resultCard header{min-height:23px!important}
+.resultCard .nums{margin-top:7px!important}
+ .reduce-picker{display:block;width:100%;height:29px;min-height:29px;padding:0 4px;border:1.5px solid #574c34;border-radius:9px;background:#fffdf1;font-size:16px;line-height:27px;font-weight:800;color:#171717;cursor:pointer} </style><style id="bordas-finas-ajuste">
+/* Bordas discretas em toda a interface, preservando o dourado interno. */
+.panel,#plays .panel{border-width:1.5px!important;box-shadow:inset 0 0 0 1px #e6bd43,0 2px 4px #0002!important}
+.resultCard{border-width:1.5px!important}
+.selection-actions button,.actions button,.btn,.playFoot button,.tabs button,.slot,.switch,#playsVisibility,.play-help,.controls input,.stat input,.contest input,.config-buttons button,.config-input,.config-fields,.config-box{border-width:1.5px!important}
+.config-box{outline-width:1px!important}
+#excludeModeBtn:disabled,#fixModeBtn:disabled,#completeBtn:disabled{opacity:.55!important;filter:grayscale(.35);cursor:not-allowed!important;background:linear-gradient(#fff8cf,#e5b947)!important;color:#221c13!important}
+#plays .playFoot{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:calc(100% - 110px)!important;max-width:none!important;margin-left:0!important;margin-right:auto!important;gap:5px!important}#plays .playFoot button{width:100%!important;min-width:0!important;min-height:37px!important;padding:4px 2px!important;font-size:clamp(10px,2.6vw,13px)!important;line-height:1.05!important;white-space:normal!important}
+#plays .playFoot button:disabled{opacity:.55;filter:grayscale(.35);cursor:not-allowed;box-shadow:none!important}
+ .reduce-picker{display:block;width:100%;height:29px;min-height:29px;padding:0 4px;border:1.5px solid #574c34;border-radius:9px;background:#fffdf1;font-size:16px;line-height:27px;font-weight:800;color:#171717;cursor:pointer} </style><style>
+#reducePickerOverlay .reduce-small-box{width:min(300px,86vw);padding:11px 12px 9px;border-radius:14px}
+#reducePickerOverlay .reduce-close-row{display:flex;justify-content:flex-end;margin-top:8px}
+#reducePickerOverlay .reduce-close-row button{width:auto;min-width:70px;padding:5px 11px;min-height:30px;border:1.5px solid #a9b7c0;border-radius:8px;background:linear-gradient(#fdf0ad,#d7a637);font-size:12px;font-weight:800;color:#211b12}
+</style><style id="play-lock-styles">
+#plays .playHeader .play-lock{margin-left:auto;margin-right:5px;width:27px;height:27px;min-width:27px;padding:0;border:1.5px solid #504c40;border-radius:6px;background:#fffefa;color:#087d32;font-size:22px;line-height:23px;font-weight:900;box-shadow:inset 0 1px 2px #0002;cursor:pointer}
+#plays .playHeader .play-lock.locked{background:#fff;color:#0caa39;border-color:#118b3b}
+#plays .playHeader .switch{margin-left:0!important}
+/* Nomes dos Plays: Play 1 preto, Play 2 roxo. Bolinhas mantêm o dourado original. */
+#plays .panel:nth-child(1) .playHeader .pill{background:linear-gradient(#4a4a4a,#111)!important;color:#fff!important;border-color:#111!important}
+#plays .panel:nth-child(2) .playHeader .pill{background:linear-gradient(#a978d0,#602c91)!important;color:#fff!important;border-color:#602c91!important}
+/* As dezenas nas grades inferiores permanecem douradas, mesmo travadas. */
+#plays .slot.filled.locked-play-one,#plays .slot.filled.locked-play-two{background:linear-gradient(#fff5b1,#d6a234)!important;color:#211900!important;border-color:#716342!important}
+/* Play 2: roxo na grade inferior e no volante, desde a seleção. */
+#plays .panel:nth-child(2) .slot.filled,
+#plays .panel:nth-child(2) .slot.filled.locked-play-two{background:linear-gradient(150deg,#c49be8,#7e43b2 58%,#52207f)!important;color:#fff!important;border-color:#54247e!important}
+#balls .ball.play-two-ball{background:radial-gradient(circle at 32% 18%,#c49be8,#7c3db0 62%,#4e1c79)!important;color:#fff!important;border-color:#58248a!important;outline:0!important}
+/* A cor da trava aparece no volante superior. */
+#balls .ball.locked-top-one{background:radial-gradient(circle at 35% 18%,#555,#111 68%)!important;color:#fff!important;border-color:#111!important}
+#balls .ball.locked-top-two{background:radial-gradient(circle at 35% 18%,#b488e0,#602c91 68%)!important;color:#fff!important;border-color:#55218b!important}
+</style><style>.cross-box{max-width:390px!important;padding:12px!important;background:linear-gradient(145deg,#fffbe5,#f6d775)!important;border:1.5px solid #29231b!important;max-height:86vh;overflow:auto}.cross-heading{text-align:center;background:#25211b;color:#ffdb75;font-size:16px;font-weight:900;padding:11px 6px;border-radius:9px}.cross-summary{font-size:12px;font-weight:750;text-align:center;margin:9px 0;line-height:1.5}.cross-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cross-metric{background:#fff8dc;border:1px solid #a98c42;border-radius:8px;text-align:center;padding:8px 3px}.cross-metric strong{display:block;font-size:18px;color:#1b252a}.cross-metric span{font-size:11px;font-weight:700}.cross-explain{background:#fff6d2;border-left:3px solid #4e7d53;border-radius:5px;font-size:12px;line-height:1.4;padding:8px;margin-top:8px}.cross-field{display:flex!important;align-items:center;justify-content:space-between;gap:10px;font-size:13px;margin:7px 0!important}.cross-field input{width:100px!important;padding:6px!important;text-align:center;font-size:16px!important}.cross-buttons{display:flex;justify-content:flex-end;gap:7px;margin-top:10px}.cross-buttons button{border:1.5px solid #514329;border-radius:8px;padding:8px 12px;font-weight:800;background:linear-gradient(#fff7d0,#ddb14a)}.cross-buttons button:last-child{background:linear-gradient(#9be8b5,#209657);color:#101b14}.cross-error{color:#a00018;font-weight:800;font-size:12px;margin:5px 0}</style><style>
+/* Cartões dos jogos de cruzamento no formato de referência: 10 dezenas por linha. */
+#games .cross-result{margin:10px 0 13px;padding:10px 9px 13px;border:1.5px solid #29241c;border-radius:17px;background:linear-gradient(125deg,#fffce8 0%,#fff1ad 58%,#f5d56b 100%);box-shadow:0 2px 4px #0002}
+#games .cross-result .tag{background:#211e1b!important;color:#ffe28b!important;border-radius:11px!important;padding:5px 13px!important;font-size:14px!important}
+#games .cross-result .nums{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;gap:clamp(3px,1vw,8px)!important;margin-top:12px!important}
+#games .cross-result .num{display:grid!important;place-items:center!important;aspect-ratio:1/1!important;width:100%!important;height:auto!important;min-width:0!important;border-radius:50%!important;font-size:clamp(10px,2.6vw,16px)!important;font-weight:900!important;color:#151515!important;background:radial-gradient(circle at 30% 19%,#fff 0%,#fff 23%,#e9eeec 65%,#b5c3c7 100%)!important;box-shadow:0 2px 4px #0004!important}
+/* Preparado para o futuro conferidor: dezenas sorteadas ficam roxas. */
+#games .cross-result .num.drawn-number{color:white!important;background:radial-gradient(circle at 30% 20%,#d6b2f2,#8c55bb 52%,#4b2477 100%)!important}
+.cross-step{padding:7px 0;border-bottom:1px solid #c9b66b}.cross-step:last-child{border-bottom:0}.cross-step b{font-size:13px;color:#28211b}.cross-step p{margin:4px 0 0;line-height:1.5}.cross-explain{font-size:12.5px!important}.cross-metric span{font-size:11.5px!important}.cross-box{max-height:86dvh!important}</style><style>.cross-play-card{background:#fff9e4;border:1px solid #d2b66d;border-radius:8px;padding:8px;margin:7px 0}.cross-play-card p{margin:6px 0;line-height:1.45}.cross-play-title{font-weight:900;border-radius:6px;padding:6px 8px;color:#fff}.cross-play-title.one{background:#292929}.cross-play-title.two{background:#7334a3}.cross-example-row{display:flex;align-items:center;gap:5px;padding:4px 0;border-bottom:1px solid #e7d9a8}.cross-example-row>b{min-width:54px;font-size:11px}.cross-num-list{display:flex;gap:3px;flex-wrap:wrap}.cross-num{font-style:normal;color:#fff;font-weight:800;font-size:11px;min-width:23px;text-align:center;border-radius:12px;padding:3px}.cross-num.one{background:#292929}.cross-num.two{background:#7334a3}.cross-row-note{font-size:10px;color:#806c3d;margin-left:auto}.cross-more{font-size:11px;font-weight:700;color:#715c28}</style><style id="bordas-pretas-marrom-suave-20261031">
+/* Preto bem definido com contorno marrom sutil, apenas um pouco mais espesso. */
+.panel,#plays .panel,.resultCard,.group-box,.cross-box{border:2px solid #15100c!important;box-shadow:inset 0 0 0 1px #76502a,0 2px 5px #0003!important}
+.selection-actions button,.actions button,.btn,.playFoot button,.tabs button,.slot,.switch,#playsVisibility,.play-help,.controls input,.stat input,.contest input,.config-buttons button,.config-input,.config-fields,.reduce-picker{border:1.8px solid #21170f!important;box-shadow:0 1px 2px #69452555!important}
+.cross-metric,.cross-play-card,.cross-field input,.cross-buttons button,.group-buttons button,.group-box input{border:1.6px solid #39251a!important}
+</style><style id="estilo-referencia-amarelo-preto">
+/* Painéis: contorno preto, friso amarelo/laranja e fundo dourado suave como a referência. */
+body{background:#fff9dc!important}
+.panel,#plays .panel,.resultCard,.group-box,.cross-box{background:linear-gradient(120deg,#fffbe9 0%,#fff0b3 48%,#ffdf77 100%)!important;border:3px solid #24201a!important;border-radius:20px!important;box-shadow:inset 0 0 0 3px #f4c95c,inset 0 0 0 5px #fff5c5,0 3px 5px #0004!important}
+.panel{padding:13px!important}
+#plays .panel{padding:11px!important}
+/* Botões de loterias no estilo dos botões retangulares da foto. */
+.tabs{background:#fff9dc!important;gap:8px!important;padding:11px 9px!important;box-shadow:none!important;border-bottom:0!important}
+.tabs button{background:linear-gradient(180deg,#fffbe0 0%,#ffe79c 45%,#e7b94a 100%)!important;color:#211b15!important;border:2.5px solid #302b23!important;border-radius:14px!important;box-shadow:inset 0 1px 0 #fff9d9,0 3px 0 #ad8e48,0 5px 6px #0003!important;min-height:42px!important;font-weight:900!important;padding:9px 11px!important}
+.tabs button.active{background:linear-gradient(#5a5752,#292929 50%,#111)!important;color:#ffe09a!important;border-color:#625b4d!important;box-shadow:inset 0 2px 3px #fff3,0 3px 0 #8c783d,0 5px 6px #0004!important}
+/* Botões dourados, bordas pretas e contorno alaranjado discreto. */
+.selection-actions button,.actions button:not(.red):not(.green):not(.blue),#plays .playFoot button:not(.play-exclude-active):not(.play-fix-active):not(.play-unfold-active),.btn,.cross-buttons button:first-child,.group-buttons button{background:linear-gradient(180deg,#fffbe0,#ffe899 45%,#e6b848)!important;border:2px solid #342c20!important;box-shadow:inset 0 1px 0 #fff8d4,0 2px 0 #c28f35,0 3px 5px #0003!important;border-radius:12px!important}
+.selection-actions button.mode-active-red,#plays .playFoot button.play-exclude-active{background:linear-gradient(#ffb0a8,#ce242b)!important;color:#fff!important}
+#plays .playFoot button.play-fix-active{background:linear-gradient(145deg,#baf6c3,#24ad59 55%,#087539)!important;color:#fff!important}
+#plays .playFoot button.play-unfold-active{background:linear-gradient(#b6e4ff,#2179ad)!important;color:#fff!important}
+.slot{border:2px solid #514333!important;box-shadow:inset 0 1px 0 #ffffff22,0 1px 1px #9a713c!important}
+.stat,.cross-metric{background:linear-gradient(#f5dc99,#e9c875)!important;border:1.8px solid #80612d!important}
+.stat input,.controls input,.cross-field input,.reduce-picker{border:2px solid #433523!important;background:#fffdf2!important}
+.resultCard{margin:11px 0!important}
+/* Não alterar cores funcionais das dezenas selecionadas ou dos Plays. */
+</style><style id="ajuste-bordas-um-pouco-mais-finas-20261031">
+.panel,#plays .panel,.resultCard,.group-box,.cross-box{border-width:2px!important;box-shadow:inset 0 0 0 2px #f4c95c,inset 0 0 0 4px #fff5c5,0 3px 5px #0003!important}
+.tabs button{border-width:1.8px!important}
+.selection-actions button,.actions button:not(.red):not(.green):not(.blue),#plays .playFoot button:not(.play-exclude-active):not(.play-fix-active):not(.play-unfold-active),.btn,.cross-buttons button:first-child,.group-buttons button{border-width:1.5px!important}
+.slot,.stat input,.controls input,.cross-field input,.reduce-picker{border-width:1.5px!important}
+</style><style id="compactar-todos-botoes-20261031">
+/* Reduz somente a altura e o volume dos botões, preservando largura, cores e funções. */
+.tabs{padding:7px 7px!important;gap:6px!important}
+.tabs button{min-height:32px!important;padding:5px 9px!important;border-radius:10px!important;line-height:1.1!important;box-shadow:inset 0 1px #fff9d9,0 1px 0 #ad8e48,0 2px 3px #0002!important}
+.selection-actions button{min-height:29px!important;padding:4px 2px!important;line-height:1.05!important;border-radius:8px!important}
+.actions button,.btn{padding-top:6px!important;padding-bottom:6px!important;border-radius:8px!important;line-height:1.1!important}
+#gameActions button{min-height:30px!important;padding:6px 2px!important;border-radius:8px!important}
+#plays .playFoot button{min-height:30px!important;padding:4px 2px!important;border-radius:8px!important;line-height:1.05!important}
+.playHeader .pill{padding:3px 8px!important;line-height:1.1!important}
+.playHeader .switch,.switch{padding:4px 9px!important;min-height:28px!important;line-height:1.05!important;border-radius:9px!important}
+#playsVisibility{min-height:22px!important;height:22px!important;padding:1px 7px!important}
+.cross-buttons button,.group-buttons button,.config-buttons button,.reduce-close-row button{padding:6px 10px!important;min-height:30px!important;border-radius:8px!important}
+.controls button,.contest button{min-height:29px!important;padding-top:5px!important;padding-bottom:5px!important}
+@media(max-width:390px){.tabs button{min-height:30px!important;padding:4px 7px!important}.selection-actions button{min-height:28px!important;padding:4px 1px!important}#gameActions button{padding:5px 1px!important}}
+</style><style id="fixar-verde-final">#plays .slot.filled.play-fixed-number,#plays .panel:nth-child(2) .slot.filled.play-fixed-number{background:linear-gradient(145deg,#baf6c3,#24ad59 55%,#087539)!important;color:#fff!important;border-color:#087539!important}#balls .ball.fixedBall{background:radial-gradient(circle at 30% 18%,#c8ffce,#1ea653 62%,#086c35)!important;color:#fff!important;border-color:#087539!important}</style><style id="reduce-picker-compact-square-final">
+#reducePickerOverlay .reduce-small-box{width:min(260px,86vw)!important;max-width:260px!important;padding:11px 10px 9px!important;border:2px solid #111!important;outline:1px solid #8c6126!important;border-radius:8px!important;background:linear-gradient(130deg,#fff9dc,#ffe5a0 65%,#f6cd60)!important;color:#111!important;box-shadow:0 8px 24px #0008!important}
+#reducePickerOverlay .reduce-small-box h3{color:#111!important;text-align:center!important;font-size:17px!important;margin:0 0 8px!important;font-weight:900!important;text-shadow:none!important}
+#reducePickerOverlay #reducePickerOptions{gap:5px!important}
+#reducePickerOverlay #reducePickerOptions button{min-height:29px!important;height:29px!important;padding:1px 0!important;font-size:13px!important;border:1.5px solid #111!important;border-radius:5px!important}
+#reducePickerOverlay .reduce-close-row button{min-width:64px!important;min-height:27px!important;padding:3px 9px!important;border:1.5px solid #111!important;border-radius:6px!important;font-size:12px!important}
+</style><style id="guia-cinco-passos-css">
+.help-guide-trigger{display:block;width:calc(100% - 24px);margin:10px auto;padding:11px 17px;border:1.5px solid #282019;border-radius:9px;background:linear-gradient(#fff8c5,#e6b948);color:#21190d;font-size:16px;font-weight:850;box-shadow:0 2px 3px #0002;cursor:pointer}
+.help-guide-overlay{display:none;position:fixed;inset:0;z-index:350;background:#000b;align-items:center;justify-content:center;padding:12px}
+.help-guide-overlay.open{display:flex}
+.help-guide-box{width:min(440px,96vw);max-height:87dvh;overflow:auto;background:linear-gradient(135deg,#fffbe6,#f6d979);border:2px solid #231b12;border-radius:15px;box-shadow:inset 0 0 0 3px #efc654,0 12px 35px #0008;padding:12px}
+.help-guide-title{background:#26211b;color:#ffe08b;border-radius:9px;padding:11px;text-align:center;font-size:18px;font-weight:900}
+.help-guide-step{background:#fff9dc;border:1px solid #aa8737;border-radius:9px;margin:9px 0;padding:9px;font-size:13px;line-height:1.5;color:#221d17}
+.help-guide-step h3{font-size:14px;margin:0 0 5px;color:#191919}.help-guide-step p{margin:4px 0}
+.help-guide-number{display:inline-grid;place-items:center;background:#25211b;color:#ffe083;width:25px;height:25px;border-radius:50%;margin-right:6px}
+.help-guide-close{display:block;margin:10px 0 0 auto;padding:7px 16px;border:1.5px solid #282019;border-radius:8px;background:linear-gradient(#fff4b6,#ddb143);font-weight:800;color:#221d17}
+</style><style>
+#crossOverlay{display:none;position:fixed;inset:0;background:#0009;z-index:9999;align-items:center;justify-content:center;padding:12px}#crossOverlay.show{display:flex}.new-cross-box{background:linear-gradient(#fff9df,#ffe49a);border:3px solid #aa7924;border-radius:20px;padding:13px;max-height:88vh;overflow:auto;width:min(100%,460px);box-sizing:border-box;color:#231d14;box-shadow:0 8px 35px #0007}.new-cross-head{background:#25211b;color:#ffda74;border-radius:12px;text-align:center;font-weight:900;padding:12px;font-size:18px}.new-cross-intro{font-size:14px;line-height:1.5;margin:12px 3px}.new-cross-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.new-cross-option{border:2px solid #95712f;border-radius:10px;background:#ffe6a1;padding:10px 5px;text-align:center;font-weight:800;color:#211b12}.new-cross-option.active{border-color:#111;background:#f9c953;box-shadow:inset 0 0 0 2px #111}.new-cross-option strong{display:block;font-size:22px}.new-cross-option small{display:block;font-size:11px;margin-top:4px}.new-cross-controls{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:13px;font-size:14px;font-weight:800}.new-cross-controls input{width:100px;padding:9px;border:2px solid #7b5b24;border-radius:8px;font-weight:800;text-align:center}.new-cross-actions{display:flex;gap:8px;margin-top:14px}.new-cross-actions button{flex:1;border:1px solid #171717;border-radius:9px;background:linear-gradient(#ffdf79,#dba73a);padding:11px 5px;font-weight:900}.new-cross-actions button:last-child{background:#25211b;color:#ffdc77}.cross-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.cross-mode label{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 5px;border:2px solid #856328;border-radius:9px;background:#ffe6a1;font-size:13px;font-weight:900;cursor:pointer}.cross-mode input{appearance:none;width:19px;height:19px;border:2px solid #282018;background:#fff;border-radius:4px;flex-shrink:0}.cross-mode input:checked{background:#fff;border-color:#184a24;box-shadow:none}.cross-mode input:checked::after{content:"✓";display:block;color:#18863b;font-size:19px;font-weight:900;line-height:15px;text-align:center}.cross-mode label:has(input:checked){background:#f9c953;border-color:#25211b}#crossError{color:#a40000;font-size:13px;font-weight:800;margin-top:8px}
+</style><style id="correcoes-botoes-conferidor-2026">
+/* Estados visuais dos botões do volante, com prioridade sobre estilos anteriores */
+.selection-actions #excludeModeBtn.mode-active-red{background:linear-gradient(#ff938a,#f13b32 55%,#a40e15)!important;color:#fff!important;border-color:#741216!important}
+.selection-actions #fixModeBtn.mode-active-green{background:linear-gradient(#a9f5b9,#28b85b 55%,#087a31)!important;color:#fff!important;border-color:#075d29!important}
+.selection-actions #completeBtn.mode-active-blue{background:linear-gradient(#b8e9ff,#369bdc 55%,#095a9e)!important;color:#fff!important;border-color:#07487e!important}
+/* Conferidor menor e sem animação/saltos ao trocar concursos */
+.conf-box{width:min(94vw,480px)!important;max-height:78dvh!important;padding:10px 9px!important;border-width:3px!important;border-radius:17px!important;overflow-y:auto;overscroll-behavior:contain}
+.conf-title{font-size:clamp(14px,4vw,18px)!important;padding:10px!important;border-radius:11px!important}
+.conf-nav{gap:6px!important;margin:10px auto!important}.conf-nav button{min-width:43px!important;padding:6px!important;font-size:16px!important;border-width:2px!important;border-radius:10px!important}.conf-nav input{height:43px!important;width:min(38vw,140px)!important;font-size:19px!important;border-width:2px!important;border-radius:10px!important}
+.conf-balls{gap:4px!important;margin:8px 0!important;min-height:64px}.conf-ball{font-size:clamp(9px,2.5vw,14px)!important;animation:none!important;transition:none!important;transform:none!important}
+.conf-date{margin:7px!important;font-size:12px!important}.conf-status{font-size:11px!important;min-height:16px!important}.conf-bottom button{padding:7px 10px!important;font-size:12px!important}
+.conf-overlay *{scroll-behavior:auto!important}.conf-overlay .conf-ball{will-change:auto!important}
+#gameActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}#gameActions button{min-height:53px;font-size:15px;font-weight:800;padding:7px 6px;line-height:1.15;white-space:normal}</style><style id="ajuste-tela-resultados-compacta-20261031">
+/* Painéis quase até as bordas, com contornos pretos mais delicados. */
+#crossResultsScreen .cr-panel{margin:7px 4px!important;padding:8px!important;border:1.5px solid #28231c!important;border-radius:17px!important;box-shadow:inset 0 0 0 2px #e4b958,0 2px 4px #0002!important}
+#crossResultsScreen .cr-head{padding:9px 10px!important;font-size:14px!important;border-radius:10px!important}
+/* Abas de loteria: relevo 3D e menor altura. */
+#crossResultsScreen .cr-tabs{gap:6px!important;padding:8px 5px!important}
+#crossResultsScreen .cr-tab{flex:0 0 auto!important;min-height:35px!important;padding:6px 10px!important;border:1.5px solid #29241c!important;border-radius:10px!important;background:linear-gradient(180deg,#fffbe4 0%,#ffe79c 42%,#e6b847 100%)!important;box-shadow:inset 0 1px 1px #fff,0 2px 0 #9b7833,0 3px 4px #0004!important;font-size:13px!important}
+#crossResultsScreen .cr-tab.active{background:linear-gradient(180deg,#666,#2d2d2d 52%,#151515)!important;color:#ffe1a0!important;box-shadow:inset 0 1px 1px #ffffff55,0 2px 0 #6b5a3d,0 3px 4px #0003!important}
+/* Quadro do resultado bem baixo, mantendo concurso, bolas e data legíveis. */
+#crossResultsScreen .cr-result{margin-top:7px!important;padding:7px 6px 5px!important;border:1.5px solid #29231c!important;border-radius:12px!important}
+#crossResultsScreen .cr-nav{gap:7px!important;margin:3px 0 8px!important}
+#crossResultsScreen .cr-nav button{padding:4px 8px!important;min-height:34px!important;border:1.5px solid #29231c!important;border-radius:9px!important;box-shadow:0 2px 2px #0003!important}
+#crossResultsScreen .cr-nav input{width:108px!important;height:36px!important;padding:3px!important;font-size:19px!important;border:1.5px solid #29231c!important;border-radius:9px!important}
+#crossResultsScreen .cr-balls{gap:3px!important;justify-content:center!important;align-content:start!important}
+#crossResultsScreen .cr-ball{width:clamp(26px,7.4vw,35px)!important;height:clamp(26px,7.4vw,35px)!important;font-size:11px!important;box-shadow:0 1px 2px #0003!important;animation:none!important;transition:none!important}
+#crossResultsScreen .cr-date{font-size:12px!important;margin-top:5px!important;line-height:1.2!important}
+#crossResultsScreen .cr-status{margin:3px 0 0!important;line-height:1.2!important;font-size:11px!important;min-height:0!important}
+#crossResultsScreen .cr-actions{margin:8px 0!important;gap:6px!important}
+#crossResultsScreen .cr-action{padding:7px 9px!important;border-width:1.5px!important;border-radius:9px!important;font-size:13px!important}
+#crossResultsScreen .cr-scorebox{padding:7px!important;border-width:1.5px!important;border-radius:11px!important}
+#crossResultsScreen .cr-scores{gap:5px!important;margin-top:7px!important}
+#crossResultsScreen .cr-score{padding:6px!important;border-width:1.5px!important;border-radius:9px!important;font-size:12px!important}
+</style><style id="cross-refresh-ultra-slim-and-colors">
+#crossResultsScreen .cr-refresh{height:18px!important;min-height:18px!important;width:69px!important;padding:0 3px!important;border-width:1.3px!important;border-radius:6px!important;box-shadow:0 2px 0 #aa7926,inset 0 1px 0 #fff8!important}
+#crossResultsScreen .cr-refresh small{font-size:9px!important;line-height:1!important}
+#crossResultsScreen .cr-refresh span{font-size:11px!important;line-height:1!important}
+#crossResultsScreen .cr-balls .cr-ball{background:radial-gradient(circle at 30% 19%,#ffffff9e 0%,transparent 43%),var(--contest-color,#262626)!important;color:white!important;transition:none!important}
+#crossResultsScreen .cr-ball-slide{animation:crQuickSlide .22s ease-out both!important}
+@keyframes crQuickSlide{from{opacity:.65;transform:translateX(9px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){#crossResultsScreen .cr-ball-slide{animation:none!important}}
+#crossResultsScreen #crStatus:empty{display:none!important}
+</style><style id="cr-score-filter-3d">
+#crossResultsScreen .cr-scores{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:6px!important}
+#crossResultsScreen .cr-score{appearance:none;cursor:pointer;color:#211b14;text-align:center;font-family:inherit;font-weight:700;line-height:1.25;min-height:55px;padding:7px 9px!important;background:linear-gradient(180deg,#fffbe5 0%,#ffeab3 45%,#dfb85c 100%)!important;border:2px solid #29231c!important;border-radius:12px!important;box-shadow:inset 0 2px 2px #fff8d9,0 3px 0 #96703d,0 4px 6px #0003!important}
+#crossResultsScreen .cr-score strong{font-size:15px}
+#crossResultsScreen .cr-score.selected{background:linear-gradient(180deg,#c9ffe4 0%,#6bd6a3 60%,#26976b 100%)!important;border-color:#176746!important;box-shadow:inset 0 1px 2px #fff,0 2px 0 #185b40!important}
+#crossResultsScreen .cr-score-all{order:99;margin-left:auto;align-self:flex-start}
+#crossResultsScreen .cr-actions{display:flex!important;justify-content:center!important;flex-wrap:nowrap!important;gap:7px!important}
+#crossResultsScreen .cr-actions .cr-action{flex:1 1 0;min-width:0;padding:9px 3px!important;font-size:clamp(11px,3vw,15px)!important;color:white!important;border:2px solid #29231c!important;box-shadow:inset 0 2px 2px #fff8,0 3px 0 #5d4a32,0 4px 5px #0004!important}
+#crossResultsScreen .cr-actions .cr-action:nth-child(1){background:linear-gradient(#a9f4c3,#159653)!important}
+#crossResultsScreen .cr-actions .cr-action:nth-child(2){background:linear-gradient(#ffb2b1,#d32435)!important}
+#crossResultsScreen .cr-actions .cr-action:nth-child(3){background:linear-gradient(#a5d9fa,#1967ad)!important}
+</style><style id="cr-todos-pequeno-cabecalho">
+#crossResultsScreen .cr-score-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px}
+#crossResultsScreen .cr-score-heading b{font-size:clamp(13px,3.6vw,17px)}
+#crossResultsScreen .cr-score-all-tiny{flex:none;min-width:49px;height:24px;padding:2px 8px;border:1.5px solid #28231c;border-radius:7px;background:linear-gradient(#fffbe0,#e3b34e);color:#251c10;font-size:11px;font-weight:900;line-height:1;box-shadow:inset 0 1px #fff9,0 2px 0 #97713a,0 3px 4px #0003;cursor:pointer}
+#crossResultsScreen .cr-score-all-tiny.selected{background:linear-gradient(#bdf8d5,#4dc78d 55%,#168254);color:#10341f;border-color:#16633f;box-shadow:inset 0 1px #fff9,0 2px 0 #145e3a}
+</style><style id="jogos-salvos-estilo-foto-final">
+/* Cartões no estilo da referência: etiqueta preta à esquerda e pontuação dourada à direita. */
+#crossResultsScreen .cr-game{position:relative!important;padding:10px 9px 12px!important;margin:8px 0!important;border:2px solid #29231c!important;border-radius:17px!important;background:linear-gradient(120deg,#fffbe6 0%,#ffeda9 53%,#f6d56b 100%)!important;box-shadow:0 2px 4px #0002!important;min-height:0}
+#crossResultsScreen .cr-game-title{display:inline-flex!important;align-items:center;min-height:28px;padding:5px 14px!important;background:#211e1b!important;color:#ffe28b!important;border-radius:12px!important;font-size:14px!important}
+#crossResultsScreen .cr-game-hits{float:right;display:inline-flex;align-items:center;justify-content:center;min-height:29px;padding:5px 10px;border:1.5px solid #29231c;border-radius:11px;background:linear-gradient(#fff9d3,#ffe78c 52%,#e5b847);box-shadow:inset 0 1px #fff,0 2px 3px #0003;color:#211a12;font-size:12px;font-weight:900}
+#crossResultsScreen .cr-game-nums{clear:both;display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;gap:clamp(3px,.8vw,7px)!important;margin-top:11px!important}
+#crossResultsScreen .cr-num{width:100%!important;height:auto!important;aspect-ratio:1/1;border-radius:50%!important;background:radial-gradient(circle at 32% 19%,#fff 0%,#f9fbfb 24%,#dce6eb 70%,#a8b9c5 100%)!important;color:#161616!important;border:1px solid #d5dde0!important;box-shadow:0 2px 4px #0003!important;font-weight:900!important}
+#crossResultsScreen .cr-num.hit{background:radial-gradient(circle at 32% 18%,#e5c7f5 0%,#9b64c6 37%,#7337a7 72%,#502078 100%)!important;color:white!important;border-color:#70359a!important}
+</style><style id="meus-jogos-estilo-final">
+/* Novo topo dourado, compacto e fixo */
+#crossResultsScreen .cr-top{position:sticky!important;top:0!important;z-index:90!important;min-height:68px!important;justify-content:center!important;padding:10px 12px!important;background:linear-gradient(180deg,#fff3aa 0%,#f7c12c 25%,#c98a05 70%,#15120b 100%)!important;border-bottom:3px solid #211b14!important;box-shadow:0 3px 6px #0005!important;color:#14110d!important;font-family:Georgia,serif!important;font-size:clamp(25px,7vw,37px)!important;font-weight:900!important;text-shadow:0 2px 0 #fff7,0 3px 3px #0005!important}
+#crossResultsScreen .cr-top .cr-back{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#16130e!important;font-size:29px!important;text-shadow:none!important}
+#crossResultsScreen .cr-tabs{position:sticky!important;top:68px!important;z-index:89!important;background:#fff9de!important;padding:8px 6px!important;gap:7px!important;box-shadow:0 3px 5px #0003!important}
+#crossResultsScreen .cr-tab{border:1.5px solid #211c16!important;border-radius:12px!important;background:linear-gradient(#fff9d7 5%,#ffe69b 42%,#e7b438 85%,#bf8e2b)!important;box-shadow:inset 0 2px 1px #fff9,0 3px 0 #8c703b,0 4px 4px #0004!important;padding:8px 13px!important}
+#crossResultsScreen .cr-tab.active{background:linear-gradient(#555,#242424 60%,#101010)!important;color:#ffe28c!important}
+#crossResultsScreen .cr-panel{margin:8px 4px!important;padding:9px!important;border:2px solid #29231b!important;border-radius:21px!important}
+#crossResultsScreen .cr-game{border:1.5px solid #2c261d!important}
+/* Bolinhas sem bordas, prata e roxo escuro como na foto */
+#crossResultsScreen .cr-num{border:0!important;outline:0!important;background:radial-gradient(circle at 32% 18%,#fff 0%,#f8fbfb 29%,#d8e2e5 72%,#aebec5 100%)!important;box-shadow:0 3px 5px #0003!important}
+#crossResultsScreen .cr-num.hit{border:0!important;outline:0!important;background:radial-gradient(circle at 30% 15%,#bd91d1 0%,#85469f 30%,#5c1677 68%,#38084d 100%)!important;color:white!important;box-shadow:0 3px 5px #0004!important}
+#crossResultsScreen .cr-game-hits{background:linear-gradient(#fff9cf,#f2c744)!important}
+</style><style id="topo-referencia-compacto-v4">
+/* Faixa dourada estreita e integrada ao preto, como na segunda foto. */
+#crossResultsScreen .cr-top{height:54px!important;min-height:54px!important;padding:0 12px!important;position:sticky!important;top:0!important;background:linear-gradient(180deg,#0e0e0e,#171717)!important;border:0!important;box-shadow:0 2px 3px #0005!important;overflow:hidden!important;isolation:isolate!important;font-family:Arial,sans-serif!important;font-size:25px!important;color:#090909!important;text-shadow:none!important}
+#crossResultsScreen .cr-top::before{content:"";position:absolute;z-index:-1;top:-21px;left:12%;right:12%;height:73px;border:2px solid #ffec95;border-top:0;border-radius:0 0 35px 35px;background:linear-gradient(180deg,#ffef94 0%,#f8c928 45%,#e59a00 88%,#c98000 100%);box-shadow:0 2px 3px #0008,inset 0 -3px 2px #fff6}
+#crossResultsScreen .cr-top span{font-weight:900!important;position:relative;z-index:1;line-height:1!important}
+#crossResultsScreen .cr-back{position:absolute!important;left:11px!important;top:8px!important;z-index:2!important;color:white!important;font-family:Arial,sans-serif!important;text-shadow:none!important}
+#crossResultsScreen .cr-tabs{position:sticky!important;top:54px!important;z-index:89!important;background:#fff9df!important}
+#crossResultsScreen .cr-num,#crossResultsScreen .cr-num.hit{border:0!important;outline:0!important}
+#crossResultsScreen .cr-num.hit{background:radial-gradient(circle at 31% 16%,#b184c5 0%,#6c238b 38%,#49005e 76%,#31003f 100%)!important}
+#crossResultsScreen .cr-game{margin:5px 0!important}
+</style><style id="topo-roxo-metalico-meus-jogos-v5">
+#crossResultsScreen .cr-top{height:74px!important;min-height:74px!important;padding:0!important;background:#000!important;background-image:url(./turbo-imagens/62ab4cf6dd00.png)!important;background-repeat:no-repeat!important;background-position:center center!important;background-size:100% 100%!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;align-items:center!important;justify-content:center!important}
+#crossResultsScreen .cr-top::before{display:none!important;content:none!important}
+#crossResultsScreen .cr-top>span{visibility:hidden!important}
+#crossResultsScreen .cr-top .cr-back{position:absolute!important;left:8px!important;top:50%!important;transform:translateY(-50%)!important;color:white!important;background:#100b1a99!important;border-radius:50%!important;width:35px!important;height:35px!important;font-size:27px!important;z-index:5!important}
+#crossResultsScreen .cr-tabs{top:74px!important}
+</style><style id="topo-meus-jogos-imagem-v6">
+#crossResultsScreen .cr-top{height:clamp(70px,15vw,112px)!important;min-height:70px!important;padding:0!important;background:#180028 url("./turbo-imagens/68f6f766b299.png") center center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;position:sticky!important;top:0!important;z-index:120!important}
+#crossResultsScreen .cr-top::before{display:none!important;content:none!important}
+#crossResultsScreen .cr-top>span{display:none!important}
+#crossResultsScreen .cr-top .cr-back{position:absolute!important;left:7px!important;top:50%!important;transform:translateY(-50%)!important;color:#fff!important;background:#1c0734b8!important;border-radius:50%!important;width:33px!important;height:33px!important;display:grid!important;place-items:center!important;font-size:24px!important;z-index:3!important}
+#crossResultsScreen .cr-tabs{top:clamp(70px,15vw,112px)!important}
+</style><style id="banner-inicial-desdobrador-v9">
+:root{--hero-h:min(28.13vw,150px)}
+main>.hero{position:sticky!important;top:0!important;z-index:30!important;width:100%!important;height:var(--hero-h)!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;background:#fff8d9!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+main>.hero>div{display:none!important}
+main>.hero::before{content:"";position:absolute;inset:0;background:#05030f url(./turbo-imagens/2734d7d0f85a.jpg) center center / contain no-repeat;border-radius:28px 28px 0 0;overflow:hidden;box-shadow:0 3px 7px #0006}
+main>.tabs{position:sticky!important;top:var(--hero-h)!important;z-index:29!important}
+</style><style id="gold-config-design-v16">
+.config-overlay{z-index:2500!important;padding:10px!important;background:#000b!important}
+.config-box.gold-config{width:min(96vw,520px)!important;max-height:94dvh!important;overflow-y:auto!important;border:4px solid #1d1609!important;outline:3px solid #ffdc4e!important;border-radius:23px!important;padding:9px!important;background:linear-gradient(115deg,#ffda2c,#fff2a1 43%,#ffc12d 100%)!important;box-shadow:inset 0 0 0 3px #fff5ad,0 12px 30px #0009!important;color:#16100a!important}
+.gold-config h2{margin:0 0 9px!important;padding:12px 7px!important;border:2px solid #f8c82b!important;border-radius:15px!important;background:linear-gradient(#262626,#030303 65%,#242424)!important;color:#f7f7f7!important;text-shadow:1px 2px 1px #111!important;font-size:clamp(13px,3.7vw,20px)!important;justify-content:center!important;text-align:center!important;white-space:nowrap!important;box-shadow:inset 0 2px 3px #ffffff50,0 2px 4px #0007!important}
+.gold-config .config-gear{font-size:23px!important;color:#ffd52d!important}
+.gold-selected{width:max-content;max-width:100%;margin:7px auto 10px;padding:7px 15px;border:2px solid #ab6d03;border-radius:30px;background:linear-gradient(#fff8ac,#ffc900 55%,#df9400);box-shadow:0 3px 4px #0005;text-align:center;color:#4c1b7a;font-size:clamp(14px,4vw,20px);font-weight:900}
+.gold-config .gold-info{margin:0 3px 10px!important;padding:10px 12px!important;border:1.5px solid #b7830e;border-radius:12px;background:linear-gradient(#fff7d1,#ffe6a2)!important;color:#292012!important;font-size:12px!important;line-height:1.45!important}
+.gold-config-card{margin:9px 2px;padding:0 10px 10px;border:2px solid #20160c;border-radius:16px;background:linear-gradient(#fff5c7,#ffe4a0);box-shadow:inset 0 0 0 2px #fff,0 3px 4px #0003;overflow:hidden}
+.gold-config-card h3{margin:0 -10px 11px;padding:9px 12px;background:linear-gradient(#fff8b8,#ffdc2d 60%,#e9a100);border-bottom:2px solid #271809;font-size:clamp(13px,3.6vw,17px);font-weight:900;color:#111}
+.gold-range{display:block;width:100%;accent-color:#7a16c4;height:19px;margin:7px 0 11px;cursor:pointer}
+.gold-step{display:flex;align-items:center;justify-content:center;gap:clamp(14px,6vw,35px)}
+.gold-step button{width:45px;height:45px;border-radius:50%;border:2px solid #1e1509;background:linear-gradient(#fffdf0,#ffe06a 60%,#ffbf1d);box-shadow:inset 0 2px 2px #fff,0 2px 3px #0005;font-size:26px;font-weight:900;color:#211407}
+.gold-value{min-width:90px;text-align:center;padding:5px 15px;border:3px solid #ffda46;border-radius:12px;background:linear-gradient(#444,#080808 75%);color:#ffe02e;font-size:29px;font-weight:900;box-shadow:0 3px 4px #0005}
+.gold-price{text-align:right;font-weight:900;font-size:17px;margin:7px 3px 0}
+.gold-config .config-buttons{display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important;margin:12px 2px 3px!important;padding:0!important}
+.gold-config .config-buttons button{min-width:0!important;padding:12px 3px!important;border:2px solid #19120b!important;border-radius:13px!important;font-size:clamp(13px,3.6vw,17px)!important;color:#fff!important;text-shadow:0 1px 2px #000!important;font-weight:900!important;box-shadow:inset 0 3px 2px #ffffff85,0 3px 0 #5b3209,0 4px 5px #0005!important}
+.gold-config .config-buttons button:first-child{background:linear-gradient(#ff9b94,#f52b24 50%,#9e0000)!important}
+.gold-config .config-buttons button:last-child{background:linear-gradient(#a8ff8d,#19c92b 50%,#057718)!important}
+.gold-config #configError{font-size:12px;text-align:center}
+</style></head><body><main><div class="hero"><div>Desdobramento<br/><small>Pro</small></div></div><nav class="tabs" id="tabs"></nav><button class="help-guide-trigger" onclick="openHelpGuide()" type="button">📘 Como usar — 5 passos</button><section class="panel"><div class="miniCounter"><span id="count">0</span> selecionadas</div><div class="balls" id="balls"></div><div class="actions selection-actions"><button id="excludeModeBtn" onclick="chooseMode('exclude')">▤ Excluir</button><button id="fixModeBtn" onclick="chooseMode('fix')">⚑ Fixar</button><button id="completeBtn" onclick="complete()">＋ Completar</button><button onclick="clearSelection()">Limpar seleção</button></div><div class="play-visibility-row"><span class="play-help" id="playHelp"><span aria-hidden="true" class="alert-symbol"><svg height="25" viewbox="0 0 32 30" width="27" xmlns="http://www.w3.org/2000/svg"><path d="M16 2 L30 27 H2 Z" fill="#f32424" stroke="#a90000" stroke-linejoin="round" stroke-width="1.5"></path><rect fill="#000" height="10" rx="1" width="3" x="14.5" y="10"></rect><circle cx="16" cy="23.5" fill="#000" r="1.8"></circle></svg></span> Só ligue o botão se for fazer cruzamento. Se não for, deixe-o desligado.</span><button aria-label="Mostrar ou ocultar Play 1 e Play 2" aria-pressed="false" id="playsVisibility" onclick="togglePlaysVisibility()" type="button">OFF</button></div></section><section id="plays"></section><section class="panel"><div class="actions" id="gameActions"><button class="green" id="mainGenerateBtn" onclick="handleMainGenerate()">▶ Gerar jogos</button><button onclick="openSavedGamesScreen()">▣ Jogos salvos</button></div></section><section class="panel" id="painelJogosAntigoOculto" style="display:none!important"><div style="background:#25211b;color:#ffda74;padding:8px 12px;border-radius:10px;display:flex;align-items:center;min-height:34px;font-size:15px">JOGOS GERADOS <span id="gamesBadge" style="margin-left:auto;background:linear-gradient(#fff5c4,#e9bc4d);color:#211b12;border:1px solid #a57c25;border-radius:7px;padding:3px 8px;font-size:12px;font-weight:800;white-space:nowrap">0 jogos</span></div><button class="conferidor-trigger" onclick="openConferidor()" type="button">CONFERIDOR</button><div id="games"></div></section></main><div aria-label="Conferidor de resultados" aria-modal="true" class="conf-overlay" id="confOverlay" role="dialog"><div class="conf-box"><div class="conf-title" id="confTitle">Resultado — Lotofácil</div><div class="conf-nav"><button aria-label="Concurso anterior" onclick="moveContest(-1)">◀◀</button><input id="confContest" inputmode="numeric" onchange="loadContest(Number(this.value))" placeholder="Nº concurso" type="number"/><button aria-label="Próximo concurso" onclick="moveContest(1)">▶▶</button></div><div class="conf-balls" id="confBalls"></div><div class="conf-date" id="confDate"></div><div aria-live="polite" class="conf-status" id="confStatus"></div><div class="conf-bottom"><button onclick="loadContest(null)">Atualizar resultado</button><button onclick="closeConferidor()">Fechar ✕</button></div></div></div><div aria-label="Configurar desdobramento" aria-modal="true" class="config-overlay" id="configOverlay" role="dialog"><div class="config-box gold-config"><h2><span class="config-gear">⚙</span> CONFIGURAR DESDOBRAMENTO</h2><div class="gold-selected">SELECIONADO: <span id="goldSelected">0</span> DEZENAS</div><p class="gold-info" id="goldInfo">Escolha a quantidade de dezenas por cartão e a quantidade de jogos.</p><input id="chosenModal" readonly hidden><section class="gold-config-card"><h3>Dezenas por cartão</h3><input class="gold-range" id="goldReduceRange" type="range" min="1" max="25" value="15" oninput="goldSet('reduce',this.value)"><div class="gold-step"><button type="button" onclick="goldStep('reduce',-1)">−</button><div class="gold-value" id="goldReduceValue">15</div><button type="button" onclick="goldStep('reduce',1)">+</button></div><input id="reduceModal" type="number" min="1" inputmode="numeric" hidden></section><section class="gold-config-card"><h3 id="goldQtyTitle">Quantidade de jogos: 1 – 500</h3><input class="gold-range" id="goldQtyRange" type="range" min="1" max="500" value="15" oninput="goldSet('qty',this.value)"><div class="gold-step"><button type="button" onclick="goldStep('qty',-1)">←</button><div class="gold-value" id="goldQtyValue">15</div><button type="button" onclick="goldStep('qty',1)">→</button></div><div class="gold-price" id="goldPrice">R$ 0,00</div><input id="quantityModal" type="number" min="1" max="500" inputmode="numeric" hidden></section><div id="configError" role="alert"></div><div class="config-buttons"><button type="button" onclick="closeConfig()">CANCELAR</button><button type="button" onclick="confirmConfig()">CONFIRMAR ✓</button></div></div></div><div class="group-overlay" id="groupOverlay"><div class="group-box"><h3>DESDOBRAR EXCLUSÕES — PLAY 1 / 2</h3><p class="group-note" id="groupInfo"></p><label>Excluir por combinação<input id="groupExclude" min="1" oninput="updateGroupInfo()" type="number" value="3"/></label><label>Reduzir restantes para<input id="groupReduce" min="1" type="number" value="21"/></label><label>Jogos por grupo<input id="groupQty" max="100" min="1" type="number" value="10"/></label><p id="groupError" style="color:#b00020;font-size:12px"></p><div class="group-buttons"><button onclick="closeGroup()">Cancelar</button><button onclick="confirmGroup()">Gerar grupos</button></div></div></div><div aria-label="Reduzir para" aria-modal="true" class="group-overlay" id="reducePickerOverlay" role="dialog"><div class="group-box reduce-small-box"><h3>Reduzir para</h3><div id="reducePickerOptions" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:8px 0"></div><div class="reduce-close-row"><button onclick="closeReducePicker()" type="button">Fechar</button></div></div></div><div aria-label="Como usar o Desdobrador Pro" aria-modal="true" class="help-guide-overlay" id="helpGuideOverlay" role="dialog"><div class="help-guide-box"><div class="help-guide-title">📘 COMO USAR — 5 PASSOS</div>
+<div class="help-guide-step"><h3><span class="help-guide-number">1</span> Escolha as dezenas</h3><p>Selecione sua loteria, ligue o <b>Play 1</b> e toque nas dezenas do volante. Elas aparecem na grade do Play 1. Se quiser outro conjunto independente, ligue o <b>Play 2</b>.</p><p><b>Exemplo:</b> no Play 1, escolha 01, 02, 03, 04 e 05.</p></div>
+<div class="help-guide-step"><h3><span class="help-guide-number">2</span> Escolha o modo</h3><p>🔴 <b>Desdobrar para exclusão:</b> cada combinação será retirada dos jogos daquele grupo.</p><p>🟢 <b>Fixar:</b> as dezenas escolhidas estarão em todos os jogos.</p><p>🔵 <b>Desdobrar para variar:</b> as dezenas de cada combinação entram obrigatoriamente nos jogos do respectivo grupo.</p></div>
+<div class="help-guide-step"><h3><span class="help-guide-number">3</span> Configure “Reduzir para”</h3><p>Escolha quantas dezenas serão usadas em cada combinação. Com <b>5 escolhidas</b> e <b>Reduzir para 4</b>, são <b>5 grupos</b>: 01-02-03-04; 01-02-03-05; 01-02-04-05; 01-03-04-05; 02-03-04-05.</p><p>Na <b>exclusão</b>, cada grupo tira essas 4 dezenas. Na <b>variação</b>, cada grupo exige essas 4 dezenas.</p></div>
+<div class="help-guide-step"><h3><span class="help-guide-number">4</span> Confira os cálculos</h3><p>Toque em <b>Gerar jogos do cruzamento</b> para abrir o resumo. Na Lotofácil, excluir 4 das 25 dezenas deixa <b>21 disponíveis por grupo</b>. Você define <b>Dezenas por jogo</b> e <b>Jogos por grupo</b>.</p><p>Se escolher <b>20 dezenas por jogo</b>, cada grupo de 21 permite <b>21 combinações</b>. Em 5 grupos são <b>105 combinações teóricas</b>, com possíveis repetições entre grupos.</p><p>Se os dois Plays estiverem ativos, o sistema combina as regras dos dois; se apenas um estiver ativo, utiliza só ele.</p></div>
+<div class="help-guide-step"><h3><span class="help-guide-number">5</span> Gere e finalize</h3><p>Confira as quantidades e toque em <b>Gerar jogos</b>. Os resultados aparecem como <b>Jogo 1, Jogo 2, Jogo 3...</b>, sem separar por grupo. Depois você pode <b>copiar</b> ou <b>salvar</b> os jogos.</p><p><b>Atenção:</b> o desdobramento organiza combinações, mas não garante prêmio.</p></div>
+<button class="help-guide-close" onclick="closeHelpGuide()" type="button">Fechar</button></div></div><div aria-label="Jogos possíveis do cruzamento" aria-modal="true" id="crossOverlay" role="dialog"><div class="new-cross-box"><div class="new-cross-head">✦ JOGOS POSSÍVEIS DOS PLAYS</div><div class="new-cross-intro" id="crossSummary"></div><div class="new-cross-options" id="crossOptions"></div><div class="cross-mode"><label><input checked="" name="crossMode" onchange="changeCrossMode()" type="radio" value="group"/><span>Jogos por grupo</span></label><label><input name="crossMode" onchange="changeCrossMode()" type="radio" value="total"/><span>Jogo total</span></label></div><div class="new-cross-controls"><label for="crossQty" id="crossQtyLabel">Jogos por grupo</label><input id="crossQty" inputmode="numeric" min="1" oninput="refreshCrossBanner()" type="number" value="1"/></div><input id="crossSize" type="hidden"/><p class="new-cross-intro" id="crossTotal"></p><p id="crossError" role="alert"></p><div class="new-cross-actions"><button onclick="closeCrossBanner()" type="button">Fechar</button><button onclick="generateCrossGames()" type="button">Gerar jogos</button></div></div></div><div id="toast"></div><script>
+function openHelpGuide(){document.getElementById("helpGuideOverlay").classList.add("open")}
+function closeHelpGuide(){document.getElementById("helpGuideOverlay").classList.remove("open")}
+
+function readSavedDesdobrador(){
+ try{
+  const saved=JSON.parse(localStorage.getItem('desdobrador_dourado_salvos')||'{}');
+  return saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{};
+ }catch(e){return {}}
+}
+const configs=[['Lotofácil',25,15],['Mega-Sena',60,6],['Quina',80,5],['Lotomania',100,50],['Dia de Sorte',31,7],['Dupla Sena',50,6]];let idx=0,selected=new Set(),excluded=new Set(),fixed=new Set(),mode='select',games=[],saved=readSavedDesdobrador();const plays=[{on:false,nums:[],reduce:3,quantity:null,activeAction:null,backup:null,locked:false},{on:false,nums:[],reduce:3,quantity:null,activeAction:null,backup:null,locked:false}];const $=id=>document.getElementById(id);function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}function pad(n){return String(n===100?0:n).padStart(2,'0')}function render(){const [name,total]=configs[idx];$('tabs').innerHTML=configs.map((c,i)=>`<button class="${idx===i?'active':''}" onclick="setLottery(${i})">${c[0]}</button>`).join('');$('count').textContent=new Set([...selected,...fixed]).size;$('balls').classList.toggle('five-cols',idx===0);$('balls').innerHTML=Array.from({length:total},(_,i)=>`<button class="ball ${selected.has(i+1)?'selected':''} ${playsVisible&&plays[0].on&&plays[0].nums.includes(i+1)?'play-one-ball':''} ${playsVisible&&plays[1].on&&plays[1].nums.includes(i+1)?'play-two-ball':''} ${playsVisible&&plays[0].locked&&plays[0].nums.includes(i+1)?'locked-top-one':''} ${playsVisible&&plays[1].locked&&plays[1].nums.includes(i+1)?'locked-top-two':''} ${fixed.has(i+1)||plays.some(p=>p.on&&p.activeAction==='fix'&&p.nums.includes(i+1))?'fixedBall':''} ${excluded.has(i+1)?'excludedBall':''}" onclick="toggle(${i+1})">${pad(i+1)}</button>`).join('');$('excludeModeBtn').classList.toggle('mode-active-red',mode==='exclude'||excluded.size>0);$('fixModeBtn').classList.toggle('mode-active-green',mode==='fix'||fixed.size>0);$('completeBtn').classList.toggle('mode-active-blue',mode==='complete');updateTopActionLock();updateNormalGenerateButton();renderPlays();renderGames()}
+function setLottery(i){playTwoFixed.clear();playFixedSelections.forEach(nums=>nums.clear());groupResults=[];idx=i;selected.clear();excluded.clear();fixed.clear();mode='select';topActionBackup=null;plays.forEach(p=>{p.nums=[];p.on=false;p.activeAction=null;p.backup=null;p.locked=false});activePlayIndex=null;games=[];render()}function toggle(n){
+ if(activePlayIndex!==null&&plays[activePlayIndex].locked){toast('Desmarque o V verde para alterar as dezenas deste Play');return}
+ if(playIsActive()&&activePlayIndex!==null){const other=plays[1-activePlayIndex];if(other.nums.includes(n)&&!plays[activePlayIndex].nums.includes(n)){toast(`Dezena ${pad(n)} já está no Play ${2-activePlayIndex}`);return}}
+ // Excluídas e fixas são protegidas: outra ação não pode convertê-las.
+ if(excluded.has(n)){toast('Dezena excluída protegida. Use Limpar seleção para liberar.');return}
+ if(fixed.has(n)){
+  if(playIsActive()&&activePlayIndex===1){
+   if(playTwoFixed.has(n))playTwoFixed.delete(n);
+   else playTwoFixed.add(n);
+   render();
+  }
+  return;
+ }
+ selected.has(n)?selected.delete(n):selected.add(n);
+ syncActivePlays();render();
+}
+let activePlayIndex=null;
+const playTwoFixed=new Set();
+const playFixedSelections=[new Set(),new Set()];
+function syncActivePlays(){if(activePlayIndex!==null&&plays[activePlayIndex].locked)return;if(!playsVisible||activePlayIndex===null||!plays[activePlayIndex].on)return;const nums=[...selected].filter(n=>!excluded.has(n)).sort((a,b)=>a-b);const other=new Set(plays[1-activePlayIndex].nums);plays[activePlayIndex].nums=nums.filter(n=>!other.has(n));plays[activePlayIndex].reduce=Math.min(plays[activePlayIndex].reduce,Math.max(1,plays[activePlayIndex].nums.length));plays[activePlayIndex].quantity=null;plays[activePlayIndex].backup=null}
+function loadActivePlaySelection(){if(activePlayIndex===null)return;selected=new Set(plays[activePlayIndex].nums);mode='select'}
+function playIsActive(){return playsVisible&&plays.some(p=>p.on)}
+function updateNormalGenerateButton(){const b=$("mainGenerateBtn");if(!b)return;b.textContent=playsVisible?'▶ Gerar jogos do cruzamento':'▶ Gerar jogos';b.title=playsVisible?'Gerar jogos do cruzamento':'Gerar jogos normais';}
+function handleMainGenerate(){if(playsVisible){openCrossBanner()}else{generate()}}
+function openSavedGamesScreen(){crOpeningSavedOnly=true;games=(saved[configs[idx][0]]||[]).map(g=>[...g]);openCrossResultsScreen();}
+function updateTopActionLock(){
+ updateNormalGenerateButton();
+ const locked=playIsActive();
+ for(const id of ['excludeModeBtn','fixModeBtn','completeBtn']){
+  const button=$(id);
+  button.disabled=locked;
+  button.setAttribute('aria-disabled',String(locked));
+ }
+ const fix=$('fixModeBtn');
+ fix.classList.toggle('mode-active-green',!locked&&fixed.size>0);
+ fix.setAttribute('aria-pressed',String(!locked&&fixed.size>0));
+}
+let topActionBackup=null;
+function snapshotTop(){return {selected:[...selected],excluded:[...excluded],fixed:[...fixed]}}
+function restoreTop(v){selected=new Set(v.selected);excluded=new Set(v.excluded);fixed=new Set(v.fixed)}
+function resetTopAction(){if(topActionBackup){restoreTop(topActionBackup);topActionBackup=null}mode='select'}
+function fixSelection(numbers,playIndex=activePlayIndex){
+ const chosen=[...numbers].filter(n=>!excluded.has(n));
+ if(!chosen.length){toast('Selecione as dezenas antes de tocar em Fixar');return;}
+ for(const n of chosen){fixed.add(n);selected.delete(n);if(playIndex===1)playTwoFixed.add(n);}
+ for(const play of plays){
+  play.nums=play.nums.filter(n=>!fixed.has(n));
+  play.quantity=null;
+ }
+ mode='select';
+ topActionBackup=null;
+ render();
+ toast('Fixas confirmadas. Selecione as dezenas para desdobrar.');
+}
+function chooseMode(m){
+ if(playIsActive())return;
+ if(m==='fix'){fixSelection(selected);return;}
+ if(m!=='exclude')return;
+ for(const n of selected)if(!fixed.has(n))excluded.add(n);
+ selected.clear();
+ topActionBackup=null;
+ mode='exclude';
+ render();
+ toast('Dezenas excluídas e protegidas');
+}
+function clearSelection(){
+ playFixedSelections.forEach(nums=>nums.clear());
+ playTwoFixed.clear();
+ selected.clear();excluded.clear();fixed.clear();mode='select';topActionBackup=null;
+ plays.forEach(p=>{p.nums=[];p.on=false;p.activeAction=null;p.backup=null;p.locked=false;p.reduce=1;p.quantity=null});
+ activePlayIndex=null;groupResults=[];
+ updateTopActionLock();render();
+ toast('Seleção limpa. Play 1 e Play 2 desligados. Ligue novamente para selecionar.');
+}
+function complete(){
+ if(playIsActive())return;
+ if(activePlayIndex!==null&&plays[activePlayIndex].locked)return;
+ // Completar não remove nem troca o estado das dezenas excluídas/fixadas.
+ const total=configs[idx][1];
+ for(let n=1;n<=total;n++)if(!excluded.has(n)&&!fixed.has(n))selected.add(n);
+ topActionBackup=null;mode='complete';syncActivePlays();render();
+ toast('Completado sem alterar dezenas excluídas ou fixadas');
+}
+function step(n){$('contest').value=Math.max(1,(parseInt($('contest').value)||1)+n)}function calculate(){toast('Conecte uma fonte oficial para calcular os concursos.')}function findNumbers(){toast('Selecione as dezenas no quadro superior para montar os Plays.')}
+let groupPlayIndex=0,groupResults=[];let playsVisible=false;function togglePlaysVisibility(){playsVisible=!playsVisible;if(!playsVisible){playTwoFixed.clear();plays.forEach(p=>{p.on=false;p.nums=[];p.activeAction=null;p.backup=null;p.locked=false;p.reduce=1;p.quantity=null});activePlayIndex=null;selected.clear();groupResults=[];}updatePlaysVisibility();updateTopActionLock();render()}function updatePlaysVisibility(){const b=$('playsVisibility');b.textContent=playsVisible?'ON':'OFF';b.classList.toggle('on',playsVisible);b.setAttribute('aria-pressed',String(playsVisible));$('playHelp').classList.toggle('is-on',playsVisible);$('playHelp').innerHTML=playsVisible?'<span class="live-dot" aria-hidden="true"></span><span>Botão de cruzamento ligado</span>':'<span class="alert-symbol" aria-hidden="true"><svg viewBox="0 0 32 30" width="27" height="25" xmlns="http://www.w3.org/2000/svg"><path d="M16 2 L30 27 H2 Z" fill="#f32424" stroke="#a90000" stroke-width="1.5" stroke-linejoin="round"/><rect x="14.5" y="10" width="3" height="10" rx="1" fill="#000"/><circle cx="16" cy="23.5" r="1.8" fill="#000"/></svg></span> Só ligue o botão se for fazer cruzamento. Se não for, deixe-o desligado.';$('plays').classList.toggle('visible',playsVisible);updateNormalGenerateButton()}function renderPlays(){$('plays').innerHTML=plays.map((p,i)=>{const visibleFixed=i===1?playTwoFixed:fixed;const slots=p.on?[...visibleFixed,...p.nums].sort((a,b)=>a-b):[];return `<section class="panel"><div class="playHeader"><span class="pill">Play ${i+1}</span><span class="status">${p.on?'🟢 Ligado':'🔴 Desligado'}</span><span class="play-selection-count" style="font-size:11px;text-align:center">🟢 ${p.on?(p.activeAction==='fix'?slots.length:visibleFixed.size):0} fixas 🟡 ${p.on&&p.activeAction!=='fix'?p.nums.length:0} variáveis</span><button type="button" class="play-lock ${p.locked?'locked':''}" aria-label="Travar dezenas do Play ${i+1}" title="${p.locked?'Destravar dezenas':'Travar dezenas selecionadas'}" onclick="togglePlayLock(${i})">${p.locked?'✓':''}</button><button class="switch ${p.on?'on':''}" onclick="switchPlay(${i})">${p.on?'ON':'OFF'}</button></div><div class="playGrid"><div class="slots">${Array.from({length:Math.max(20,slots.length)},(_,k)=>`<button type="button" class="slot ${slots[k]?'filled':''} ${slots[k]&&p.locked?(i===0?'locked-play-one':'locked-play-two'):''} ${slots[k]&&(fixed.has(slots[k])||p.activeAction==='fix')?'play-fixed-number':''}" title="As dezenas entram automaticamente ao selecionar no volante">${slots[k]?pad(slots[k]):''}</button>`).join('')}</div><div class="stats"><div class="stat"><label>Reduzir para</label><button type="button" class="reduce-picker" onclick="openReducePicker(${i})" ${p.activeAction==='fix'?'disabled title="Dezenas fixas não podem ser reduzidas"':''}>${p.on&&p.nums.length&&p.activeAction!=='fix'?Math.min(p.reduce,p.nums.length):''}</button></div><div class="stat stat-combinations"><label>Combinações</label><input type="number" inputmode="numeric" min="1" max="${maxPlayCombinations(p)}" value="${p.on&&p.nums.length?(p.quantity??maxPlayCombinations(p)):''}" ${p.on&&p.nums.length?'':'disabled'} onfocus="this.select()" oninput="editPlayCombinations(${i},this,false)" onchange="editPlayCombinations(${i},this,true)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" aria-label="Quantidade de combinações do Play ${i+1}"></div></div></div><div class="playFoot actions"><button ${p.on?'':'disabled aria-disabled="true" title="Ligue este Play para usar"'} class="${p.activeAction==='exclude'?'play-exclude-active':''}" onclick="playAction(${i},'exclude')">Desdobrar<br>para exclusão</button><button ${p.on?'':'disabled aria-disabled="true" title="Ligue este Play para usar"'} class="${p.on&&playFixedSelections[i].size?'play-fix-active':''}" aria-pressed="${Boolean(p.on&&playFixedSelections[i].size)}" onclick="playAction(${i},'fix')">Fixar</button><button ${p.on?'':'disabled aria-disabled="true" title="Ligue este Play para usar"'} class="${p.activeAction==='unfold'?'play-unfold-active':''}" onclick="playAction(${i},'unfold')">Desdobrar<br>para variar</button></div></section>`}).join('')}
+let reducePickerPlay=0;function openReducePicker(i){if(plays[i].activeAction==='fix'){toast('Dezenas fixas não podem ser reduzidas');return}if(!plays[i].on){toast('Ligue o Play primeiro');return}const n=plays[i].nums.length;if(!n){toast('Selecione as dezenas deste Play primeiro');return}reducePickerPlay=i;$('reducePickerOverlay').querySelector('h3').textContent='Reduzir para';const wrap=$('reducePickerOptions');wrap.innerHTML=Array.from({length:n},(_,j)=>{const v=j+1;return `<button type="button" onclick="selectReduceValue(${v})" style="min-height:29px;padding:2px 0;border-radius:5px;border:1.5px solid #111;color:white;font-weight:800;font-size:13px;background:${v===plays[i].reduce?'linear-gradient(#129be7,#00428f)':'linear-gradient(#465762,#28343d)'}">${v}</button>`}).join('');$('reducePickerOverlay').classList.add('show')}function selectReduceValue(v){plays[reducePickerPlay].reduce=v;closeReducePicker();renderPlays()}function closeReducePicker(){$('reducePickerOverlay').classList.remove('show')}
+function maxPlayCombinations(play){
+ return Math.min(300,countPossible(play.nums.length,play.reduce));
+}
+function editPlayCombinations(i,input,finished){
+ const play=plays[i],quantity=input.valueAsNumber,max=maxPlayCombinations(play);
+ if(!play.on||!play.nums.length)return;
+ if(Number.isInteger(quantity)&&quantity>=1&&quantity<=max){
+  play.quantity=quantity;
+  play.activeAction='unfold';
+ }
+ if(finished)renderPlays();
+}
+function combCount(n,k){if(k<1||k>n)return 0;let x=1;for(let i=1;i<=k;i++)x=x*(n-i+1)/i;return Math.round(x).toLocaleString('pt-BR')}function setField(i,k,v){const value=String(v).trim();plays[i][k]=value===''?null:Math.min(1000,Math.max(1,parseInt(value,10)||1));renderPlays()}function switchPlay(i){
+ if(plays[i].on){if(i===1)playTwoFixed.clear();plays[i].on=false;plays[i].nums=[];plays[i].activeAction=null;plays[i].backup=null;plays[i].locked=false;plays[i].reduce=1;plays[i].quantity=null;activePlayIndex=plays.findIndex((p,j)=>j!==i&&p.on);if(activePlayIndex<0)activePlayIndex=null;}
+ else {plays[i].on=true;if(activePlayIndex===null)plays[i].nums=[...selected];activePlayIndex=i;}
+ if(activePlayIndex!==null)loadActivePlaySelection();else selected.clear();
+ updateTopActionLock();render();
+}function togglePlayLock(i){const p=plays[i];if(!p.on||!p.nums.length){toast('Ligue o Play e selecione dezenas antes de travar');return}p.locked=!p.locked;if(p.locked){p.nums.forEach(n=>selected.add(n));}render();toast(p.locked?'Dezenas do Play '+(i+1)+' travadas':'Dezenas destravadas')}function fillPlay(i){plays[i].nums=[...selected].filter(n=>!excluded.has(n)&&!plays[1-i].nums.includes(n)).sort((a,b)=>a-b);plays[i].on=true;activePlayIndex=i;renderPlays();toast(`Play ${i+1}: ${plays[i].nums.length} dezenas carregadas`)}function playAction(i,action){
+ const p=plays[i];
+ if(!p.on){toast(`Ligue o Play ${i+1} para usar os botões`);return;}
+ if(action==='fix'){
+  const marked=playFixedSelections[i];
+  if(marked.size){
+   for(const n of marked){
+    fixed.delete(n);
+    playTwoFixed.delete(n);
+    p.nums.push(n);
+    if(activePlayIndex===i)selected.add(n);
+   }
+   marked.clear();
+   p.nums.sort((a,b)=>a-b);
+   p.quantity=null;
+   render();
+   return;
+  }
+  if(!p.nums.length){toast('Selecione as dezenas que deseja fixar');return;}
+  p.nums.forEach(n=>marked.add(n));
+  fixSelection(p.nums,i);
+  return;
+ }
+ if(!p.nums.length){toast(`Selecione as dezenas do Play ${i+1} primeiro`);return;}
+ // A ação define como o grupo será usado no cruzamento, sem retirar as dezenas da grade.
+ if(p.activeAction===action){p.activeAction=null;p.quantity=null;toast('Modo desativado');}
+ else {p.activeAction=action;toast(action==='exclude'?'Exclusão configurada: dezenas preservadas para cruzamento':'Variação configurada para cruzamento');}
+ p.backup=null;
+ render();
+}
+function combinations(arr,k){const out=[];function walk(start,row){if(out.length>300)return;if(row.length===k){out.push([...row]);return}for(let i=start;i<=arr.length-(k-row.length);i++){row.push(arr[i]);walk(i+1,row);row.pop()}}walk(0,[]);return out}
+function openGroup(i){const p=plays[i];if(!p.on){toast('Ligue o Play antes de desdobrar');return}if(!p.nums.length){toast('Selecione dezenas e toque nos quadrados do Play');return}groupPlayIndex=i;$('groupExclude').value=Math.min(3,p.nums.length);$('groupReduce').value=Math.max(1,configs[idx][1]-Math.min(3,p.nums.length)-1);$('groupQty').value=p.quantity??10;$('groupError').textContent='';updateGroupInfo();$('groupOverlay').classList.add('show')}
+function closeGroup(){$('groupOverlay').classList.remove('show')}
+function updateGroupInfo(){const p=plays[groupPlayIndex],k=Number($('groupExclude').value),c=countPossible(p.nums.length,k),remain=configs[idx][1]-k;$('groupInfo').textContent=`Play ${groupPlayIndex+1}: ${p.nums.length} dezenas • ${c} grupos de exclusão • ${remain} dezenas restantes por grupo.`}
+function confirmGroup(){const p=plays[groupPlayIndex],k=Number($('groupExclude').value),reduce=Number($('groupReduce').value),q=Number($('groupQty').value),total=configs[idx][1],err=$('groupError');err.textContent='';if(!Number.isInteger(k)||k<1||k>p.nums.length){err.textContent='Confira a quantidade de exclusões.';return}const combos=countPossible(p.nums.length,k),remaining=total-k;if(combos>100){err.textContent='Limite de 100 grupos por geração. Aumente as exclusões ou reduza as dezenas.';return}if(!Number.isInteger(reduce)||reduce<1||reduce>remaining){err.textContent=`Reduzir para deve ser de 1 a ${remaining}.`;return}if(!Number.isInteger(q)||q<1||q>100){err.textContent='Escolha de 1 a 100 jogos por grupo.';return}if(q>countPossible(remaining,reduce)){err.textContent='Não existem combinações suficientes para os jogos por grupo.';return}if(combos*q>5000){err.textContent='Limite de 5.000 jogos no total. Diminua os jogos por grupo.';return}const all=Array.from({length:total},(_,i)=>i+1);const excludedGroups=combinations(p.nums,k);try{groupResults=excludedGroups.map((ex,i)=>{const rest=all.filter(n=>!ex.includes(n));const rows=reduce===rest.length?[rest]:balanced(rest,reduce,q);return {excluded:ex,rows}});games=groupResults.flatMap(g=>g.rows);closeGroup();renderGames();toast(`${groupResults.length} grupos • ${games.length} jogos`)}catch(e){err.textContent=e.message}}
+function globalExcludedCount(){return excluded.size}
+function crossPlan(){
+ const a=plays[0],b=plays[1],enabled=[a,b].filter(p=>p.on&&p.nums.length);
+ if(!playsVisible||!enabled.length)return {error:'Ligue pelo menos um Play e selecione dezenas.'};
+ if(enabled.some(p=>!['exclude','unfold','fix'].includes(p.activeAction)))return {error:'Escolha “Fixar”, “Desdobrar para exclusão” ou “Desdobrar para variar” em cada Play utilizado.'};
+ if(enabled.length===2&&a.nums.some(n=>b.nums.includes(n)))return {error:'Os Plays precisam ter dezenas diferentes.'};
+ const useA=a.on&&a.nums.length>0,useB=b.on&&b.nums.length>0,k1=useA?(a.activeAction==='fix'?a.nums.length:Math.min(a.reduce,a.nums.length)):0,k2=useB?(b.activeAction==='fix'?b.nums.length:Math.min(b.reduce,b.nums.length)):0;
+ if((useA&&k1<1)||(useB&&k2<1))return {error:'Selecione “Reduzir para” em cada Play.'};
+ const g1=useA?(a.activeAction==='fix'?1:Math.min(countPossible(a.nums.length,k1),(a.quantity===null?Infinity:Math.max(1,a.quantity)))):1,g2=useB?(b.activeAction==='fix'?1:Math.min(countPossible(b.nums.length,k2),(b.quantity===null?Infinity:Math.max(1,b.quantity)))):1;
+ const excluded=(useA&&a.activeAction==='exclude'?k1:0)+(useB&&b.activeAction==='exclude'?k2:0);
+ const mandatory=fixed.size+(useA?(a.activeAction==='fix'?a.nums.length:a.activeAction==='unfold'?k1:0):0)+(useB?(b.activeAction==='fix'?b.nums.length:b.activeAction==='unfold'?k2:0):0);
+ const total=configs[idx][1],unselectedVary=(useA&&a.activeAction==='unfold'?a.nums.length-k1:0)+(useB&&b.activeAction==='unfold'?b.nums.length-k2:0),left=total- excluded-unselectedVary-globalExcludedCount();
+ if(mandatory>left)return {error:'Há mais dezenas fixas do que disponíveis.'};
+ const bothVary=useA&&useB&&a.activeAction==='unfold'&&b.activeAction==='unfold';
+ const outside=bothVary?total-a.nums.length-b.nums.length-fixed.size-globalExcludedCount():0;
+ const forcedSize=bothVary?outside+mandatory:null;
+ return {a,b,useA,useB,k1,k2,g1,g2,groups:g1*g2,left,total,excluded,mandatory,bothVary,outside,forcedSize};
+}
+function openCrossBanner(){
+ const p=crossPlan();if(p.error){toast(p.error);return}
+ const initial=p.left;
+ $('crossSize').value=initial;$('crossQty').value=1;document.querySelector('input[name=crossMode][value=group]').checked=true;
+ $('crossOverlay').classList.add('show');refreshCrossBanner();
+}
+function crossMode(){return document.querySelector('input[name="crossMode"]:checked')?.value||'group'}
+function changeCrossMode(){selectCrossSize(Number($('crossSize').value))}
+function selectCrossSize(n){$('crossSize').value=n;const p=crossPlan();const per=countPossible(p.left-p.mandatory,n-p.mandatory);$('crossQty').value=crossMode()==='total'?Math.min(5000,p.groups*per):1;refreshCrossBanner()}
+function closeCrossBanner(){$('crossOverlay').classList.remove('show')}
+function refreshCrossBanner(){
+ const p=crossPlan();if(p.error){$('crossError').textContent=p.error;return}
+ const fmt=n=>Number(n).toLocaleString('pt-BR');
+ const size=Number($('crossSize').value),qty=Number($('crossQty').value);
+ const max=p.left,min=Math.max(idx===0?15:1,p.mandatory);
+ $('crossSummary').innerHTML=`Você formou <b>${fmt(p.groups)} grupos</b>. ${p.excluded?`Em cada grupo, <b>${p.excluded} dezenas são excluídas</b> e sobram <b>${p.left} dezenas disponíveis</b>.`:p.bothVary?`As <b>${p.outside} dezenas de fora dos Plays são fixas</b> e cada grupo acrescenta ${p.mandatory} dezenas.`:`Cada grupo tem ${p.left} dezenas disponíveis, das quais ${p.mandatory} são obrigatórias.`}<br><b>Escolha abaixo o tamanho dos jogos e veja quantos são possíveis por grupo:</b>`;
+ const sizes=[];for(let n=max;n>=min&&sizes.length<12;n--)sizes.push(n);
+ $('crossOptions').innerHTML=sizes.map(n=>{const count=countPossible(p.left-p.mandatory,n-p.mandatory);return `<button type="button" class="new-cross-option ${n===size?'active':''}" onclick="selectCrossSize(${n})"><strong>${n===max?`${n} dezenas`:`Reduzir para ${n}`}</strong><small>${fmt(count)} jogos por grupo</small><small>${fmt(count*p.groups)} no total teórico</small></button>`}).join('');
+ const per=countPossible(p.left-p.mandatory,size-p.mandatory);
+ const totalMode=crossMode()==='total',maxTotal=Math.min(5000,p.groups*per),maxQty=totalMode?maxTotal:Math.min(per,Math.floor(5000/p.groups));
+ $('crossQtyLabel').textContent=totalMode?'Quantidade total de jogos':'Jogos por grupo';$('crossQty').max=maxQty;
+ $('crossTotal').innerHTML=totalMode?`<b>${fmt(qty||0)} jogos de ${size} dezenas no total.</b><br><small>Distribuídos entre até ${fmt(p.groups)} grupos, respeitando o limite de ${fmt(per)} por grupo.</small>`:`<b>${fmt(p.groups)} grupos × ${fmt(qty||0)} jogos por grupo = ${fmt(p.groups*(qty||0))} jogos de ${size} dezenas.</b><br><small>Limite de geração: 5.000 jogos.</small>`;
+ $('crossError').textContent=(!Number.isInteger(qty)||qty<1||qty>maxQty)?`Escolha de 1 a ${fmt(maxQty)} ${totalMode?'jogos no total':'jogos por grupo'}.`:'';
+}
+function generateCrossGames(){
+ const p=crossPlan(),err=$('crossError');err.textContent='';if(p.error){err.textContent=p.error;return}
+ const size=Number($('crossSize').value),qty=Number($('crossQty').value),possible=p.bothVary?(size===p.forcedSize?1:0):countPossible(p.left-p.mandatory,size-p.mandatory);
+ if(!Number.isInteger(size)||size<Math.max(idx===0?15:1,p.mandatory)||size>p.left){err.textContent=`Escolha entre ${Math.max(idx===0?15:1,p.mandatory)} e ${p.left} dezenas por jogo.`;return}
+ const totalMode=crossMode()==='total',maxQty=totalMode?Math.min(5000,p.groups*possible):Math.min(possible,Math.floor(5000/p.groups));
+ if(!Number.isInteger(qty)||qty<1||qty>maxQty){err.textContent=`Escolha entre 1 e ${maxQty.toLocaleString('pt-BR')} ${totalMode?'jogos no total':'jogos por grupo'}.`;return}
+ const g1=p.useA?(p.a.activeAction==='fix'?[p.a.nums.slice()]:combinations(p.a.nums,p.k1).slice(0,p.g1)):[[]],g2=p.useB?(p.b.activeAction==='fix'?[p.b.nums.slice()]:combinations(p.b.nums,p.k2).slice(0,p.g2)):[[]],all=Array.from({length:p.total},(_,i)=>i+1);
+ try{groupResults=[];let groupIndex=0;const chosenGroups=totalMode?Math.min(p.groups,qty):p.groups;const base=totalMode?Math.floor(qty/chosenGroups):qty;const extra=totalMode?qty%chosenGroups:0;for(const one of g1)for(const two of g2){
+  const groupQty=groupIndex<chosenGroups?base+(groupIndex<extra?1:0):0;groupIndex++;if(!groupQty)continue;
+  const excludedNumbers=[...excluded,...(p.useA&&p.a.activeAction==='exclude'?one:[]),...(p.useB&&p.b.activeAction==='exclude'?two:[])];
+  const fixedNumbers=[...fixed,...(p.useA&&['unfold','fix'].includes(p.a.activeAction)?one:[]),...(p.useB&&['unfold','fix'].includes(p.b.activeAction)?two:[])];
+  const remaining=all.filter(n=>!excludedNumbers.includes(n)&&!fixedNumbers.includes(n)&&!(p.useA&&p.a.activeAction==='unfold'&&p.a.nums.includes(n))&&!(p.useB&&p.b.activeAction==='unfold'&&p.b.nums.includes(n)));
+  const need=size-fixedNumbers.length;
+  const rows=need===0?[fixedNumbers.slice().sort((a,b)=>a-b)]:balanced(remaining,need,groupQty).map(row=>[...fixedNumbers,...row].sort((a,b)=>a-b));
+  groupResults.push({excluded:excludedNumbers,rows});
+ }games=groupResults.flatMap(g=>g.rows);closeCrossBanner();renderGames();openCrossResultsScreen();toast(`${games.length} jogos de ${size} dezenas`)}catch(e){err.textContent='Não foi possível gerar: '+e.message}
+}
+function generate(){
+ if(plays.some(p=>p.on)){toast('Desligue os dois Plays para gerar jogos normalmente.');return;}
+ groupResults=[]; const active=playsVisible?plays.filter(p=>p.on&&p.nums.length):[];
+ const pool=[...new Set([...selected,...active.flatMap(p=>p.nums),...fixed])].filter(n=>!excluded.has(n)).sort((a,b)=>a-b);
+ if(!pool.length){toast('Escolha as dezenas antes de gerar.');return}
+ $('chosenModal').value=pool.length;
+ $('reduceModal').value=Math.min(configs[idx][2],pool.length);
+ $('quantityModal').value=15;
+ $('configError').textContent='';
+ $('configOverlay').classList.add('show');
+}
+function closeConfig(){$('configOverlay').classList.remove('show')}
+function confirmConfig(){groupResults=[];
+ const k=Number($('reduceModal').value),q=Number($('quantityModal').value);
+ const active=playsVisible?plays.filter(p=>p.on&&p.nums.length):[];
+ const pool=[...new Set([...selected,...active.flatMap(p=>p.nums),...fixed])].filter(n=>!excluded.has(n)).sort((a,b)=>a-b);
+ const f=[...fixed].filter(n=>pool.includes(n));
+ const err=$('configError');err.textContent='';
+ if(!Number.isInteger(k)||k<1||k>pool.length||(idx===3&&k>99)){err.textContent='Confira o campo Reduzir para (Lotomania: máximo de 99 dezenas).';return}
+ if(f.length>k){err.textContent='Existem mais dezenas fixas do que dezenas por jogo.';return}
+ if(!Number.isInteger(q)||q<1||q>5000){err.textContent='Escolha de 1 a 5.000 jogos.';return}
+ const rest=pool.filter(n=>!f.includes(n));const need=k-f.length;
+ if(q>countPossible(rest.length,need)){err.textContent='Não existem combinações diferentes suficientes para essa quantidade.';return}
+ try{games=need===0?[f.slice()]:balanced(rest,need,q).map(row=>[...f,...row].sort((a,b)=>a-b));closeConfig();renderGames();toast(`${games.length} jogo(s) gerado(s)`)}catch(e){err.textContent=e.message}
+}
+function countPossible(n,k){if(k<0||k>n)return 0;k=Math.min(k,n-k);let c=1;for(let i=1;i<=k;i++){c=c*(n-k+i)/i;if(c>1e7)return Infinity}return Math.round(c)}
+function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function balanced(pool,k,q){let best=null,bestGap=Infinity;for(let attempt=0;attempt<30;attempt++){const counts=Object.fromEntries(pool.map(n=>[n,0])),rows=[],seen=new Set();for(let r=0;r<q;r++){let row=null;for(let t=0;t<150;t++){const candidate=shuffle(pool).sort((a,b)=>counts[a]-counts[b]).slice(0,k).sort((a,b)=>a-b),key=candidate.join(',');if(!seen.has(key)){row=candidate;break}if(t>15){const alternative=shuffle(pool).slice(0,k).sort((a,b)=>a-b);if(!seen.has(alternative.join(','))){row=alternative;break}}}if(!row)break;rows.push(row);seen.add(row.join(','));row.forEach(n=>counts[n]++)}if(rows.length!==q)continue;for(let t=0;t<q*pool.length*3;t++){const lo=Math.min(...Object.values(counts)),hi=Math.max(...Object.values(counts));if(hi-lo<=1)break;let changed=false;const highs=shuffle(pool.filter(n=>counts[n]===hi)),lows=shuffle(pool.filter(n=>counts[n]===lo));outer:for(const a of highs)for(const b of lows)for(const row of shuffle(rows)){if(!row.includes(a)||row.includes(b))continue;const next=row.map(n=>n===a?b:n).sort((x,y)=>x-y);if(seen.has(next.join(',')))continue;seen.delete(row.join(','));seen.add(next.join(','));row.splice(0,k,...next);counts[a]--;counts[b]++;changed=true;break outer}if(!changed)break}const gap=Math.max(...Object.values(counts))-Math.min(...Object.values(counts));if(gap<bestGap){best=rows;bestGap=gap}if(gap<=1)return rows}if(!best)throw Error('Não foi possível formar todos os jogos sem repetir. Reduza a quantidade e tente novamente.');return best}
+function renderGames(){
+ $('gamesBadge').textContent=games.length?`${games.length} jogos de ${games[0].length} dezenas`:'0 jogos';
+ // Os grupos são usados somente no cálculo; a lista exibe jogos numerados em sequência.
+ $('games').innerHTML=games.length?games.map((g,i)=>`<article class="resultCard cross-result"><header><span class="tag">Jogo ${i+1}</span></header><div class="nums">${g.map(n=>`<span class="num${typeof drawnNumbers!=='undefined'&&drawnNumbers.has(n)?' drawn-number':''}">${pad(n)}</span>`).join('')}</div></article>`).join(''):'<p class="notice">Nenhum jogo gerado.</p>';
+}
+function clearGames(){games=[];groupResults=[];if(typeof crSessionGames!=='undefined')delete crSessionGames[configs[idx][0]];if(crOpeningSavedOnly){delete saved[configs[idx][0]];localStorage.setItem('desdobrador_dourado_salvos',JSON.stringify(saved));}renderGames();toast('Jogos apagados definitivamente desta loteria')}function gameText(){return games.map(g=>g.map(pad).join(' ')).join('\n')}async function copyGames(){
+ if(!games.length)return toast('Nenhum jogo para copiar');
+ const value=gameText();
+ try{
+   if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value)}
+   else{const area=document.createElement('textarea');area.value=value;area.setAttribute('readonly','');area.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(area);area.focus();area.select();area.setSelectionRange(0,area.value.length);const ok=document.execCommand('copy');area.remove();if(!ok)throw Error('Cópia indisponível')}
+   toast(`${games.length} jogo(s) copiado(s)`);
+ }catch(e){
+   const area=document.createElement('textarea');area.value=value;area.style.cssText='position:fixed;z-index:99999;inset:20%;width:60%;height:40%;background:white;color:black';document.body.appendChild(area);area.focus();area.select();toast('Selecione e copie os jogos exibidos');setTimeout(()=>area.remove(),15000);
+ }
+}
+function saveGames(){if(!games.length)return toast('Nenhum jogo para salvar');saved[configs[idx][0]]=games.map(g=>[...g]);localStorage.setItem('desdobrador_dourado_salvos',JSON.stringify(saved));toast('Jogos salvos neste navegador')}function showSaved(){groupResults=[];games=(saved[configs[idx][0]]||[]).map(g=>[...g]);renderGames();toast(games.length?'Jogos salvos carregados':'Sem jogos salvos para esta loteria')}async function shareGames(){if(!games.length)return toast('Nenhum jogo para compartilhar');if(navigator.share)try{await navigator.share({text:gameText()})}catch(e){}else copyGames()}
+// Conferidor independente: consulta pública da CAIXA; não altera o gerador.
+let confNumber=null,confLatest=null,drawnNumbers=new Set(),confRequest=0;
+const confSlugs=['lotofacil','megasena','quina','lotomania','diadesorte','duplasena'];
+function openConferidor(){document.getElementById('confOverlay').classList.add('show');document.getElementById('confTitle').textContent='Resultado — '+configs[idx][0];confNumber=null;confLatest=null;drawnNumbers=new Set();loadContest(null)}
+function closeConferidor(){document.getElementById('confOverlay').classList.remove('show')}
+function moveContest(delta){if(confNumber===null)return;if(delta>0&&confLatest!==null&&confNumber>=confLatest)return;loadContest(confNumber+delta)}
+
+const matrizResultadosUrl = 'https://raw.githubusercontent.com/siranildo518-coder/Thor-Teste/main/thor-turbo/resultados.json';
+async function thorBuscarResultado(slug, concurso) {
+  const nome = configs[confSlugs.indexOf(slug)][0];
+  const numero = Number(concurso);
+  const corresponde = row => row?.modalidade === nome + ' Turbo'
+    && Number(row.concurso) > 0 && Number(row.sorteio || 1) === 1
+    && Array.isArray(row.dezenas) && row.dezenas.length > 0
+    && (!numero || Number(row.concurso) === numero);
+  let registros = (window.parent.desdobradorHistorico?.(nome) || []).filter(corresponde);
+  if (!registros.length) {
+    const resposta = await fetch(matrizResultadosUrl, {cache:'no-store'});
+    if (!resposta.ok) throw Error('Matriz 8.5 indisponível: HTTP ' + resposta.status);
+    const dados = await resposta.json();
+    registros = (dados.records || []).filter(corresponde);
+  }
+  const resultado = registros.sort(ordenarUltimoResultadoTurbo)[0];
+  if (!resultado) throw Error('Concurso não encontrado na Matriz 8.5');
+  return {
+    numero: Number(resultado.concurso),
+    listaDezenas: resultado.dezenas.map(n => nome === 'Lotomania' && Number(n) === 0 ? 100 : Number(n)),
+    dataApuracao: thorContestDate(resultado),
+    fonteResultado: 'Matriz 8.5'
+  };
+}
+async function loadContest(number){const request=++confRequest;const slug=confSlugs[idx];const status=document.getElementById('confStatus');status.textContent='Atualizando resultado…';/* Preserva as dezenas anteriores até o novo concurso carregar, evitando saltos. */try{const data=await thorBuscarResultado(slug,number);if(request!==confRequest)return;const nums=data.listaDezenas||data.dezenas||[];if(!Array.isArray(nums)||!nums.length||!Number(data.numero))throw Error('Resposta sem resultado válido');confNumber=Number(data.numero);if(number===null)confLatest=confNumber;document.getElementById('confContest').value=confNumber;const normalized=nums.map(n=>Number(n));drawnNumbers=new Set(normalized);document.getElementById('confBalls').innerHTML=normalized.map(n=>'<span class="conf-ball">'+pad(n)+'</span>').join('');document.getElementById('confDate').textContent=data.dataApuracao||'';status.textContent='Concurso '+confNumber;renderGames();}catch(e){if(request!==confRequest)return;drawnNumbers=new Set();status.textContent='Não foi possível atualizar o resultado. Verifique a internet ou o acesso à API. ('+e.message+')';renderGames();}}
+
+render();updatePlaysVisibility();
+</script><style>
+#crossResultsScreen{display:none;position:fixed;inset:0;z-index:9999;overflow:auto;background:#fff9df;color:#241e16;font-family:Arial,sans-serif;padding-bottom:24px}#crossResultsScreen.show{display:block}#crossResultsScreen *{box-sizing:border-box}.cr-top{position:sticky;top:0;z-index:2;background:linear-gradient(#343434,#171717);color:#ffdc76;display:flex;align-items:center;gap:14px;padding:15px;font-weight:800}.cr-back{background:transparent;color:white;border:0;font-size:25px;cursor:pointer}.cr-tabs{display:flex;overflow-x:auto;gap:7px;padding:12px}.cr-tab{white-space:nowrap;background:linear-gradient(#fff8d5,#efc455);border:2px solid #27221c;border-radius:13px;padding:10px;font-weight:800}.cr-tab.active{background:linear-gradient(#505050,#151515);color:#ffda76}.cr-panel{margin:10px;border:3px solid #302719;border-radius:23px;background:linear-gradient(125deg,#fff9d8,#ffe17c);padding:12px;box-shadow:0 0 0 4px #e4b958 inset}.cr-head{background:#26221f;color:#ffda76;padding:13px;border-radius:12px;font-weight:900}.cr-result{background:#fff9df;border:2px solid #302719;border-radius:15px;padding:10px;margin-top:12px}.cr-nav{display:flex;justify-content:center;align-items:center;gap:9px;margin:12px 0}.cr-nav button,.cr-action{background:linear-gradient(#fff7ca,#e9b83a);border:2px solid #29231c;border-radius:12px;padding:10px 13px;font-weight:800}.cr-nav input{width:125px;text-align:center;font-size:23px;font-weight:900;border:2px solid #302719;border-radius:12px;padding:8px;background:white}.cr-balls{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.cr-ball{width:clamp(29px,8vw,43px);height:clamp(29px,8vw,43px);display:grid;place-items:center;border-radius:50%;color:white;font-size:13px;font-weight:900;background:radial-gradient(circle at 30% 20%,#929292,#252525 55%,#090909);box-shadow:0 2px 3px #999}.cr-date{text-align:center;color:#72634a;margin-top:9px}.cr-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.cr-action{cursor:pointer}.cr-scorebox{border:2px solid #2c251c;border-radius:15px;background:#fff5cf;padding:10px}.cr-scores{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.cr-score{background:linear-gradient(#fff9dd,#eccc72);border:2px solid #33281c;border-radius:12px;padding:8px;font-size:13px}.cr-score strong{display:block}.cr-score.hit{background:linear-gradient(#d5ffe1,#57c78c)}.cr-games{margin-top:12px}.cr-game{border:2px solid #302719;border-radius:15px;background:linear-gradient(#fff9d6,#ffdf7d);padding:10px;margin:6px 0}.cr-game-title{display:inline-block;background:#27221e;color:#ffda76;border-radius:12px;padding:6px 14px;font-weight:900}.cr-game-nums{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}.cr-num{width:clamp(26px,7.5vw,37px);height:clamp(26px,7.5vw,37px);display:grid;place-items:center;border-radius:50%;font-weight:900;font-size:12px;background:radial-gradient(circle at 30% 20%,white,#d3d9df);border:1px solid #c0c0c0}.cr-num.hit{background:linear-gradient(#b885f4,#7135b6);color:white}.cr-status{font-size:12px;color:#705d35;margin:8px 0}
+</style>
+<div aria-label="Jogos do cruzamento e conferidor" id="crossResultsScreen"><div class="cr-top"><button class="cr-back" onclick="closeCrossResultsScreen()">←</button><span>Meus jogos</span></div><div class="cr-tabs" id="crTabs"></div><div class="cr-panel"><div class="cr-head cr-head-result">RESULTADO OFICIAL E CONFERIDOR<button class="cr-refresh cr-refresh-head" onclick="crossLoadContest(null)" aria-label="Atualizar resultado" type="button">↻ Atualizar</button></div><div class="cr-result"><div class="cr-nav"><button onclick="crossMoveContest(-1)">❮</button><div class="cr-contest-stack"><input id="crContest" inputmode="numeric" onchange="crossLoadContest(Number(this.value))" placeholder="Concurso" type="number"/><div class="cr-date" id="crDate"></div></div><button onclick="crossMoveContest(1)">❯</button></div><div class="cr-balls" id="crBalls"></div><div class="cr-status" id="crStatus" role="status"></div></div><div class="cr-scorebox"><div class="cr-score-heading"><b>🏆 CONFERIDOR DE ACERTOS</b><button type="button" id="crAllTiny" class="cr-score-all-tiny selected" onclick="crossSetScoreFilter(null)" aria-pressed="true">Todos</button></div><div class="cr-scores" id="crScores">Selecione um concurso para conferir.</div></div></div><div class="cr-panel"><div class="cr-head">JOGOS GERADOS <span id="crCount" style="float:right"></span></div><div class="cr-actions"><button class="cr-action" onclick="copyGames()">Copiar jogos</button><button class="cr-action" onclick="clearGames();crScoreFilter=null;crossCheckGames()">🗑 Limpar</button><button class="cr-action" onclick="openNamedSaveDialog()">▣ Salvar jogos</button></div><div id="crNamedSaved" class="cr-named-saved"><div class="cr-named-head">JOGOS SALVOS</div><div id="crNamedList" class="cr-named-list"></div></div><div class="cr-games" id="crGames"></div></div></div>
+<script>
+let crContestNumber=null,crLatest=null,crDrawn=[],crFiltered=false,crRequest=0;let crScoreFilter=null;const crContestColors=['#b52626','#6e2eb5','#1767b4','#0c8874','#d36b12','#b32d78','#3957a2','#6c7721','#963a23','#313b59'];
+function crShowCachedResult(){try{const cached=JSON.parse(localStorage.getItem('thor_matriz85_concurso_cache_'+configs[idx][0])||'null');if(!cached||!Array.isArray(cached.numbers)||!cached.numbers.length)return;crDrawn=cached.numbers;crContestNumber=cached.contest;crLatest=cached.contest;document.getElementById('crContest').value=cached.contest;document.getElementById('crDate').textContent=thorContestDate(cached);const el=document.getElementById('crBalls');el.style.setProperty('--contest-color',crContestColors[((cached.contest%10)+10)%10]);el.innerHTML=cached.numbers.map(n=>'<span class="cr-ball">'+String(n).padStart(2,'0')+'</span>').join('');crossCheckGames();}catch(e){}}
+let crOpeningSavedOnly=false;function openCrossResultsScreen(){if(!document.getElementById('crossResultsScreen').classList.contains('show'))history.pushState({desdobradorTela:'meus-jogos'},'');document.getElementById('crossResultsScreen').classList.add('show');crFiltered=false;crScoreFilter=null;crossRenderTabs();crossRenderGames();crossCheckGames();crShowCachedResult();crossLoadContest(null)}
+function closeCrossResultsScreen(){document.getElementById('crossResultsScreen').classList.remove('show');crOpeningSavedOnly=false;if(history.state&&history.state.desdobradorTela==='meus-jogos')history.back()}
+window.addEventListener('popstate',function(){const tela=document.getElementById('crossResultsScreen');if(tela&&tela.classList.contains('show')){tela.classList.remove('show');crOpeningSavedOnly=false;}});
+function crossRenderTabs(){document.getElementById('crTabs').innerHTML=configs.map((c,i)=>`<button class="cr-tab ${i===idx?'active':''}" onclick="crossSelectLottery(${i})">${c[0]}</button>`).join('')}
+const crSessionGames={};
+// Apenas o botão Salvar jogos grava permanentemente. Jogos gerados são temporários.
+function crossSelectLottery(i){
+ if(i===idx)return;
+ // Mantém jogos ainda não salvos apenas durante esta sessão, sem restaurar jogos apagados.
+ if(!crOpeningSavedOnly)crSessionGames[configs[idx][0]]=games.map(g=>[...g]);
+ idx=i;
+ const name=configs[idx][0];
+ games=(crOpeningSavedOnly?(saved[name]||[]):(crSessionGames[name]||[])).map(g=>[...g]);
+ crScoreFilter=null;crFiltered=false;crDrawn=[];crContestNumber=null;crLatest=null;
+ ++crRequest; // Descarta resposta atrasada de outra loteria.
+ document.getElementById('crContest').value='';
+ document.getElementById('crDate').textContent='';
+ document.getElementById('crBalls').innerHTML='';
+ document.getElementById('crStatus').textContent='';
+ crossRenderTabs();crossCheckGames();crossLoadContest(null);
+}
+function crossRenderGames(){const el=document.getElementById('crGames');document.getElementById('crCount').textContent=`${games.length} jogos${games.length?' de '+games[0].length+' dezenas':''}`;const drawn=new Set(crDrawn);const rows=games.map((g,i)=>({g,i,hits:g.filter(n=>drawn.has(n)).length})).filter(x=>crScoreFilter===null||x.hits===crScoreFilter);el.innerHTML=rows.length?rows.map(({g,i,hits})=>`<div class="cr-game"><span class="cr-game-title">Jogo ${i+1}</span>${crDrawn.length?`<span class="cr-game-hits">${hits} pontos</span>`:''}<div class="cr-game-nums">${g.map(n=>`<span class="cr-num ${drawn.has(n)?'hit':''}">${String(n).padStart(2,'0')}</span>`).join('')}</div></div>`).join(''):'<p>Nenhum jogo para mostrar.</p>'}
+function crossIsWinner(hits,size){if(idx===0)return size===15?hits>=11:hits===15;if(idx===1)return size===6?hits>=4:hits===6;if(idx===2)return hits>=2;if(idx===3)return hits===20||hits===0;if(idx===4)return size===7?hits>=4:hits===7;return hits>=3}
+function crossOnlyWinners(){if(!crDrawn.length){toast('Carregue um resultado antes de filtrar.');return}crFiltered=!crFiltered;crossRenderGames()}
+function crossSetScoreFilter(value){crScoreFilter=value;crossCheckGames()}
+function crossCheckGames(){
+ const el=document.getElementById('crScores');
+ const all=games.map(g=>g.filter(n=>crDrawn.includes(n)).length);
+ const counts={};all.forEach(h=>counts[h]=(counts[h]||0)+1);
+ const officialSize=configs[idx][2];
+ // Acima da aposta simples, exibir somente as duas maiores faixas de acerto.
+ const maxPoints=idx===3?20:officialSize;
+ const levels=games.some(g=>g.length>officialSize) ? [maxPoints,maxPoints-1] : Array.from({length:maxPoints+1},(_,i)=>maxPoints-i).filter(n=>counts[n]!==undefined);
+ const disabled=!crDrawn.length||!games.length;
+ const allTiny=document.getElementById("crAllTiny");if(allTiny){allTiny.classList.toggle("selected",crScoreFilter===null);allTiny.setAttribute("aria-pressed",String(crScoreFilter===null));}
+ el.innerHTML=disabled?"":levels.map(n=>`<button type="button" class="cr-score ${crScoreFilter===n?'selected':''}" onclick="crossSetScoreFilter(${n})"><strong>${n} pontos</strong>${counts[n]||0} jogo(s)</button>`).join("");
+ crossRenderGames();
+}
+function crossMoveContest(delta){if(crContestNumber===null)return;if(delta>0&&crLatest!==null&&crContestNumber>=crLatest)return;crossLoadContest(crContestNumber+delta)}
+async function crossLoadContest(number){const request=++crRequest;const status=document.getElementById('crStatus');status.textContent='';const slug=confSlugs[idx];try{const data=await thorBuscarResultado(slug,number);if(request!==crRequest)return;const arr=(data.listaDezenas||data.dezenasSorteadasOrdemSorteio||[]).map(Number).filter(Number.isFinite);if(!arr.length)throw Error('Resultado sem dezenas');crDrawn=arr;crContestNumber=Number(data.numero||number);if(number===null)crLatest=crContestNumber;document.getElementById('crContest').value=crContestNumber;const ballsEl=document.getElementById('crBalls');const colorIndex=((crContestNumber%10)+10)%10;ballsEl.style.setProperty('--contest-color',crContestColors[colorIndex]);ballsEl.innerHTML=arr.map((n,i)=>`<span class="cr-ball cr-ball-slide" style="animation-delay:${i*13}ms">${String(n).padStart(2,'0')}</span>`).join('');document.getElementById('crDate').textContent=data.dataApuracao||'';if(number===null){try{localStorage.setItem('thor_matriz85_concurso_cache_'+configs[idx][0],JSON.stringify({contest:crContestNumber,numbers:arr,date:data.dataApuracao||''}))}catch(e){}}status.textContent='Concurso '+crContestNumber;crossCheckGames()}catch(e){if(request!==crRequest)return;status.textContent='Falha ao consultar resultado online: '+(e&&e.message?e.message:'conexão bloqueada')+'. Se abriu pelo arquivo Downloads, o navegador pode bloquear a API; publique em HTTPS.'}}
+</script><style id="bolinhas-jogos-referencia-final">
+/* Jogos da tela de cruzamento: dez bolinhas por linha, compactas e peroladas. */
+#crossResultsScreen .cr-game{padding:8px 9px!important;margin:5px 0!important;border:1.7px solid #29231c!important;border-radius:15px!important;background:linear-gradient(120deg,#fffbe7,#ffe184)!important}
+#crossResultsScreen .cr-game-title{padding:4px 11px!important;font-size:13px!important;border-radius:10px!important}
+#crossResultsScreen .cr-game-nums{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;gap:clamp(3px,.9vw,7px)!important;margin-top:8px!important;width:100%!important}
+#crossResultsScreen .cr-num{width:100%!important;height:auto!important;min-width:0!important;aspect-ratio:1/1!important;border-radius:50%!important;display:grid!important;place-items:center!important;padding:0!important;font-size:clamp(10px,2.7vw,15px)!important;font-weight:900!important;color:#151515!important;border:1px solid #dce2e1!important;background:radial-gradient(circle at 30% 19%,#fff 0%,#fff 24%,#e9eeec 64%,#b5c3c7 100%)!important;box-shadow:0 2px 4px #0003!important}
+#crossResultsScreen .cr-num.hit{color:#fff!important;border-color:#6a338e!important;background:radial-gradient(circle at 30% 19%,#dfbaf4 0%,#985bc4 43%,#6c309f 75%,#4a1d73 100%)!important;box-shadow:0 2px 4px #0004!important}
+@media(max-width:390px){#crossResultsScreen .cr-game{padding:7px!important}#crossResultsScreen .cr-game-nums{gap:3px!important}}
+</style>
+<style id="resultado-supercompacto-20261031">
+#crossResultsScreen .cr-result{padding:5px 5px 4px!important;margin-top:5px!important}
+#crossResultsScreen .cr-nav{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;margin:1px 0 5px!important;position:relative!important;padding-right:64px!important;min-height:56px!important}
+#crossResultsScreen .cr-contest-stack{display:flex;flex-direction:column;align-items:center;gap:1px;flex-shrink:0}
+#crossResultsScreen .cr-nav input{height:31px!important;width:110px!important;font-size:19px!important}
+#crossResultsScreen .cr-nav button:not(.cr-refresh){height:31px!important;min-height:31px!important;padding:2px 8px!important}
+#crossResultsScreen .cr-date{font-size:10px!important;line-height:13px!important;margin:0!important;color:#70634c!important;white-space:nowrap}
+#crossResultsScreen .cr-refresh{position:absolute!important;right:1px!important;top:1px!important;width:60px!important;height:42px!important;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer}
+#crossResultsScreen .cr-refresh small{font-size:10px!important;font-weight:800!important;color:#25211b!important}
+#crossResultsScreen .cr-refresh span{font-size:21px!important;line-height:10px!important;letter-spacing:-2px!important;color:#1765ff!important;font-weight:900!important}
+#crossResultsScreen .cr-balls{gap:2px!important;margin:1px auto 0!important}
+#crossResultsScreen .cr-ball{width:clamp(24px,7.1vw,33px)!important;height:clamp(24px,7.1vw,33px)!important;font-size:11px!important}
+#crossResultsScreen .cr-status{min-height:0!important;margin:0!important;line-height:1.25!important}
+#crossResultsScreen .cr-status:empty{display:none!important}
+#crossResultsScreen .cr-scorebox{margin-top:7px!important;padding:7px!important}
+#crossResultsScreen .cr-scores{margin-top:5px!important;gap:5px!important}
+#crossResultsScreen .cr-score{padding:5px!important}
+</style><style id="topo-fiel-v3">
+/* Barra dourada larga, bordas curvas e base preta, conforme referência. */
+#crossResultsScreen .cr-top{height:84px!important;min-height:84px!important;padding:0 54px 9px!important;background:linear-gradient(180deg,#131313 0%,#050505 100%)!important;align-items:center!important;justify-content:center!important;box-shadow:0 3px 6px #0005!important;color:#15100a!important;text-shadow:0 1px 1px #fff8!important;font-size:clamp(23px,6vw,34px)!important}
+#crossResultsScreen .cr-top::before{top:0!important;left:2%!important;right:2%!important;height:69px!important;border-radius:0 0 70px 70px!important;border:2px solid #f9df7a!important;border-top:0!important;background:linear-gradient(180deg,#fff4b0 0%,#fbd65a 18%,#e6a500 52%,#c57b00 85%,#f4c849 100%)!important;box-shadow:inset 0 3px 8px #fff9,inset 0 -4px 5px #70400066,0 4px 0 #5e3900,0 6px 7px #0009!important}
+#crossResultsScreen .cr-top>span{padding:0 0 10px!important;font-weight:900!important;letter-spacing:.2px!important}
+#crossResultsScreen .cr-top .cr-back{position:absolute!important;left:9px!important;top:26px!important;color:#fff!important;text-shadow:0 1px 3px #000!important}
+#crossResultsScreen .cr-tabs{top:84px!important}
+</style><style id="lista-nomes-salvos-v12">
+#crossResultsScreen .cr-named-saved{margin:7px 0 9px;border:1.5px solid #181818;border-radius:8px;background:#111;overflow:hidden;color:#fff;box-shadow:inset 0 1px #555}
+#crossResultsScreen .cr-named-head{background:linear-gradient(#383838,#080808);color:#ffdc73;font-size:12px;font-weight:900;padding:6px 10px;border-bottom:1px solid #555}
+#crossResultsScreen .cr-named-list{display:flex;gap:5px;overflow-x:auto;min-height:32px;align-items:center;padding:5px 7px;scrollbar-width:thin}
+#crossResultsScreen .cr-named-empty{font-size:11px;color:#bdbdbd;white-space:nowrap}
+#crossResultsScreen .cr-named-item{flex:0 0 auto;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #a88235;border-radius:6px;background:linear-gradient(#555,#1d1d1d);color:#fff1ba;padding:5px 9px;font-size:12px;font-weight:800}
+#crossResultsScreen .cr-named-item.active{background:linear-gradient(#ffecac,#d6a12f);color:#191919;border-color:#f5d782}
+#namedSaveDialog{display:none;position:fixed;inset:0;background:#000a;z-index:99999;align-items:center;justify-content:center;padding:16px}
+#namedSaveDialog.open{display:flex}
+#namedSaveDialog .ns-box{width:min(92vw,390px);padding:14px;background:linear-gradient(#fff9db,#f0c45b);border:3px solid #201912;border-radius:14px;box-shadow:0 12px 32px #0008}
+#namedSaveDialog .ns-title{background:#1c1a18;color:#ffda7a;border-radius:8px;padding:10px;text-align:center;font-size:17px;font-weight:900}
+#namedSaveDialog label{display:block;margin:12px 0 5px;font-size:13px;font-weight:900}
+#namedSaveDialog input{display:block;width:100%;padding:11px 9px;border:2px solid #302414;border-radius:8px;font-size:16px;background:#fff;color:#171717}
+#namedSaveDialog .ns-actions{display:flex;gap:9px;margin-top:12px}
+#namedSaveDialog button{flex:1;border:1.5px solid #241d17;border-radius:8px;padding:10px 5px;font-weight:900;background:linear-gradient(#fff8d3,#d5a238)}
+#namedSaveDialog button:last-child{background:linear-gradient(#a7f4c0,#168b4c);color:#092715}
+</style>
+<div id="namedSaveDialog" role="dialog" aria-modal="true" aria-label="Salvar jogos com nome"><div class="ns-box"><div class="ns-title">SALVAR MEUS JOGOS</div><label for="namedSaveInput">Nome dos jogos</label><input id="namedSaveInput" maxlength="55" placeholder="Ex.: Lotofácil de hoje" autocomplete="off"><div class="ns-actions"><button type="button" onclick="closeNamedSaveDialog()">Cancelar</button><button type="button" onclick="confirmNamedSave()">Salvar jogos</button></div></div></div>
+<script id="lista-nomes-salvos-script-v12">
+const crNamedStorageKey='desdobrador_pro_listas_nomeadas_v12';
+let crNamedSelected=null;
+function crNamedRead(){try{const x=JSON.parse(localStorage.getItem(crNamedStorageKey)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
+function crNamedRender(){const box=document.getElementById('crNamedList');if(!box)return;const entries=crNamedRead().filter(x=>x.lottery===configs[idx][0]);box.replaceChildren();if(!entries.length){const el=document.createElement('span');el.className='cr-named-empty';el.textContent='Nenhuma lista salva nesta loteria';box.appendChild(el);return}for(const entry of entries){const b=document.createElement('button');b.type='button';b.className='cr-named-item'+(crNamedSelected===entry.id?' active':'');b.textContent=entry.name;b.title=entry.name+' — '+entry.games.length+' jogos';b.onclick=()=>crNamedOpen(entry.id);box.appendChild(b)}}
+function openNamedSaveDialog(){if(!games.length){toast('Gere jogos antes de salvar');return}const input=document.getElementById('namedSaveInput');input.value='';document.getElementById('namedSaveDialog').classList.add('open');setTimeout(()=>input.focus(),30)}
+function closeNamedSaveDialog(){document.getElementById('namedSaveDialog').classList.remove('open')}
+function confirmNamedSave(){const input=document.getElementById('namedSaveInput');const name=input.value.trim();if(!name){input.focus();toast('Digite um nome para salvar');return}if(!games.length){closeNamedSaveDialog();toast('Nenhum jogo para salvar');return}const entries=crNamedRead();const id=String(Date.now())+'_'+Math.random().toString(36).slice(2,7);entries.push({id,name,lottery:configs[idx][0],games:games.map(g=>[...g]),created:Date.now()});try{localStorage.setItem(crNamedStorageKey,JSON.stringify(entries))}catch(e){toast('Não foi possível salvar no navegador');return}crNamedSelected=id;closeNamedSaveDialog();crNamedRender();toast('Lista "'+name+'" salva com '+games.length+' jogos')}
+function crNamedOpen(id){const entry=crNamedRead().find(x=>x.id===id&&x.lottery===configs[idx][0]);if(!entry)return;games=entry.games.map(g=>[...g]);crNamedSelected=id;crScoreFilter=null;crNamedRender();crossCheckGames();renderGames();toast('Lista carregada: '+entry.name)}
+// Jogos recém-gerados continuam temporários: só confirmNamedSave persiste listas.
+const crOldOpenScreen=openCrossResultsScreen;
+openCrossResultsScreen=function(){crNamedSelected=null;crOldOpenScreen();crNamedRender()};
+const crOldSelectLottery=crossSelectLottery;
+crossSelectLottery=function(i){crOldSelectLottery(i);crNamedSelected=null;crNamedRender()};
+const crOldClearGames=clearGames;
+clearGames=function(){const wasSaved=crOpeningSavedOnly;crOpeningSavedOnly=false;crOldClearGames();crOpeningSavedOnly=wasSaved;crNamedSelected=null;crNamedRender()};
+// V13: "Jogos salvos" é uma biblioteca, não uma cópia dos jogos gerados.
+// Ao abrir ou trocar loteria, nenhuma lista é aberta automaticamente.
+openSavedGamesScreen=function(){
+ crOpeningSavedOnly=true;
+ crNamedSelected=null;
+ games=[];
+ groupResults=[];
+ crScoreFilter=null;
+ openCrossResultsScreen();
+ crNamedRender();
+};
+const crNamedOriginalSelectLottery=crossSelectLottery;
+crossSelectLottery=function(i){
+ if(i===idx)return;
+ if(crOpeningSavedOnly){
+  // Não carregar automaticamente nem os jogos temporários nem os antigos.
+  games=[];
+  crNamedSelected=null;
+  idx=i;
+  crScoreFilter=null;crFiltered=false;crDrawn=[];crContestNumber=null;crLatest=null;
+  ++crRequest;
+  document.getElementById('crContest').value='';
+  document.getElementById('crDate').textContent='';
+  document.getElementById('crBalls').innerHTML='';
+  document.getElementById('crStatus').textContent='';
+  crossRenderTabs();crossCheckGames();crossLoadContest(null);
+  crNamedRender();
+ }else{crNamedOriginalSelectLottery(i)}
+};
+// Somente o toque no nome da lista carrega os jogos salvos.
+const crNamedOriginalOpen=crNamedOpen;
+crNamedOpen=function(id){crNamedOriginalOpen(id);crossRenderGames();crossCheckGames()};
+document.getElementById('namedSaveInput').addEventListener('keydown',e=>{if(e.key==='Enter')confirmNamedSave();if(e.key==='Escape')closeNamedSaveDialog()});
+document.getElementById('namedSaveDialog').addEventListener('click',e=>{if(e.target.id==='namedSaveDialog')closeNamedSaveDialog()});
+</script>
+<script id="gold-config-logic-v16">
+function goldSync(){const chosen=Number(document.getElementById('chosenModal').value)||0;const reduce=document.getElementById('reduceModal'),qty=document.getElementById('quantityModal');const maxAllowed=idx===3?Math.min(chosen||1,99):(chosen||1);const k=Math.max(1,Math.min(maxAllowed,Number(reduce.value)||1));reduce.value=k;const q=Math.max(1,Math.min(500,Number(qty.value)||1));qty.value=q;document.getElementById('goldSelected').textContent=chosen;const r=document.getElementById('goldReduceRange');r.max=Math.max(1,Math.min(chosen,idx===3?99:chosen));r.value=k;document.getElementById('goldReduceValue').textContent=k;const maxComb=(typeof countPossible==='function')?countPossible(chosen,k):500;const mx=Math.max(1,Math.min(500,Number.isFinite(maxComb)?maxComb:500));const qr=document.getElementById('goldQtyRange');qr.max=mx;qr.value=Math.min(q,mx);document.getElementById('goldQtyValue').textContent=q;document.getElementById('goldQtyTitle').textContent='Quantidade de jogos: 1 – '+mx;document.getElementById('goldInfo').textContent='Sistema ajustado para gerar até '+mx+' cartões das '+(Number.isFinite(maxComb)?maxComb.toLocaleString('pt-BR'):'mais de 10 milhões de')+' combinações possíveis.';}
+function goldSet(which,v){document.getElementById(which==='reduce'?'reduceModal':'quantityModal').value=v;goldSync()}
+function goldStep(which,delta){const el=document.getElementById(which==='reduce'?'reduceModal':'quantityModal');const range=document.getElementById(which==='reduce'?'goldReduceRange':'goldQtyRange');el.value=Math.max(Number(range.min),Math.min(Number(range.max),Number(el.value)+delta));goldSync()}
+const goldOriginalGenerate=generate;generate=function(){goldOriginalGenerate();if(document.getElementById('configOverlay').classList.contains('show'))goldSync()};
+</script><style id="v17-compact-and-list">
+/* Modal dourado mais compacto, sem modificar a lógica dos controles. */
+#configOverlay .gold-config{width:min(94vw,420px)!important;max-height:87dvh!important;overflow-y:auto!important;padding:9px!important;border-width:3px!important;border-radius:15px!important}
+#configOverlay .gold-config h2{padding:8px 5px!important;margin-bottom:5px!important;font-size:clamp(12px,3.2vw,16px)!important;border-radius:10px!important}
+#configOverlay .gold-config .config-gear{font-size:18px!important}
+#configOverlay .gold-selected{margin:4px auto 6px!important;padding:4px 12px!important;font-size:14px!important}
+#configOverlay .gold-config .gold-info{margin:0 2px 6px!important;padding:7px 9px!important;font-size:11px!important;line-height:1.3!important}
+#configOverlay .gold-config-card{margin:6px 1px!important;padding:0 8px 7px!important;border-radius:11px!important}
+#configOverlay .gold-config-card h3{margin:0 -8px 5px!important;padding:6px 9px!important;font-size:13px!important}
+#configOverlay .gold-range{height:15px!important;margin:3px 0 5px!important}
+#configOverlay .gold-step{gap:16px!important}
+#configOverlay .gold-step button{width:34px!important;height:34px!important;font-size:21px!important}
+#configOverlay .gold-value{min-width:66px!important;padding:3px 9px!important;font-size:21px!important;border-width:2px!important}
+#configOverlay .gold-price{font-size:12px!important;margin:3px 3px 0!important}
+#configOverlay .gold-config .config-buttons{margin:7px 2px 2px!important;gap:7px!important}
+#configOverlay .gold-config .config-buttons button{padding:8px 2px!important;font-size:13px!important;border-radius:9px!important}
+#crossResultsScreen .cr-named-item{position:relative;padding-right:32px!important}
+#crossResultsScreen .cr-named-item .v17-delete{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:24px;height:24px;border:1px solid #fff7!important;border-radius:50%;background:#bf202a!important;color:#fff!important;font-weight:900;font-size:17px;line-height:19px;padding:0;cursor:pointer}
+</style><script id="v17-saved-flow-fix">
+// Separar jogos gerados temporários da biblioteca persistida.
+let v17TempGames=[];
+let v17TempLottery=null;
+const v17OriginalConfirmConfig=confirmConfig;
+confirmConfig=function(){
+ const wasOpen=document.getElementById('configOverlay').classList.contains('show');
+ v17OriginalConfirmConfig();
+ if(wasOpen&&!document.getElementById('configOverlay').classList.contains('show')&&games.length){v17ShowGenerated();}
+};
+function v17ShowGenerated(){
+ crOpeningSavedOnly=false;crNamedSelected=null;
+ v17TempGames=games.map(g=>[...g]);v17TempLottery=configs[idx][0];
+ crSessionGames[configs[idx][0]]=games.map(g=>[...g]);
+ openCrossResultsScreen();crNamedRender();
+}
+const v17OriginalGenerateCross=generateCrossGames;
+generateCrossGames=function(){
+ const previous=games;
+ v17OriginalGenerateCross();
+ if(document.getElementById('crossResultsScreen').classList.contains('show')&&games.length&&games!==previous){
+   crOpeningSavedOnly=false;crNamedSelected=null;
+   v17TempGames=games.map(g=>[...g]);v17TempLottery=configs[idx][0];
+   crSessionGames[configs[idx][0]]=games.map(g=>[...g]);crNamedRender();
+ }
+};
+const v17OriginalOpenSaved=openSavedGamesScreen;
+openSavedGamesScreen=function(){
+ // Não destruir os jogos recém-gerados ao entrar na biblioteca.
+ if(!crOpeningSavedOnly&&games.length&&v17TempLottery===configs[idx][0])v17TempGames=games.map(g=>[...g]);
+ v17OriginalOpenSaved();
+};
+// Clique no mesmo nome novamente fecha a lista; outro nome abre somente aquele.
+crNamedOpen=function(id){
+ const entry=crNamedRead().find(x=>x.id===id&&x.lottery===configs[idx][0]);if(!entry)return;
+ if(crNamedSelected===id){crNamedSelected=null;games=[];crScoreFilter=null;crNamedRender();crossRenderGames();crossCheckGames();return;}
+ games=entry.games.map(g=>[...g]);crNamedSelected=id;crScoreFilter=null;
+ crNamedRender();crossRenderGames();crossCheckGames();
+};
+function v17DeleteSaved(id){
+ const entry=crNamedRead().find(x=>x.id===id&&x.lottery===configs[idx][0]);if(!entry)return;
+ if(!confirm('Excluir a lista "'+entry.name+'" de jogos salvos?'))return;
+ const remaining=crNamedRead().filter(x=>x.id!==id);
+ try{localStorage.setItem(crNamedStorageKey,JSON.stringify(remaining));}catch(e){toast('Erro ao excluir a lista');return;}
+ if(crNamedSelected===id){crNamedSelected=null;games=[];crScoreFilter=null;crossRenderGames();crossCheckGames();}
+ crNamedRender();toast('Lista excluída: '+entry.name);
+}
+crNamedRender=function(){
+ const box=document.getElementById('crNamedList');if(!box)return;
+ const entries=crNamedRead().filter(x=>x.lottery===configs[idx][0]);box.replaceChildren();
+ if(!entries.length){const empty=document.createElement('span');empty.className='cr-named-empty';empty.textContent='Nenhuma lista salva nesta loteria';box.appendChild(empty);return;}
+ for(const entry of entries){
+   const row=document.createElement('button');row.type='button';row.className='cr-named-item'+(crNamedSelected===entry.id?' active':'');
+   row.title=entry.name+' — '+entry.games.length+' jogos';row.appendChild(document.createTextNode(entry.name));
+   row.onclick=()=>crNamedOpen(entry.id);
+   const x=document.createElement('span');x.className='v17-delete';x.textContent='×';x.title='Excluir esta lista';x.setAttribute('role','button');x.setAttribute('aria-label','Excluir '+entry.name);
+   x.onclick=e=>{e.stopPropagation();v17DeleteSaved(entry.id)};
+   row.appendChild(x);box.appendChild(row);
+ }
+};
+// Evitar que Limpar remova listas nomeadas sem selecionar o X de exclusão.
+const v17OriginalClear=clearGames;
+clearGames=function(){v17OriginalClear();if(!crOpeningSavedOnly){v17TempGames=[];v17TempLottery=null;delete crSessionGames[configs[idx][0]];}}
+</script><style id="v19-inline-selection">
+#crossResultsScreen .cr-named-item.v19-selecting{position:relative!important;display:flex!important;align-items:center!important;gap:8px!important;padding:7px 8px!important;text-align:left!important}
+#crossResultsScreen .v19-check{display:inline-grid;place-items:center;flex:0 0 23px;width:23px;height:23px;border:2px solid #e5bd51;border-radius:5px;background:#fff9dc;color:#087c36;font-size:18px;font-weight:900}
+#crossResultsScreen .v19-check.checked{border-color:#13803c;background:#e4ffe9}
+#crossResultsScreen .cr-action.v19-confirm{background:linear-gradient(#b6f8c7,#149344)!important;color:#fff!important}
+</style><script id="v19-inline-selection-script">
+// Seleção dentro das próprias listas, sem criar painel ou caixa de texto.
+let v19Selecting=false;
+const v19Checked=new Set();
+const v19ClearButton=document.querySelector('#crossResultsScreen .cr-action[onclick^="clearGames"]');
+const v19DefaultClearLabel=v19ClearButton?.textContent||'🗑 Limpar';
+function v19Reset(){v19Selecting=false;v19Checked.clear();v19UpdateButton()}
+function v19UpdateButton(){if(!v19ClearButton)return;v19ClearButton.textContent=v19DefaultClearLabel;v19ClearButton.classList.remove('v19-confirm');if(window.v20OkButton)window.v20OkButton.hidden=!(v19Selecting&&v19Checked.size>0)}
+crNamedRender=function(){
+ const box=document.getElementById('crNamedList');if(!box)return;
+ const entries=crNamedRead().filter(x=>x.lottery===configs[idx][0]);box.replaceChildren();
+ if(!entries.length){const empty=document.createElement('span');empty.className='cr-named-empty';empty.textContent='Nenhuma lista salva nesta loteria';box.appendChild(empty);return}
+ for(const entry of entries){
+   const row=document.createElement('button');row.type='button';row.className='cr-named-item'+(crNamedSelected===entry.id?' active':'')+(v19Selecting?' v19-selecting':'');
+   row.title=entry.name+' — '+entry.games.length+' jogos';
+   if(v19Selecting){
+     const check=document.createElement('span');check.className='v19-check'+(v19Checked.has(entry.id)?' checked':'');check.textContent=v19Checked.has(entry.id)?'✓':'';row.appendChild(check);
+     row.onclick=()=>{if(v19Checked.has(entry.id))v19Checked.delete(entry.id);else v19Checked.add(entry.id);v19UpdateButton();crNamedRender()};
+   }else row.onclick=()=>crNamedOpen(entry.id);
+   row.appendChild(document.createTextNode(entry.name));box.appendChild(row);
+ }
+};
+function v19ConfirmDelete(){
+ if(!v19Checked.size){v19Reset();crNamedRender();return}
+ const entries=crNamedRead(),chosen=entries.filter(x=>v19Checked.has(x.id)&&x.lottery===configs[idx][0]);
+ try{localStorage.setItem(crNamedStorageKey,JSON.stringify(entries.filter(x=>!v19Checked.has(x.id))))}catch(e){toast('Não foi possível apagar as listas');return}
+ if(crNamedSelected&&v19Checked.has(crNamedSelected)){crNamedSelected=null;games=[];crScoreFilter=null;crossRenderGames();crossCheckGames()}
+ v19Reset();crNamedRender();toast(chosen.length+' lista(s) apagada(s)');
+}
+if(v19ClearButton)v19ClearButton.addEventListener('click',function(event){
+ if(!crOpeningSavedOnly)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ if(v19Selecting){v19Reset();crNamedRender();return}
+ if(!crNamedRead().some(x=>x.lottery===configs[idx][0])){toast('Nenhuma lista salva para limpar');return}
+ v19Selecting=true;v19Checked.clear();v19UpdateButton();crNamedRender();
+},true);
+const v19OldOpenSaved=openSavedGamesScreen;
+openSavedGamesScreen=function(){v19Reset();v19OldOpenSaved();crNamedRender()};
+const v19OldSelectLottery=crossSelectLottery;
+crossSelectLottery=function(i){v19Reset();v19OldSelectLottery(i);crNamedRender()};
+const v19OldClose=closeCrossResultsScreen;
+closeCrossResultsScreen=function(){v19Reset();v19OldClose()};
+crNamedRender();
+</script><style id="v20-separate-ok-style">
+#crossResultsScreen .cr-actions #v20ConfirmDelete{background:linear-gradient(#b9ffc7,#24a94e)!important;color:#102716!important;border:2px solid #0b6e2c!important;font-weight:900!important}
+#crossResultsScreen .cr-actions #v20ConfirmDelete[hidden]{display:none!important}
+</style>
+<script id="v20-separate-ok-script">
+// O OK aparece apenas depois de marcar pelo menos um quadradinho.
+window.v20OkButton=document.createElement('button');
+v20OkButton.id='v20ConfirmDelete';v20OkButton.type='button';v20OkButton.className='cr-action';v20OkButton.textContent='OK';v20OkButton.hidden=true;
+v20OkButton.onclick=function(){if(v19Selecting)v19ConfirmDelete()};
+if(v19ClearButton)v19ClearButton.insertAdjacentElement('afterend',v20OkButton);
+v19UpdateButton();
+</script>
+
+<script id="thor-auto-resultado-v24">
+/* Atualiza apenas a tela de resultados visível, sem recarregar a página.
+   Preserva a navegação manual em concursos antigos. */
+(function(){
+  'use strict';
+  const INTERVALO=30000;
+  let ultimaConsulta=0;
+  let consultando=false;
+  let ultimoIndice=-1;
+  function visivel(){
+    const tela=document.getElementById('crossResultsScreen');
+    return tela && tela.classList.contains('show') && !document.hidden;
+  }
+  async function atualizar(force){
+    if(!visivel() || consultando || typeof crossLoadContest!=='function')return;
+    const agora=Date.now();
+    if(!force && agora-ultimaConsulta<INTERVALO && ultimoIndice===idx)return;
+    // Não alterar o concurso quando o usuário está consultando um resultado antigo.
+    if(crContestNumber!==null && crLatest!==null && crContestNumber!==crLatest)return;
+    consultando=true;
+    ultimaConsulta=agora;
+    ultimoIndice=idx;
+    try{await crossLoadContest(null)}finally{consultando=false}
+  }
+  setInterval(()=>atualizar(false),INTERVALO);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)atualizar(false)});
+  window.addEventListener('online',()=>atualizar(true));
+  window.addEventListener('focus',()=>atualizar(false));
+  const observador=new MutationObserver(()=>{if(visivel())atualizar(true)});
+  const tela=document.getElementById('crossResultsScreen');
+  if(tela)observador.observe(tela,{attributes:true,attributeFilter:['class']});
+  // Ao trocar de loteria, a tela já carrega o último resultado via crossLoadContest.
+})();
+</script>
+</body></html>
+
+<style id="atualizar-botao-3d-restaurado">
+/* Mesmo visual 3D amarelo do antigo botão Atualizar, agora compacto no canto do concurso. */
+#crossResultsScreen .cr-refresh{position:absolute!important;right:2px!important;top:0!important;width:73px!important;height:24px!important;min-height:24px!important;padding:0px 4px!important;border:1.8px solid #28221a!important;border-radius:9px!important;background:linear-gradient(180deg,#fff9d7 0%,#ffe68a 38%,#edb936 100%)!important;box-shadow:0 3px 0 #aa7926,0 4px 5px #0003,inset 0 1px 0 #fff8!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:3px!important;cursor:pointer!important}
+#crossResultsScreen .cr-refresh small{font-size:10px!important;font-weight:900!important;color:#231d16!important}
+#crossResultsScreen .cr-refresh span{font-size:14px!important;line-height:1!important;letter-spacing:normal!important;color:#231d16!important;font-weight:900!important}
+#crossResultsScreen .cr-refresh:active{transform:translateY(2px);box-shadow:0 1px 0 #aa7926!important}
+</style>
+
+<style id="atualizar-no-cabecalho-centralizar-concurso">
+#crossResultsScreen .cr-head-result{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:5px!important;min-width:0!important;padding:6px 9px!important;box-sizing:border-box!important;font-size:clamp(11px,3.2vw,16px)!important;white-space:nowrap!important}
+#crossResultsScreen .cr-head-result .cr-refresh-head{position:static!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:auto!important;min-width:65px!important;height:20px!important;min-height:20px!important;padding:0 5px!important;font-size:10px!important;font-weight:800!important;line-height:1!important;color:#201a11!important;border:1.4px solid #2b2419!important;border-radius:7px!important;background:linear-gradient(#fff2b4,#f6cc59 55%,#dfaa35)!important;box-shadow:0 2px 0 #8f6928,0 2px 3px #0003!important;cursor:pointer!important}
+#crossResultsScreen .cr-nav{padding-right:0!important;padding-left:0!important;justify-content:center!important;width:100%!important}
+#crossResultsScreen .cr-contest-stack{align-items:center!important}
+</style>
+
+
+<style id="ajuste-topo-roxo-escuro-v2">
+/* Topo conforme referência aprovada: placa dourada curva sobre faixa preta. */
+#crossResultsScreen .cr-top{
+ position:sticky!important;top:0!important;z-index:100!important;
+ height:79px!important;min-height:79px!important;padding:0 48px 12px!important;
+ background:linear-gradient(180deg,#080808 0%,#222 77%,#080808 100%)!important;
+ border:0!important;box-shadow:0 3px 6px #0005!important;
+ display:flex!important;justify-content:center!important;align-items:flex-start!important;
+ color:#090909!important;text-shadow:0 1px 1px #fff9!important;
+ font-family:Arial,sans-serif!important;font-size:clamp(23px,6vw,33px)!important;font-weight:900!important;
+ isolation:isolate!important;
+}
+#crossResultsScreen .cr-top::before{
+ content:"";position:absolute;z-index:-1;top:0;left:12%;right:12%;height:65px;
+ background:linear-gradient(180deg,#fff1a2 0%,#ffd54c 12%,#efb40b 48%,#d68c00 85%,#f9d247 100%);
+ border:2px solid #fff0a1;border-top:0;border-radius:0 0 46px 46px;
+ box-shadow:0 3px 0 #8b5900,0 5px 6px #0008,inset 0 -3px 2px #fff6;
+}
+#crossResultsScreen .cr-top>span{display:block!important;padding-top:14px!important;white-space:nowrap!important}
+#crossResultsScreen .cr-top .cr-back{left:9px!important;top:33px!important;color:#fff!important;font-size:28px!important;z-index:2!important}
+#crossResultsScreen .cr-tabs{top:79px!important}
+/* Roxo mais fechado, sem contorno nas dezenas acertadas. */
+#crossResultsScreen .cr-num.hit{
+ border:0!important;outline:0!important;
+ background:radial-gradient(circle at 29% 15%,#b783c9 0%,#6e2887 32%,#47075d 70%,#290238 100%)!important;
+ color:#fff!important;
+}
+</style>
+
+<style id="corrige-banner-meus-jogos-v7">
+#crossResultsScreen .cr-top{
+ position:sticky!important;top:0!important;z-index:101!important;
+ height:94px!important;min-height:94px!important;box-sizing:border-box!important;
+ padding:0!important;border:0!important;border-radius:0!important;
+ background:#15001d url("./turbo-imagens/68f6f766b299.png") center center / 100% 100% no-repeat!important;
+ box-shadow:none!important;isolation:auto!important;
+}
+#crossResultsScreen .cr-top::before,#crossResultsScreen .cr-top::after{content:none!important;display:none!important}
+#crossResultsScreen .cr-top>span{display:none!important}
+#crossResultsScreen .cr-top .cr-back{position:absolute!important;top:50%!important;left:7px!important;transform:translateY(-50%)!important;z-index:5!important;background:#21002dba!important;border-radius:50%!important;color:#fff!important;padding:2px 7px!important;font-size:25px!important}
+#crossResultsScreen .cr-tabs{top:94px!important}
+</style>
+
+<style id="v22-ok-na-lista">
+/* O OK fica somente na lista marcada, nunca entre os botões superiores. */
+#crossResultsScreen #v20ConfirmDelete{display:none!important}
+#crossResultsScreen .cr-named-item.v19-selecting{display:flex!important;align-items:center!important;gap:7px!important;width:auto!important;max-width:100%!important}
+#crossResultsScreen .v22-inline-ok{display:inline-flex;align-items:center;justify-content:center;margin-left:8px;padding:5px 11px;border:1.5px solid #11622e;border-radius:7px;background:linear-gradient(#b5ffbd,#1eaa4b);color:#092b15;font-size:13px;font-weight:900;box-shadow:0 2px 3px #0006;cursor:pointer}
+/* Três botões originais, sem o quarto espaço do OK. */
+#crossResultsScreen .cr-actions{display:flex!important;gap:7px!important;flex-wrap:nowrap!important}
+#crossResultsScreen .cr-actions>.cr-action:not(#v20ConfirmDelete){flex:1 1 0!important;min-width:0!important}
+</style>
+<script id="v22-ok-na-lista-script">
+(function(){
+  // Retirar o OK externo que estava aumentando/deslocando os botões.
+  if(window.v20OkButton){window.v20OkButton.remove();window.v20OkButton=null;}
+  window.v19UpdateButton=function(){
+    if(!v19ClearButton)return;
+    v19ClearButton.textContent=v19DefaultClearLabel;
+    v19ClearButton.classList.remove('v19-confirm');
+  };
+  window.crNamedRender=function(){
+    const box=document.getElementById('crNamedList');if(!box)return;
+    const entries=crNamedRead().filter(x=>x.lottery===configs[idx][0]);
+    box.replaceChildren();
+    if(!entries.length){const empty=document.createElement('span');empty.className='cr-named-empty';empty.textContent='Nenhuma lista salva nesta loteria';box.appendChild(empty);return;}
+    for(const entry of entries){
+      const row=document.createElement('button');row.type='button';
+      row.className='cr-named-item'+(crNamedSelected===entry.id?' active':'')+(v19Selecting?' v19-selecting':'');
+      row.title=entry.name+' — '+entry.games.length+' jogos';
+      if(v19Selecting){
+        const check=document.createElement('span');check.className='v19-check'+(v19Checked.has(entry.id)?' checked':'');
+        check.textContent=v19Checked.has(entry.id)?'✓':'';row.appendChild(check);
+        row.onclick=()=>{if(v19Checked.has(entry.id))v19Checked.delete(entry.id);else v19Checked.add(entry.id);v19UpdateButton();crNamedRender();};
+      }else row.onclick=()=>crNamedOpen(entry.id);
+      const label=document.createElement('span');label.textContent=entry.name;row.appendChild(label);
+      if(v19Selecting&&v19Checked.has(entry.id)){
+        const ok=document.createElement('span');ok.className='v22-inline-ok';ok.textContent='OK';ok.setAttribute('role','button');
+        ok.setAttribute('aria-label','Excluir listas marcadas');
+        ok.onclick=e=>{e.preventDefault();e.stopPropagation();v19ConfirmDelete()};
+        row.appendChild(ok);
+      }
+      box.appendChild(row);
+    }
+  };
+  v19UpdateButton();crNamedRender();
+})();
+</script>
+
+<script>window.thorImportFailures=function(lot,nums){setLottery(lot);selected.clear();fixed.clear();excluded.clear();const max=configs[idx][1];for(const raw of nums){const n=Number(raw)===0?100:Number(raw);if(Number.isInteger(n)&&n>=1&&n<=max)selected.add(n)}mode='select';render();toast(selected.size+' dezenas selecionadas. Escolha Excluir ou Fixar.');};</script>

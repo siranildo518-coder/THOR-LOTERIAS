@@ -1,0 +1,287 @@
+<!doctype html><html lang="pt-BR"><head><style id="thor-touch-controls">
+html, body { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none; }
+input, textarea, [contenteditable]:not([contenteditable="false"]) { -webkit-user-select: text !important; user-select: text !important; -webkit-touch-callout: default; }
+img { -webkit-user-drag: none; }
+</style>
+<script>
+function thorContestTime(row){
+ const date=String(row.data||row.date||row.dataApuracao||'');
+ const clock=String(row.horario??row.hora??'').trim();
+ const match=clock.match(/^([01]?\d|2[0-3])(?:[:h]([0-5]\d))?(?::[0-5]\d)?(?:\s*(?:h|hrs|horas))?$/i)
+  ||date.match(/(?:\s|T)([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?(?:\s*(?:h|hrs|horas))?$/i);
+ if(match)return match[1].padStart(2,'0')+':'+(match[2]||'00')+' Horas';
+ const timestamp=row.scheduledAt||row.at||(/T.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(date)?date:'');
+ const instant=new Date(timestamp);
+ if(!Number.isFinite(instant.getTime()))return '';
+ return new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(instant)+' Horas';
+}
+function horarioResultadoTurbo(row){
+ const timestamp=Date.parse(row.scheduledAt||row.at||'');
+ if(Number.isFinite(timestamp))return timestamp;
+ const data=String(row.data||row.date||row.dataApuracao||'');
+ const iso=data.match(/^\d{4}-\d{2}-\d{2}/)?.[0];
+ const br=data.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+ const dia=iso||(br?br[3]+'-'+br[2]+'-'+br[1]:'');
+ if(!dia)return -Infinity;
+ const hora=thorContestTime(row).slice(0,5)||'00:00';
+ return Date.parse(dia+'T'+hora+':00-03:00')||-Infinity;
+}
+function ordenarUltimoResultadoTurbo(a,b){
+ const horaA=horarioResultadoTurbo(a),horaB=horarioResultadoTurbo(b);
+ return horaA!==horaB?horaB-horaA:Number(b.concurso)-Number(a.concurso)||Number(a.sorteio||1)-Number(b.sorteio||1);
+}
+function thorContestDate(row){
+ const date=String(row.data||row.date||row.dataApuracao||'').replace(/(?:\s*•)?(?:\s+|T)\d{1,2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2}|\s*(?:h|hrs|horas))?$/i,'');
+ return [date,thorContestTime(row)].filter(Boolean).join(' • ');
+}
+</script><script>
+document.addEventListener('contextmenu', function (event) {
+ const target = event.target;
+ if (target instanceof Element && target.closest('textarea,input:not([type="button"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),[contenteditable]:not([contenteditable="false"])')) return;
+ event.preventDefault();
+}, true);
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}body{margin:0;background:#f7f1ff;color:#21152d;font:13px Arial,sans-serif}.top{background:linear-gradient(145deg,#26073e,#7026a8);color:white;padding:8.9px 7.4px;text-align:center;border-bottom:3px solid #c39b37}.top strong{font-size:17.9px}.top small{display:block;margin-top:3px;color:#e8d9fa}.wrap{padding:5.2px;max-width:464.4px;margin:auto}.card{background:#fff;border:1px solid #ad83d3;border-radius:7.7px;padding:5.9px;margin-bottom:5.2px;box-shadow:0 1px 3px #d5c4e2}h3{font-size:12.2px;margin:0 0 5.2px;color:#4d167d}.row{display:flex;gap:3.7px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:0}input,select{padding:5.2px 3.7px;border:1px solid #9d77bf;border-radius:5.2px;background:white;color:#261333;font-size:12.2px}button{border:1px solid #38114f;border-radius:6px;padding:5.9px 5.2px;background:linear-gradient(#9d53d3,#5a168b);color:#fff;font-weight:bold;font-size:12px}button.secondary{background:linear-gradient(#fff6d1,#e9c66c);color:#21142a}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.ball{aspect-ratio:1;max-width:43.9px;width:100%;margin:auto;border-radius:50%;background:linear-gradient(#9c5bd3,#5c1c91);border:1px solid #390a62;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14.1px;font-weight:800;cursor:pointer}.ball small{font-size:9px;font-weight:normal}.ball.fixed{background:linear-gradient(#62c783,#187d39)}.ball.fail{background:linear-gradient(#ef8181,#b72525)}.ball:active{transform:scale(.96)}.muted{font-size:11px;color:#655876;margin:3.7px 0}.tag{font-weight:bold;color:#542383}.selected{display:flex;gap:3px;flex-wrap:wrap;min-height:21.5px}.chip{background:#e4d3f4;border:1px solid #a377cb;border-radius:12.9px;padding:3.7px 5.9px;font-weight:bold}.history{max-height:150.5px;overflow:auto}.draw{display:flex;align-items:center;gap:3.7px;padding:3.7px 2px;border-bottom:1px solid #eee;font-size:11px}.draw b{min-width:43.9px}.draw span{letter-spacing:1px;overflow-wrap:anywhere}.warning{color:#8a341e;font-weight:bold} .controls{display:grid;grid-template-columns:1fr 1fr;gap:3.7px} .controls button{width:100%}
+
+/* Layout vermelho HD, restrito ao iframe do Rastreador: home permanece intacta */
+body{background:#090707!important;color:#fff!important;font-family:Arial,sans-serif!important}
+.top{background:linear-gradient(110deg,#3c0000,#a60000 55%,#3d0000)!important;border:2px solid #e7b526!important;border-radius:0 0 12px 12px;padding:6.7px 3.7px!important;box-shadow:inset 0 2px 8px #ff6866,0 2px 7px #000!important}
+.top strong{font-size:clamp(16px,5vw,23.5px)!important;font-style:italic;text-shadow:1px 2px 2px #000}
+.top small{color:#ffe9e0!important;font-size:11px!important}
+.wrap{max-width:none!important;padding:5.2px!important}
+.card{background:linear-gradient(135deg,#100606,#240303 70%,#0d0505)!important;border:1px solid #cda328!important;border-radius:10.3px!important;padding:5.2px!important;margin-bottom:5.2px!important;box-shadow:inset 0 0 0 1px #6e280b,0 2px 5px #000!important}
+h3{font-size:12px!important;color:#ffdb50!important;margin:0 0 3.7px!important}
+.row{flex-wrap:nowrap!important;gap:3.7px!important}
+.row>*{min-width:0!important}
+input,select{background:linear-gradient(#211717,#090909)!important;color:#fff!important;border:1px solid #c79d37!important;border-radius:6px!important;padding:5.9px 3px!important;font-size:12px!important}
+button{background:linear-gradient(#ff4444,#d00000 55%,#810000)!important;color:#fff!important;border:1px solid #efbd33!important;border-radius:6.9px!important;padding:5.9px 3px!important;font-size:11px!important;text-shadow:0 1px 2px #000;box-shadow:inset 0 1px 2px #ffaaaa55}
+button.secondary{background:linear-gradient(#fff4b8,#e5b83c)!important;color:#1a1100!important;text-shadow:none}
+.stats{display:flex!important;flex-wrap:nowrap!important;gap:4.4px!important;overflow-x:auto!important;scroll-snap-type:x proximity;scrollbar-width:thin;padding:4.4px 3px 5.9px!important;min-height:71.4px!important}
+.ball{flex:0 0 53px!important;width:45.6px!important;height:45.6px!important;max-width:none!important;aspect-ratio:auto!important;margin:0!important;position:relative;border-radius:50%!important;background:radial-gradient(circle at 28% 18%,#ffb5b5 0%,#ff4545 21%,#d50000 57%,#650000 95%)!important;border:1px solid #ffbb54!important;box-shadow:inset -4px -5px 7px #520000bb,inset 2px 3px 5px #ffffff77,0 2px 3px #000!important;color:#fff!important;font-size:16.9px!important;text-shadow:0 1px 2px #000!important;overflow:visible!important}
+.ball small{position:absolute;top:47.3px;left:-3.4px;width:52.5px;font-size:10px!important;font-weight:800!important;color:#ffda36!important;text-shadow:0 1px 2px #000!important;white-space:nowrap}
+.ball.fixed{background:radial-gradient(circle at 25% 20%,#baffc4,#13a437 65%,#004a1a)!important}
+.ball.fail{background:radial-gradient(circle at 25% 20%,#ffb7b7,#c40000 65%,#540000)!important}
+.stats{padding-bottom:16.3px!important}
+.muted{color:#f6d9c8!important;font-size:11px!important}
+.tag{color:#ffd23e!important;margin:5.2px 0 3px!important}
+.chip{background:#350500!important;color:#fff!important;border-color:#e7ad34!important;padding:3px 5.2px!important}
+.controls{grid-template-columns:1fr 1fr!important;gap:3.7px!important;margin-top:3.7px!important}
+.controls #fix{background:linear-gradient(#25ca39,#006d0b)!important;color:#fff!important}
+.controls #fail{background:linear-gradient(#ff3939,#a40000)!important;color:#fff!important}
+.history{max-height:111.8px!important;color:#fff!important}
+.draw{border-bottom-color:#794423!important;font-size:10px!important}
+.warning{color:#ffc28c!important}
+#stats .ball{scroll-snap-align:start}
+@media(max-width:420px){.ball{flex-basis:38.7px!important;width:38.7px!important;height:38.7px!important;font-size:14.1px!important}.ball small{top:40.4px;width:45.6px}.stats{min-height:63.6px!important}.top strong{font-size:16px!important}}
+</style><style id="trend-gold-purple-compact">
+body{background:#fff8cf!important;color:#1e1609!important}.top{background:linear-gradient(180deg,#ad2cd2 0%,#720089 48%,#4e006b 100%)!important;border:2px solid #f5c52e!important;border-radius:0 0 13.8px 13.8px!important;box-shadow:0 3px 8px #8e6e24!important;color:#fff!important}.top strong{font-size:16.9px!important;text-shadow:1px 2px 2px #2a0039}.top small{color:#fff!important;font-size:10px!important}.wrap{max-width:100%!important;padding:4.4px!important}.card{background:linear-gradient(135deg,#fff5c6,#ffdf68)!important;border:1.5px solid #17100a!important;border-radius:12px!important;box-shadow:0 2px 4px #b99b50!important;margin-bottom:5.2px!important;padding:5.9px!important}h3{background:linear-gradient(180deg,#a01bc4,#570079)!important;color:white!important;border-radius:6.9px!important;text-align:center!important;padding:4.4px!important;margin-bottom:5.2px!important;font-size:12px!important}input,select{background:#fff!important;color:#171717!important;border:1px solid #25211e!important;border-radius:6.9px!important;padding:5.2px 3.7px!important}button{background:linear-gradient(180deg,#c637e8,#650083)!important;color:white!important;border:1px solid #d9a62d!important;border-radius:7.7px!important;font-size:12px!important;min-height:29.2px!important}#fix{background:linear-gradient(#3fe76a,#008126)!important}#fail{background:linear-gradient(#ff6868,#c40000)!important}#clear{background:linear-gradient(#fff5b6,#efb52e)!important;color:#111!important}.stats{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:3.7px!important;min-height:57.6px!important;scrollbar-width:thin!important}.ball{width:30.1px!important;min-width:30.1px!important;height:30.1px!important;font-size:12.2px!important;flex:0 0 35px!important;border-radius:50%!important;border:1px solid #fff7bc!important;box-shadow:inset 0 4px 6px #ffffff99, inset 0 -4px 5px #0006,0 2px 3px #6c4c1c!important}.ball small{top:31.8px!important;width:34.4px!important;font-size:9px!important;color:#151515!important}.ball span{font-size:12.2px!important}.ball.trend-high{background:radial-gradient(circle at 32% 22%,#a4ffac,#06c331 60%,#006018)!important}.ball.trend-low{background:radial-gradient(circle at 32% 22%,#ffb1a3,#f22 62%,#8c0000)!important}.ball.trend-mid{background:radial-gradient(circle at 32% 22%,#ffeb90,#ed9d12 62%,#a45a00)!important}.chip{border-color:#754b00!important;color:#351400!important;background:#fff4c7!important}p.muted,.muted{font-size:10px!important}.row{gap:3px!important}.row>*{min-width:0!important}#history{display:none!important}#lotobancaFile{max-width:146.2px!important}body>div:last-of-type{background:#fff8cf!important}
+</style><style id="trend-soft-gold-black-final">
+/* Escopo restrito ao iframe do Rastreador. */
+html,body{background:#fff9de!important;color:#1d1b15!important}
+.top{background:linear-gradient(180deg,#3a3a3a 0%,#0b0b0b 70%,#272727 100%)!important;border:1.5px solid #d4a83e!important;border-radius:0 0 12px 12px!important;box-shadow:0 2px 5px #8e7a4d55!important;padding:7.4px 3.7px!important}
+.top strong{color:#f7d87a!important;font-size:16.9px!important;font-style:normal!important;text-shadow:0 1px 1px #000!important}
+.top small{color:#f6e7bd!important;font-size:10px!important}
+.wrap{padding:5.9px 6.7px!important;max-width:516px!important}
+.card{background:linear-gradient(130deg,#fffdf0 0%,#fff4c9 55%,#ffe8a0 100%)!important;border:1.5px solid #4c422b!important;border-radius:14.6px!important;padding:7.4px!important;margin-bottom:6.7px!important;box-shadow:0 2px 5px #9e8a5c66,inset 0 0 0 2px #e5c76e!important}
+h3{background:linear-gradient(#fff5ce,#ffe59a)!important;color:#211b13!important;border:1px solid #c2a353!important;border-radius:12.9px!important;font-size:12px!important;padding:4.4px 3px!important;text-align:center!important;margin-bottom:6.7px!important}
+input,select{background:linear-gradient(#fff,#faf8ef)!important;color:#111!important;border:1px solid #686052!important;border-radius:6.9px!important;padding:5.9px 3.7px!important;font-size:12px!important}
+button,button.secondary{background:linear-gradient(#555,#151515 55%,#292929)!important;color:#f9d773!important;border:1px solid #c7a54d!important;border-radius:8.6px!important;font-size:11px!important;padding:5.9px 3.7px!important;box-shadow:0 2px 4px #6b5d4680!important;text-shadow:none!important}
+#fix{background:linear-gradient(#484848,#111)!important;color:#f5d778!important}
+#fail{background:linear-gradient(#484848,#111)!important;color:#f5d778!important}
+#clear{background:linear-gradient(#fff6d0,#f4d37c)!important;color:#111!important;border-color:#75643d!important}
+.stats{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:3.7px!important;min-height:59.3px!important;padding:4.4px 3px 16.3px!important}
+#stats .ball{width:31px!important;min-width:31px!important;height:31px!important;flex:0 0 36px!important;max-width:31px!important;background:radial-gradient(circle at 31% 22%,var(--trend-highlight,#92e7ba) 0%,var(--trend-main,#177c4b) 57%,var(--trend-shadow,#06462c) 100%)!important;border:1px solid #8d9f78!important;box-shadow:inset 1px 2px 3px #fff6,inset -2px -3px 5px #0005,0 2px 3px #6c624d99!important;font-size:12.2px!important;color:var(--trend-text,#fff)!important;text-shadow:0 1px 1px #0005!important}
+#stats .ball small{top:33.5px!important;width:34.4px!important;left:-2px!important;color:#181818!important;text-shadow:none!important;font-size:9px!important}
+#stats .ball.fixed,#stats .ball.fail{outline:2px solid #bfa65d!important}
+.tag{display:inline-block;background:linear-gradient(#484848,#151515)!important;color:#fff!important;border:1px solid #b79d62!important;border-radius:6px!important;padding:3.7px 5.9px!important;font-size:12px!important}
+.selected{min-height:26.7px!important;gap:3.7px!important;align-items:center!important}
+#fixed .chip,#failed .chip{min-width:25.8px;height:25.8px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%!important;color:#fff!important;font-size:12px!important;font-weight:800!important;box-shadow:inset 0 2px 4px #fff9,inset 0 -4px 6px #0008,0 2px 3px #7a6846!important}
+#fixed .chip{background:radial-gradient(circle at 30% 20%,#b7ffc0,#10b72b 55%,#006817)!important;border:1px solid #278a32!important}
+#failed .chip{background:radial-gradient(circle at 30% 20%,#ffb5b5,#e61b1b 55%,#850000)!important;border:1px solid #b32a2a!important}
+.muted{color:#605746!important;font-size:10px!important}
+/* Ocultar somente o quadro vazio de histórico; manter os dados para os cálculos. */
+.card:has(> #history){display:none!important}
+#lotobancaFile{background:#fff9eb!important;color:#222!important;max-width:146.2px!important}
+body>div:last-of-type{background:#fff9de!important}
+@media(max-width:390px){.wrap{padding:4.4px!important}.card{padding:5.2px!important}.row{gap:3px!important}input,select{padding:5.2px 3px!important}button{padding:5.2px 3px!important;font-size:10px!important}}
+</style><style id="trend-no-border-keep-hd-gradient">
+/* Somente bordas: nao altera o degradê verde calculado por frequência. */
+#stats .ball, #stats .ball.fixed, #stats .ball.fail,
+#stats .ball:hover, #stats .ball:focus,
+#fixed .chip, #failed .chip {
+ border: 0 !important; outline: 0 !important; outline-offset: 0 !important;
+}
+</style><style>main,.wrap{margin-inline:auto}.tabs,.lottery-tabs{justify-content:safe center}.actions,.controls{justify-content:center}</style><style>
+.trend-banner{display:block!important;margin:0!important;padding:0!important;background:#090909!important;border:0!important;line-height:0!important}.trend-banner img{display:block;width:100%;height:auto;max-width:none}
+.trend-draw{padding:8px!important}.trend-nav{display:flex;align-items:center;justify-content:space-between;gap:5px}.trend-nav strong{font-size:16px;color:#16120b;text-align:center}.trend-nav button{width:auto;min-width:83px;padding:8px 7px;background:linear-gradient(#ffe98b,#ffbd12);color:#15120a;border:1px solid #9a7315;border-radius:15px;font-weight:800}.trend-nav button:disabled{opacity:.32;filter:grayscale(.6);pointer-events:none}.trend-balls{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:8px 0}.trend-balls span{width:29px;height:29px;display:grid;place-items:center;border-radius:50%;font-size:12px;font-weight:800;color:white;background:linear-gradient(140deg,#777,#171717);box-shadow:0 2px 2px #777}.trend-date{text-align:center;font-size:12px;color:#54432c}.trend-muted{opacity:.18!important;filter:grayscale(1)!important}
+.trend-result-order{display:grid;grid-template-columns:1fr 1fr;gap:8px}.trend-result-group{min-width:0}.trend-result-group .tag{margin-bottom:3px}#calc:disabled{opacity:.35!important;filter:grayscale(1)}#calc.calc-ready{background:linear-gradient(145deg,#ffe986,#efbd31)!important;color:#352300!important;border-color:#b58b19!important;box-shadow:0 2px 0 #8d6a14,inset 0 1px 0 #fff6c7!important}
+#lotobancaFile,#lotobancaFile+*{display:none!important}
+</style><style id="trend-approved-layout-v3">
+html,body{background:#fff7d5!important}body{font-family:Arial,sans-serif!important}.trend-banner{width:100%!important}.trend-banner img{width:100%!important;height:auto!important;display:block!important}
+.wrap{max-width:none!important;width:100%!important;padding:6px!important}.card{border:2px solid #a17b22!important;border-radius:17px!important;background:linear-gradient(135deg,#fffbe9,#ffeaa2)!important;padding:10px!important;margin-bottom:10px!important;box-shadow:0 2px 4px #9c802f55!important}
+.card h3{font-size:14px!important;text-align:center!important;background:linear-gradient(#fff3b7,#ffdb67)!important;color:#191611!important;border:1px solid #c49d38!important;border-radius:22px!important;padding:9px 5px!important;margin-bottom:9px!important}
+.row{display:flex!important;gap:5px!important;flex-wrap:nowrap!important}.row>select,.row>input{min-width:0!important;flex:1!important;font-size:12px!important;height:39px!important}.row>button{flex:1!important;min-width:0!important;height:39px!important;background:linear-gradient(#393939,#080808)!important;color:#ffd45d!important;border:1px solid #b99742!important}
+.trend-nav{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:4px!important}.trend-nav strong{font-size:18px!important;color:#181818!important;white-space:nowrap!important}.trend-nav button{padding:9px 8px!important;border-radius:13px!important;background:linear-gradient(#ffe987,#f7b900)!important;color:#161616!important}.trend-nav button:disabled{opacity:.35!important;filter:grayscale(.7)!important;pointer-events:none!important}
+.trend-balls{display:flex!important;justify-content:center!important;gap:5px!important;flex-wrap:wrap!important;margin-top:10px!important}.trend-balls span{display:inline-flex!important;justify-content:center!important;align-items:center!important;width:32px!important;height:32px!important;border-radius:50%!important;background:linear-gradient(#c6c6c6,#161616)!important;color:white!important;font-weight:bold!important;box-shadow:0 2px 3px #777!important}
+.stats{display:flex!important;overflow-x:auto!important;flex-wrap:nowrap!important;gap:6px!important;padding:6px 1px!important}.stats .ball{flex:0 0 42px!important;min-width:42px!important}.stats .ball small{font-size:9px!important;white-space:nowrap!important}
+#fixed .chip{background:linear-gradient(#70e777,#008a22)!important;color:#fff!important;border-radius:50%!important}#failed .chip{background:linear-gradient(#ff9b9b,#d40013)!important;color:#fff!important;border-radius:50%!important}.chip.trend-muted{opacity:.18!important;filter:grayscale(1)!important}
+#modeFail,#qtyFail{display:block!important}#lotobancaFile,#lotobancaFile+*{display:none!important}body>div:last-of-type{display:none!important}
+@media(max-width:550px){.card{padding:7px!important}.row{gap:4px!important}.row>select,.row>input{font-size:11px!important;padding:3px!important}.row>button{font-size:11px!important;padding:4px!important}#mode,#modeFail{flex:1.5!important}#qty,#qtyFail{flex:.35!important}.trend-nav strong{font-size:16px!important}.trend-balls span{width:28px!important;height:28px!important}}
+
+/* V71: filtros fixos, campos centralizados e destaque das escolhas */
+.trend-choice{display:flex;flex:1 1 135px;min-width:125px;align-items:center;gap:7px;background:linear-gradient(180deg,#fffbe8,#ffe9a4);border:1px solid #b99538;border-radius:12px;padding:7px 9px;box-sizing:border-box}
+.trend-choice label{font-size:12px;font-weight:900;line-height:1.15;flex:1;color:#262013}
+.trend-choice input{width:49px!important;min-width:49px!important;max-width:49px!important;flex:0 0 49px!important;text-align:center!important;font-weight:900;font-size:18px;border-radius:9px;padding:8px 2px!important;box-sizing:border-box}
+.trend-result-order:not(.trend-labels-swapped) #fixed .chip, .trend-result-order.trend-labels-swapped #failed .chip{background:linear-gradient(160deg,#a1ffae,#1bba5e 50%,#087a36)!important;box-shadow:0 2px 5px #145d3677!important;border:1px solid #42d97b;border-color:#42d97b!important;color:white;font-weight:900}
+.trend-result-order:not(.trend-labels-swapped) #failed .chip, .trend-result-order.trend-labels-swapped #fixed .chip{background:linear-gradient(160deg,#ffa2a2,#e3384b 50%,#9c1029)!important;box-shadow:0 2px 5px #822b3b77!important;border:1px solid #ff7382;border-color:#ff7382!important;color:white;font-weight:900}
+</style><style>
+.row.trend-choice-row{display:grid!important;grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(72px,.78fr);padding-right:5px}
+.trend-choice-row .trend-choice{min-width:0;gap:3px;padding:5px 4px}
+.trend-choice-row .trend-choice label{font-size:clamp(9px,2.8vw,12px)}
+.trend-choice-row .trend-choice input{width:clamp(26px,8vw,40px)!important;min-width:0!important;max-width:40px!important;flex:0 0 clamp(26px,8vw,40px)!important;font-size:14px}
+.trend-choice-row>button{width:100%;white-space:nowrap;text-align:center}
+</style></head><body><header class="trend-banner"><img alt="RASTREADOR DE TENDÊNCIA" src="./turbo-imagens/ec074c6715bf.png"></header><main class="wrap"><section class="card"><h3>Concursos para analisar</h3><div class="row"><select id="lot"><option value="mega">Mega-Sena</option><option value="lf">Lotofácil</option><option value="quina">Quina</option><option value="dia">Dia de Sorte</option><option value="dupla">Dupla Sena</option><option value="loto">Lotomania</option></select><input id="count" type="number" min="1" max="500" value="10" aria-label="Quantidade de concursos"><button id="track">RASTREAR</button></div><p class="muted" id="status">Aguardando resultados da base do aplicativo.</p></section><section class="card trend-draw"><div class="trend-nav"><button id="trendPrev" type="button">← Anterior</button><strong id="trendContest">Concurso —</strong><button id="trendNext" type="button" disabled>Próximo →</button></div><div id="trendBalls" class="trend-balls"></div><div id="trendDate" class="trend-date"></div></section><section class="card"><h3>Frequência das dezenas — mais forte → mais fraca (deslize para ver todas)</h3><div class="stats" id="stats"></div></section><section class="card"><h3>Definir dezenas para fixar ou falhar</h3><div class="row trend-choice-row"><div class="trend-choice"><label for="qty">💚 Mais fortes<br>para fixar</label><input id="qty" type="number" min="1" max="50" value="5" aria-label="Quantidade para fixar"></div><div class="trend-choice"><label for="qtyFail">🔴 Mais fracas<br>para falhar</label><input id="qtyFail" type="number" min="1" max="50" value="5" aria-label="Quantidade para falhar"></div><select id="mode" style="display:none!important;visibility:hidden!important;position:absolute!important;width:0!important;height:0!important;padding:0!important;border:0!important"><option value="strong" selected>Mais fortes (fixar)</option></select><select id="modeFail" style="display:none!important;visibility:hidden!important;position:absolute!important;width:0!important;height:0!important;padding:0!important;border:0!important"><option value="weak" selected>Mais fracas (falhar)</option></select><button id="calc" disabled aria-disabled="true" title="Toque em RASTREAR primeiro">CALCULAR</button></div><p class="muted">Toque nas bolinhas para selecionar manualmente. Verde: fixar. Vermelho: falhar.</p><div class="controls" style="display:none!important"><button id="fix" class="secondary">✓ FIXAR SELECIONADAS</button><button id="fail" class="secondary">✕ FALHAR SELECIONADAS</button></div><p class="tag">Fixas</p><div id="fixed" class="selected"></div><p class="tag">Para falhar</p><div id="failed" class="selected"></div><button id="clear" class="secondary" style="margin-top:7px">LIMPAR SELEÇÃO</button></section><section class="card"><h3>Concursos analisados</h3><div id="history" class="history muted">Nenhum concurso carregado.</div></section></main><script>
+const $=id=>document.getElementById(id);const config={mega:[60,6],lf:[25,15],quina:[80,5],dia:[31,7],dupla:[50,6],loto:[100,50]};let base={},current=[],freq=[],manual=new Set(),fixed=new Set(),failed=new Set(),run=0;
+function clean(r,lot){const max=config[lot][0],pick=config[lot][1];const nums=(r.dezenas||[]).map(v=>Number(v)).filter(v=>Number.isInteger(v)&&v>=0&&v<=max&&(v>0||lot==='loto'));return {concurso:Number(r.concurso),data:r.data||'',horario:r.horario,scheduledAt:r.scheduledAt,dezenas:[...new Set(nums)]};}
+window.addEventListener('message',e=>{if(!e.data||e.data.type!=='THOR_TRACKER_RECORDS'||!config[e.data.lot])return;const lot=e.data.lot;const rows=(e.data.records||[]).map(r=>clean(r,lot)).filter(r=>Number.isFinite(r.concurso)&&r.dezenas.length===(lot==='loto'?20:config[lot][1]));base[lot]=rows.sort(ordenarUltimoResultadoTurbo);if($('lot').value===lot)status();window.dispatchEvent(new CustomEvent('thor-trend-data',{detail:{lot}}));});
+window.addEventListener('message',e=>{if(e.data?.type==='THOR_TRACKER_ERROR'&&!((base[$('lot').value]||[]).length))$('status').textContent=e.data.message});
+function status(){const n=(base[$('lot').value]||[]).length;$('status').textContent=n?n+' concursos disponíveis. Toque em RASTREAR.':'Sem concursos válidos desta loteria na base. Importe os resultados da Lotobanca/Matriz 8.5 no aplicativo.';}
+function number(n){return String(n).padStart(2,'0')}
+function render(){run++;$('stats').scrollLeft=0;const max=config[$('lot').value][0];$('stats').replaceChildren();const sorted=Array.from({length:max},(_,i)=>i+( $('lot').value==='loto'?0:1)).sort((a,b)=>(freq[b]||0)-(freq[a]||0)||a-b);sorted.forEach(n=>{const el=document.createElement('div');el.className='ball '+(freq[n]>=Math.max(1,Math.ceil(current.length*.65))?'trend-high':freq[n]<=Math.floor(current.length*.35)?'trend-low':'trend-mid')+(window.thorTrendAdvanceCheck===true?(failed.has(n)?' fail':''):(fixed.has(n)?' fixed':failed.has(n)?' fail':''));const levels=[...new Set(sorted.map(v=>freq[v]||0))].sort((a,b)=>b-a);const levelIndex=levels.indexOf(freq[n]||0);const portion=levels.length>1?levelIndex/(levels.length-1):0;const light=14+portion*74;const saturation=65-portion*26;const baseColor='hsl(151 '+saturation+'% '+light+'%)';const highlight='hsl(150 '+Math.max(26,saturation-8)+'% '+Math.min(97,light+19)+'%)';const shadow='hsl(153 '+saturation+'% '+Math.max(8,light-15)+'%)';el.style.setProperty('--trend-highlight',highlight);el.style.setProperty('--trend-main',baseColor);el.style.setProperty('--trend-shadow',shadow);el.style.setProperty('--trend-text',portion>.55?'#153927':'#fff');el.innerHTML='<span>'+number(n)+'</span><small>'+(freq[n]||0)+' vezes</small>';el.onclick=()=>{manual.has(n)?manual.delete(n):manual.add(n);el.style.outline=manual.has(n)?'3px solid #e2b941':''};$('stats').append(el)});const chips=(id,items)=>{$(id).replaceChildren();[...items].sort((a,b)=>a-b).forEach(n=>{const x=document.createElement('span');x.className='chip';x.textContent=number(n);$(id).append(x)})};chips('fixed',fixed);chips('failed',failed)}
+const trendChoiceInputs=[...document.querySelectorAll('.trend-choice-row .trend-choice')];const trendResultOrder=document.createElement('div');trendResultOrder.className='trend-result-order';$('calc').style.order='3';$('calc').style.gridColumn='3';const trendFixedGroup=document.createElement('div'),trendFailedGroup=document.createElement('div');trendFixedGroup.className='trend-result-group';trendFailedGroup.className='trend-result-group';const trendFixedLabel=$('fixed').previousElementSibling,trendFailedLabel=$('failed').previousElementSibling;trendFixedGroup.append(trendFixedLabel,$('fixed'));trendFailedGroup.append(trendFailedLabel,$('failed'));trendResultOrder.append(trendFixedGroup,trendFailedGroup);$('clear').before(trendResultOrder);trendChoiceInputs[0].style.order='2';trendChoiceInputs[1].style.order='1';trendFixedGroup.style.order='2';trendFailedGroup.style.order='1'
+$('track').onclick=()=>{if(!window.thorTrendInternalAdvance){$('calc').disabled=true;$('calc').setAttribute('aria-disabled','true');$('calc').classList.remove('calc-ready');window.thorTrendAdvanceCheck=false;}if(!$('count').value.trim()||!Number.isFinite(Number($('count').value))||Number($('count').value)<1){$('status').textContent='Informe uma quantidade válida de concursos.';return;}const lot=$('lot').value,available=(base[lot]||[]).filter(r=>!Number.isFinite(window.thorTrendSelectedContest)||r.concurso<=window.thorTrendSelectedContest),n=Math.max(1,Math.floor(Number($('count').value)));if(available.length<n){$('status').innerHTML='<span class="warning">Existem apenas '+available.length+' concursos completos. Você pediu '+n+'. Importe mais resultados da Lotobanca.</span>';return;}current=available.slice(0,n);freq=Array(config[lot][0]+1).fill(0);current.forEach(r=>r.dezenas.forEach(x=>freq[x]++));manual.clear();fixed.clear();failed.clear();$('history').replaceChildren();current.forEach(r=>{const line=document.createElement('div');line.className='draw';line.innerHTML='<b>#'+r.concurso+'</b><span>'+r.dezenas.map(number).join(' · ')+'</span>';$('history').append(line)});$('status').textContent='Analisados '+n+' concursos, do '+current[current.length-1].concurso+' ao '+current[0].concurso+'.';if(!window.thorTrendInternalAdvance){$('calc').disabled=false;$('calc').setAttribute('aria-disabled','false');$('calc').removeAttribute('title');$('calc').classList.add('calc-ready');}const max=config[lot][0],start=lot==='loto'?0:1;const ordered=Array.from({length:max},(_,i)=>i+start).sort((a,b)=>freq[b]-freq[a]||a-b);const id=++run;$('stats').replaceChildren();$('stats').scrollLeft=0;ordered.forEach((v,i)=>setTimeout(()=>{if(id!==run)return;const ball=document.createElement('div');ball.className='ball '+(freq[v]>=Math.max(1,Math.ceil(current.length*.65))?'trend-high':freq[v]<=Math.floor(current.length*.35)?'trend-low':'trend-mid');const levels=[...new Set(ordered.map(k=>freq[k]||0))].sort((a,b)=>b-a);const levelIndex=levels.indexOf(freq[v]||0);const portion=levels.length>1?levelIndex/(levels.length-1):0;const light=14+portion*74;const saturation=65-portion*26;ball.style.setProperty('--trend-highlight','hsl(150 '+Math.max(26,saturation-8)+'% '+Math.min(97,light+19)+'%)');ball.style.setProperty('--trend-main','hsl(151 '+saturation+'% '+light+'%)');ball.style.setProperty('--trend-shadow','hsl(153 '+saturation+'% '+Math.max(8,light-15)+'%)');ball.style.setProperty('--trend-text',portion>.55?'#153927':'#fff');ball.innerHTML='<span>'+number(v)+'</span><small>'+freq[v]+' vezes</small>';ball.onclick=()=>{manual.has(v)?manual.delete(v):manual.add(v);ball.style.outline=manual.has(v)?'3px solid #e2b941':''};$('stats').append(ball)},i*35));};
+
+function trendScores(){
+ const lot=$('lot').value,max=config[lot][0],start=lot==='loto'?0:1;
+ const n=current.length,recentN=Math.max(2,Math.ceil(n/3)),olderN=Math.max(1,n-recentN);
+ return Array.from({length:max},(_,i)=>i+start).map(num=>{
+  const hits=current.map(r=>r.dezenas.includes(num)?1:0);
+  const total=hits.reduce((a,b)=>a+b,0), recent=hits.slice(0,recentN).reduce((a,b)=>a+b,0);
+  const older=hits.slice(recentN).reduce((a,b)=>a+b,0);
+  const rate=total/n, recentRate=recent/recentN, olderRate=older/olderN;
+  const trend=recentRate-olderRate;
+  const half=Math.max(1,Math.floor(n/2));
+  const early=hits.slice(0,half).reduce((a,b)=>a+b,0)/half;
+  const late=hits.slice(half).reduce((a,b)=>a+b,0)/Math.max(1,n-half);
+  const balance=1-Math.min(1,Math.abs(early-late));
+  const gap=hits.indexOf(1)===-1?n:hits.indexOf(1);
+  const recentWeight=.40*rate+.32*recentRate+.18*trend+.10*balance;
+  return {num,total,recentRate,trend,gap,score:recentWeight};
+ });
+}
+function trendPicks(weak,q){
+ const ranked=trendScores().sort((a,b)=>weak?(a.score-b.score||b.gap-a.gap||a.num-b.num):(b.score-a.score||a.gap-b.gap||a.num-b.num));
+ const chosen=[];
+ // Do not blindly take first/last frequency positions: weigh recent performance,
+ // momentum and consistency, and avoid a concentration of consecutive numbers.
+ const pool=ranked.slice(0,Math.min(ranked.length,Math.max(q*4,12)));
+ while(chosen.length<q&&pool.length){
+  let best=0,bestValue=-Infinity;
+  pool.forEach((x,i)=>{
+   const neighbors=chosen.reduce((a,y)=>a+(Math.abs(x.num-y.num)===1?1:0),0);
+   const score=(weak?-x.score:x.score)-neighbors*.055;
+   if(score>bestValue){bestValue=score;best=i;}
+  });
+  chosen.push(pool.splice(best,1)[0].num);
+ }
+ return chosen;
+}
+
+$('calc').onclick=()=>{
+ if($('calc').disabled||!current.length){$('status').textContent='Primeiro toque em RASTREAR com concursos carregados.';return;}
+ window.thorTrendAdvanceCheck=false;
+ $('track').click();
+ if(!current.length){$('status').textContent='Primeiro toque em RASTREAR com concursos carregados.';return;}
+ const lot=$('lot').value,max=config[lot][0];
+ const qFix=Math.min(max,Math.max(1,Number($('qty').value)||5));
+ const qFail=Math.min(max,Math.max(1,Number($('qtyFail').value)||5));
+ const fixWeak=$('mode').value==='weak',failWeak=$('modeFail').value==='weak';
+ const first=trendPicks(fixWeak,qFix),second=trendPicks(failWeak,Math.min(max,qFail+qFix));
+ fixed.clear();failed.clear();
+ first.forEach(n=>fixed.add(n));
+ second.filter(n=>!fixed.has(n)).slice(0,qFail).forEach(n=>failed.add(n));
+ if(failed.size<qFail){trendPicks(failWeak,max).forEach(n=>{if(failed.size<qFail&&!fixed.has(n))failed.add(n)})}
+ render();
+ const headingWasFixed=trendFixedLabel.textContent.trim()==='Fixas';
+ trendFixedLabel.textContent=headingWasFixed?'Para falhar':'Fixas';
+ trendFailedLabel.textContent=headingWasFixed?'Fixas':'Para falhar';
+ trendResultOrder.classList.toggle('trend-labels-swapped', headingWasFixed);
+};
+$('fix').onclick=()=>{manual.forEach(n=>{fixed.add(n);failed.delete(n)});manual.clear();render()};$('fail').onclick=()=>{manual.forEach(n=>{failed.add(n);fixed.delete(n)});manual.clear();render()};$('clear').onclick=()=>{manual.clear();fixed.clear();failed.clear();render()};$('lot').onchange=()=>{run++;current=[];freq=[];manual.clear();fixed.clear();failed.clear();$('calc').disabled=true;$('calc').setAttribute('aria-disabled','true');$('calc').classList.remove('calc-ready');$('stats').replaceChildren();$('history').textContent='Toque em RASTREAR.';status()};
+// Exclusivo do Rastreador: ao editar a quantidade de concursos, invalidar
+// imediatamente a análise e esconder as dezenas até uma nova ação explícita.
+$('count').addEventListener('input',()=>{
+ run++;current=[];freq=[];manual.clear();fixed.clear();failed.clear();$('calc').disabled=true;$('calc').setAttribute('aria-disabled','true');$('calc').classList.remove('calc-ready');
+ $('stats').replaceChildren();$('fixed').replaceChildren();$('failed').replaceChildren();
+ $('history').textContent='Toque em RASTREAR.';
+ const value=$('count').value.trim();
+ $('status').textContent=value?'Quantidade alterada. Toque em RASTREAR para analisar os concursos.':'Informe a quantidade de concursos e toque em RASTREAR.';
+});
+status();
+
+function thorNormalizeRows(input){
+ const all=[];const seen=new Set();
+ function visit(obj,depth,lotHint){if(depth>8||!obj)return;
+  if(Array.isArray(obj)){for(const x of obj)visit(x,depth+1,lotHint);return;}
+  if(typeof obj!=='object')return;
+  const lot=obj.modalidade||obj.loteria||obj.tipo||obj.jogo||lotHint||'';
+  const numbers=obj.dezenas||obj.listaDezenas||obj.numeros||obj.numerosSorteados||obj.dezenasSorteadas||obj.resultado;
+  const concurso=obj.concurso||obj.numeroConcurso||obj.numero||obj.idConcurso;
+  if(concurso&&numbers){const k=String(lot)+':'+String(concurso);if(!seen.has(k)){seen.add(k);all.push({modalidade:lot,concurso,data:obj.data||obj.dataApuracao||'',horario:obj.horario,scheduledAt:obj.scheduledAt,dezenas:numbers})}return;}
+  for(const [key,val] of Object.entries(obj))if(val&&typeof val==='object')visit(val,depth+1,lot||key);
+ }
+ visit(input,0,'');return all;
+}
+function thorImportRecords(raw){
+ const alias={mega:['mega','megasena'],lf:['lf','lotofacil'],quina:['quina'],dia:['dia','diadesorte'],dupla:['dupla','duplasena'],loto:['loto','lotomania']};
+ const normalized=thorNormalizeRows(raw);let count=0;
+ for(const [lot,terms] of Object.entries(alias)){
+  const records=normalized.filter(r=>terms.some(t=>String(r.modalidade).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'').includes(t)))
+   .map(r=>({concurso:r.concurso,data:r.data,horario:r.horario,scheduledAt:r.scheduledAt,dezenas:Array.isArray(r.dezenas)?r.dezenas:typeof r.dezenas==='string'?r.dezenas.match(/\d+/g)||[]:[]}));
+  if(records.length){count+=records.length;window.dispatchEvent(new MessageEvent('message',{data:{type:'THOR_TRACKER_RECORDS',lot,records}}));}
+ }
+ return count;
+}
+try{const saved=localStorage.getItem('thor_tracker_lotobanca_import');if(saved)thorImportRecords(JSON.parse(saved));}catch(e){}
+document.addEventListener('DOMContentLoaded',()=>{$('lotobancaFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const raw=JSON.parse(await f.text());const count=thorImportRecords(raw);if(count){try{localStorage.setItem('thor_tracker_lotobanca_import',JSON.stringify(raw))}catch(e){}status();$('status').textContent=count+' registros da Lotobanca recebidos. Selecione a loteria e toque em RASTREAR.';}else $('status').textContent='Não encontrei concursos reconhecidos nesse JSON. Confira o arquivo da Lotobanca.';}catch(err){$('status').textContent='Não foi possível ler o JSON: '+err.message;}});});
+
+(function(){
+ let selected=null,full=[];
+ const lotEl=document.getElementById('lot'),countEl=document.getElementById('count');
+ const prev=document.getElementById('trendPrev'),next=document.getElementById('trendNext');
+ const contest=document.getElementById('trendContest'),balls=document.getElementById('trendBalls'),date=document.getElementById('trendDate');
+ function rows(){return base[lotEl.value]||[]}
+ function dimCalcUntilTrack(){const b=document.getElementById('calc');b.disabled=true;b.setAttribute('aria-disabled','true');b.classList.remove('calc-ready');b.title='Toque em RASTREAR para liberar';}
+ function paint(){
+  const arr=rows();if(!arr.length){selected=null;contest.textContent='Concurso —';balls.replaceChildren();date.textContent='Aguardando resultados';prev.disabled=next.disabled=true;return}
+  if(selected===null||!arr.some(x=>x.concurso===selected))selected=arr[0].concurso;
+  const idx=arr.findIndex(x=>x.concurso===selected),draw=arr[idx];
+  window.thorTrendSelectedContest=selected;
+  contest.textContent='Concurso Nº '+draw.concurso;date.textContent=thorContestDate(draw);
+  balls.replaceChildren();draw.dezenas.forEach(n=>{const el=document.createElement('span');el.textContent=String(n).padStart(2,'0');balls.appendChild(el)});
+  prev.disabled=idx===arr.length-1;next.disabled=idx===0;
+  const apply=()=>{for(const id of ['fixed','failed'])document.querySelectorAll('#'+id+' .chip').forEach(chip=>{const n=Number(chip.textContent);chip.classList.toggle('trend-muted',window.thorTrendAdvanceCheck===true&&!draw.dezenas.includes(n))})};
+  apply();
+ }
+ function analyze(){const arr=rows(),idx=arr.findIndex(x=>x.concurso===selected);if(idx<0)return;
+  const original=base[lotEl.value];base[lotEl.value]=original.slice(idx);
+  const n=Math.min(Math.max(1,Number(countEl.value)||10),base[lotEl.value].length);
+  countEl.value=n;
+  const savedFixed=new Set(fixed),savedFailed=new Set(failed);
+  try{window.thorTrendInternalAdvance=true;document.getElementById('track').click();fixed.clear();failed.clear();savedFixed.forEach(v=>fixed.add(v));savedFailed.forEach(v=>failed.add(v));render()}finally{window.thorTrendInternalAdvance=false;base[lotEl.value]=original}
+  paint();
+ }
+ prev.addEventListener('click',()=>{const arr=rows(),idx=arr.findIndex(x=>x.concurso===selected);if(idx>=0&&idx<arr.length-1){window.thorTrendAdvanceCheck=false;dimCalcUntilTrack();manual.clear();fixed.clear();failed.clear();selected=arr[idx+1].concurso;analyze()}});
+ next.addEventListener('click',()=>{const arr=rows(),idx=arr.findIndex(x=>x.concurso===selected);if(idx>0){window.thorTrendAdvanceCheck=true;dimCalcUntilTrack();selected=arr[idx-1].concurso;analyze()}});
+ lotEl.addEventListener('change',()=>{selected=null;window.thorTrendAdvanceCheck=false;setTimeout(paint,0)});
+ window.addEventListener('thor-trend-data',e=>{if(e.detail.lot===lotEl.value){selected=null;window.thorTrendAdvanceCheck=false;paint()}});
+ window.addEventListener('message',e=>{if(e.data?.type==='THOR_TRACKER_SELECT'&&config[e.data.lot]){lotEl.value=e.data.lot;selected=null;window.thorTrendAdvanceCheck=false;paint()}});
+ document.getElementById('track').addEventListener('click',()=>setTimeout(paint,0));
+ const observer=new MutationObserver(()=>{const arr=rows();if(arr.length&&selected===null)paint();else if(arr.length){const draw=arr.find(x=>x.concurso===selected);if(draw){for(const id of ['fixed','failed'])document.querySelectorAll('#'+id+' .chip').forEach(chip=>chip.classList.toggle('trend-muted',window.thorTrendAdvanceCheck===true&&!draw.dezenas.includes(Number(chip.textContent))))}}});
+ observer.observe(document.getElementById('fixed'),{childList:true});observer.observe(document.getElementById('failed'),{childList:true});
+ setInterval(()=>{if(rows().length&&selected===null)paint()},1200);paint();
+})();
+</script>
+<div style="padding:4px 9px 9px;display:flex;align-items:center;gap:7px"><label for="lotobancaFile" style="font-size:12px;font-weight:bold;color:#55217b">Importar base Lotobanca:</label><input id="lotobancaFile" type="file" accept=".json,application/json" style="max-width:180px;font-size:11px"></div>
+</body></html>

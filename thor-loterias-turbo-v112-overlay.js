@@ -1,5 +1,5 @@
 (function(){
-  const src='./Thor-Turbo.html?v=thor-turbo-v452-estimativa-suavizada';
+  const src='./Thor-Turbo.html?v=thor-turbo-v454';
   let layer,frame,opened=false,loaded=false;
 
   function show(){
@@ -64,6 +64,9 @@
   });
 
   if(typeof thorPrepararTelaEmSegundoPlano==='function'){
-    thorPrepararTelaEmSegundoPlano(prepare,2800);
+    thorPrepararTelaEmSegundoPlano(prepare,150,900);
+    const atalho=document.getElementById('btnLoteriasTurboBreve');
+    atalho?.addEventListener('pointerdown',prepare,{once:true,passive:true});
+    atalho?.addEventListener('focus',prepare,{once:true});
   }
 })();

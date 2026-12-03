@@ -1,10 +1,11 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v453-resultados-oficiais';
-const HOME_BUILD='Versão V453 ·';
+const CACHE_NAME='thor-loterias-v454-abertura-turbo';
+const HOME_BUILD='Versão V454 ·';
+const TURBO_TELAS=['Thor-Turbo.html','turbo-rastreador.html','turbo-palpites.html','turbo-linhas-colunas.html','turbo-desdobrador.html','turbo-falhas-pro.html','turbo-falhas-intervalo.html','turbo-falhas-unidades.html'];
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
-const CORE=['./quentes-falhas-topo-v324.png','./falhas-banner-20261027.png','./combinacoes-topo-v229.png','./','./index.html','./index-core-thor7.html','./app-main.html','./tendencia-alta-queda-v389.css','./manifest.json','./icon-192.png','./thor-home-topo-v408.webp','./thor-home-topo-v409-mobile.webp','./cadastros-liberados.json'];
+const CORE=['./Thor-Turbo.html','./turbo-imagens/8895c8a36c92.webp','./turbo-imagens/80d7d4f4f64e.webp','./quentes-falhas-topo-v324.png','./falhas-banner-20261027.png','./combinacoes-topo-v229.png','./','./index.html','./index-core-thor7.html','./app-main.html','./tendencia-alta-queda-v389.css','./manifest.json','./icon-192.png','./thor-home-topo-v408.webp','./thor-home-topo-v409-mobile.webp','./cadastros-liberados.json'];
 const PALPITES_CARD='<button class="home-feature-card" style="--fc:#d41948" data-home-target="btnTendenciaAtalho"><span class="hfc-icon">◎</span><span><strong>Palpites</strong><small>Sugestões inteligentes</small></span></button>';
 const CALC_CARD='<button class="home-feature-card" style="--fc:#e98a00" data-home-target="btnSimularAtalho"><span class="hfc-icon">▤</span><span><strong>Calculadora</strong><small>Probabilidades e estimativas</small></span></button>';
 const ESCOLHA_CARD='<button class="home-feature-card" id="btnEscolhaPraMim" style="--fc:#18a96b" type="button"><span class="hfc-icon">★</span><span><strong>Escolha pra mim</strong><small>Sugestão automática</small></span></button>';
@@ -60,7 +61,7 @@ self.addEventListener('install',event=>{
       try{
         const req=new Request(url+(url.includes('?')?'&':'?')+'_refresh=thor7-v149-auto',{cache:'no-store'});
         const res=await respostaAtualizada(req);
-        if(res&&res.ok) await cache.put(url,res.clone());
+        if(res&&res.ok) await cache.put(url.startsWith('./turbo-imagens/')?'./'+url.split('/').pop():url,res.clone());
       }catch(_){}
     }));
   })());
@@ -129,7 +130,7 @@ self.addEventListener('fetch',event=>{
 
 
   // Falhas Pro: entrega o HTML em cache imediatamente e renova em segundo plano.
-  if(u.pathname.endsWith('/falhas-pro.html')){
+  if(u.pathname.endsWith('/falhas-pro.html')||TURBO_TELAS.includes(u.pathname.split('/').pop())){
     const fpKey=chaveCache(req),fpCache=caches.open(CACHE_NAME),fpSaved=fpCache.then(cache=>cache.match(fpKey));
     event.waitUntil(fpSaved.then(saved=>saved?atualizarEmSegundoPlano(req,fpKey):null).catch(()=>{}));
     event.respondWith((async()=>{const saved=await fpSaved;if(saved)return saved;try{const fresh=await respostaAtualizada(new Request(req.url,{cache:'no-store',credentials:req.credentials,headers:req.headers}));if(fresh&&fresh.ok)await (await fpCache).put(fpKey,fresh.clone());return fresh}catch(_){return await offlineFallback(req)||Response.error()}})());

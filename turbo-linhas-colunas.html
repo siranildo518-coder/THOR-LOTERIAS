@@ -1,0 +1,962 @@
+<!doctype html><html lang="pt-BR"><style id="thor-touch-controls">
+html, body { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none; }
+input, textarea, [contenteditable]:not([contenteditable="false"]) { -webkit-user-select: text !important; user-select: text !important; -webkit-touch-callout: default; }
+img { -webkit-user-drag: none; }
+</style>
+<script>
+function thorContestTime(row){
+ const date=String(row.data||row.date||row.dataApuracao||'');
+ const clock=String(row.horario??row.hora??'').trim();
+ const match=clock.match(/^([01]?\d|2[0-3])(?:[:h]([0-5]\d))?(?::[0-5]\d)?(?:\s*(?:h|hrs|horas))?$/i)
+  ||date.match(/(?:\s|T)([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?(?:\s*(?:h|hrs|horas))?$/i);
+ if(match)return match[1].padStart(2,'0')+':'+(match[2]||'00')+' Horas';
+ const timestamp=row.scheduledAt||row.at||(/T.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(date)?date:'');
+ const instant=new Date(timestamp);
+ if(!Number.isFinite(instant.getTime()))return '';
+ return new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(instant)+' Horas';
+}
+function thorContestDate(row){
+ const date=String(row.data||row.date||row.dataApuracao||'').replace(/(?:\s*•)?(?:\s+|T)\d{1,2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2}|\s*(?:h|hrs|horas))?$/i,'');
+ return [date,thorContestTime(row)].filter(Boolean).join(' • ');
+}
+</script><script>
+document.addEventListener('contextmenu', function (event) {
+ const target = event.target;
+ if (target instanceof Element && target.closest('textarea,input:not([type="button"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),[contenteditable]:not([contenteditable="false"])')) return;
+ event.preventDefault();
+}, true);
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>THOR FALHAS PRO • MATRIZ 8.5</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f7;color:#17283d;font:14px system-ui}header{position:sticky;top:0;z-index:3;background:linear-gradient(135deg,#101e34,#244d74);color:white;padding:10.4px 8.9px 7.4px}header strong{font-size:17.9px;letter-spacing:1px}header small{display:block;color:#b9cee4;margin:3px 0 7.4px}.tabs{display:flex;gap:3.7px;overflow:auto}.tabs button{white-space:nowrap;background:#ffffff17;color:white;border-color:#ffffff22}.tabs .active{background:var(--color);border-color:white}main{max-width:584.8px;margin:auto;padding:8.9px}.card{background:white;border:1px solid #d9e2ed;border-radius:12px;padding:10.4px;margin-bottom:8.9px}h2{font-size:14.1px;margin:0 0 7.4px}.row{display:flex;gap:5.9px;align-items:center}.row>*{flex:1}button,input,select,textarea{font:inherit;border:1px solid #c8d4e2;border-radius:6.9px;padding:7.4px;min-width:0}button{cursor:pointer;background:#f1f5fa;font-weight:650;transition:transform .12s}button:active{transform:translateY(2px)}button:disabled{opacity:.5;cursor:default}.primary{background:linear-gradient(#2d80bb,#14517e);color:white;border:1px solid #104164;box-shadow:0 3px 0 #103a5c}.red{color:#bb3545;background:#fff1f3}label{display:block;font-size:12px;color:#53667e;margin:7.4px 0 3.7px}input,select{width:100%}.grid{display:grid;gap:3.7px}.ball{padding:0;aspect-ratio:1;border-radius:7.7px;background:linear-gradient(135deg,#f3f7fc,#dce6f3);display:flex;align-items:center;justify-content:center;position:relative;border:1px solid #c7d6e8;font-weight:700}.ball.sel{background:linear-gradient(135deg,#ec6a77,#a52942);color:white;border-color:#9a2940}.ball.hit{opacity:.55;background:#365d86;color:white}.ball.good{background:#d7f4e3;border:2px solid #229663;color:#125c3a}.ball span{position:absolute;bottom:1px;font-size:8px;font-weight:400}.balls{display:flex;flex-wrap:wrap;gap:3px;margin-top:7.4px}.balls b{background:var(--color);color:white;padding:3.7px;border-radius:50%;min-width:23.2px;text-align:center;font-size:12px}.note{font-size:12px;color:#5d7087;line-height:1.5}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:5.9px}.metric{background:#f0f5fb;padding:8.9px;border-radius:7.7px}.metric strong{display:block;font-size:21.6px;color:#205d91}.tag{font-size:12px;color:#277250}.hidden{display:none}textarea{width:100%;height:103.2px}progress{width:100%;height:5.2px}footer{text-align:center;color:#667b93;font-size:11px;padding:7.4px}summary{cursor:pointer;font-weight:600}.spin{animation:spin 1s linear infinite;display:inline-block}@keyframes spin{to{transform:rotate(360deg)}}#msg{margin:5.9px 0;color:#45617e;font-size:12px}.legend{display:flex;gap:8.9px;font-size:11px;margin:7.4px 0}.legend i{display:inline-block;width:7.7px;height:7.7px;border-radius:3px;margin-right:3px}a{color:#286a9e}
+
+body{font-size:12px}header{padding:5.9px 6.7px 5.2px}header strong{font-size:15px}header small{font-size:10px;margin:2px 0 4.4px}.tabs{gap:3px}.tabs button{font-size:11px;padding:4.4px 5.9px}main{max-width:455.8px;padding:5.2px}.card{padding:6.7px;margin-bottom:5.2px;border-radius:8.6px}h2{font-size:12.2px;margin-bottom:4.4px}.row{gap:3.7px}button,input,select{padding:5.2px;border-radius:5.2px;font-size:12px}label{font-size:11px;margin:4.4px 0 3px}.note{font-size:11px;line-height:1.35;margin:4.4px 0}.grid{gap:3px;max-width:266.6px;margin:auto}.ball{border-radius:5.2px;font-size:12px}.ball span{font-size:7px}.ball.hit{opacity:1;background:#c13c4c;color:white;border:2px solid #8f2538}.ball.good{border-width:1px}.ball.drawn{background:#426e96;color:white}.balls{gap:3px;margin-top:4.4px}.balls b{font-size:10px;min-width:18.1px;padding:3px}.metric{padding:5.9px;border-radius:5.2px;font-size:10px}.metric strong{font-size:16.9px}.metrics{gap:3.7px}.legend{font-size:10px;gap:5.9px;margin:5.2px 0}#selection{line-height:1.5}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:11px;margin-top:5.2px}td,th{padding:3.7px 3px;border-bottom:1px solid #e1e7ef;text-align:center}th{background:#f0f5fa}.errorText{color:#b42a41}.goodText{color:#19724d}#currentcheck{padding:5.2px;background:#f3f6fb;border-radius:5.2px;margin-top:4.4px}
+
+:root{--color:#853eab}body{background:radial-gradient(ellipse at top,#e3edf8 0,#f3f6fa 65%);color:#20334b}header{background:linear-gradient(115deg,#0c1d34,#1a3f63 65%,#294f71);padding:8.9px 8.1px 6.7px;border-bottom:1px solid #8cabcb;box-shadow:0 3px 10px #17344d12}header strong{font-size:16.9px;letter-spacing:1.2px;display:flex;align-items:center;gap:5.9px}header strong:before{content:'✦';display:inline-grid;place-items:center;width:24.9px;height:24.9px;border:1px solid #a6c5e865;border-radius:6.9px;color:#d9ecff;background:linear-gradient(145deg,#ffffff22,#ffffff05);font-size:20.7px}header small{margin:3px 0 6.7px 27.4px;color:#c1d4e8;font-size:10px;letter-spacing:1px}.tabs{gap:3.7px;padding-bottom:3px}.tabs button{border-radius:6px;background:linear-gradient(#ffffff18,#ffffff07);padding:5.2px 7.4px;border:1px solid #afc8e43d;font-size:11px}.tabs button:nth-child(1){--tab:#853eab}.tabs button:nth-child(2){--tab:#23865e}.tabs button:nth-child(3){--tab:#34529e}.tabs button:nth-child(4){--tab:#cf742d}.tabs button:nth-child(5){--tab:#a53644}.tabs button:nth-child(6){--tab:#bb921b}.tabs .active{background:linear-gradient(135deg,var(--tab),var(--tab));border:1px solid #ffffffb3;box-shadow:inset 0 1px 0 #ffffff55;transform:scale(1.025)}main{padding:7.4px;max-width:455.8px}.card{padding:8.1px;margin-bottom:6.7px;border-radius:11.2px;border:1px solid #d0ddeb;box-shadow:0 2px 5px #26496b04}h2{font-size:12.2px;letter-spacing:.2px;display:flex;align-items:center;gap:4.4px}h2:before{content:'';width:3px;height:11.2px;border-radius:3px;background:var(--color);display:inline-block}input,select,textarea{background:#f6f9fd;border-color:#cbd9e7;color:#20334b}input:focus,select:focus,textarea:focus{outline:2px solid #4887b848;outline-offset:1px}label{font-size:10px;font-weight:650;color:#667b92}.primary{background:linear-gradient(160deg,#3c8bc0,#174d77);border-color:#1d537d;box-shadow:0 2px 0 #123b5a,inset 0 1px 0 #b7e3ff66;border-radius:6.9px}.red{color:#ae3047;background:linear-gradient(#fff5f7,#ffe8ed);border-color:#efc7d1;box-shadow:0 2px 0 #ecc4ce}button{border-radius:6.9px}button:active{transform:translateY(2px);box-shadow:none}.grid{max-width:266.6px;gap:3px;background:#f7fafd;padding:5.2px;border:1px solid #e0e8f1;border-radius:9.5px}.ball{border:1px solid #d2deeb;background:linear-gradient(145deg,#fff,#e8eff8);border-radius:6px;color:#53697f;font-size:12px;font-weight:700}.ball.sel{background:linear-gradient(145deg,#ed6578,#aa354e);border:1px solid #ad344d;color:white;box-shadow:inset 0 1px 0 #ffc5ce77}.ball.good{background:linear-gradient(145deg,#e4f9eb,#bce7cd);border:1px solid #4aa375;color:#17613b;box-shadow:inset 0 1px 0 #fff}.ball.hit{background:linear-gradient(145deg,#dc6271,#a62d44);border:1px solid #a82c43;color:white}.ball span{font-size:7px;bottom:2px}.legend{justify-content:center;color:#698096;font-size:9px}#selection{padding:5.2px;border-radius:6px;background:#f5f8fc;font-size:11px;color:#45607b}#currentcheck{background:linear-gradient(120deg,#edf5fb,#f7fafc);border:1px solid #dde8f3;line-height:1.6}.metric{background:linear-gradient(135deg,#f2f7fc,#e8f0f9);border:1px solid #dae5f1;padding:7.4px;border-radius:7.7px;color:#58718b}.metric strong{font-size:18.8px;color:#275e87;letter-spacing:-.5px}.metric strong.errorText{color:#b63c52}.tag{padding:5.2px 5.9px;background:#edf7f2;border:1px solid #d4eade;border-radius:6px;font-size:10px}summary{font-size:11px;color:#355b7d;padding:3px 0}th{background:#edf3f9;color:#4a6783;font-size:10px}td{font-size:10px}footer{font-size:9px;line-height:1.6;color:#7d91a7;padding:4.4px 0 11.1px}#msg{font-size:10px;line-height:1.5}.note{color:#73869b;font-size:10px}#base{text-align:center;font-size:14.1px;font-weight:750;background:#eef4fb;color:#254d75}#prev,#next{flex:0 0 40px;color:#315e85;background:#edf4fb;font-size:16.9px;padding:3px}.spin{color:#d6efff}@media(prefers-reduced-motion:reduce){*{transition:none}.spin{animation:none}}
+
+body{background:repeating-linear-gradient(0deg,#bfc3c6 0px,#c9cdcf 1px,#c3c7ca 2px,#d0d3d5 3px);color:#0d1c2c}header{background:repeating-linear-gradient(0deg,#112b42 0px,#16334d 1px,#132f47 2px);border-bottom:2px solid #71889b;box-shadow:inset 0 1px 0 #abc4d7;padding:7.4px 7.4px 6.7px}header strong{justify-content:center;font-size:19.7px;letter-spacing:1px;color:#e3e7eb;text-shadow:0 1px 0 #fff,0 2px 2px #000;font-weight:800}header strong:before{content:'✦';border:0;background:none;box-shadow:none;color:#d6e0e9;font-size:27.3px;width:27.5px}header strong span{font-weight:800!important}header small{text-align:center;margin:3.7px 0 5.9px;color:#d2dce5;letter-spacing:.6px}.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5.2px;overflow:visible;padding:2px 0}.tabs button,.tabs button.active{color:white;background:repeating-linear-gradient(0deg,#ffffff09 0px,#00000008 1px,#ffffff04 2px),linear-gradient(160deg,color-mix(in srgb,var(--tab) 80%,white),var(--tab) 48%,color-mix(in srgb,var(--tab) 50%,black));border:1px solid #eef3f9;border-radius:5.2px;padding:5.9px 2px;font-size:12px;box-shadow:0 0 0 1px #243343,inset 0 0 0 2px #ffffff33,0 2px 2px #0003;text-shadow:0 1px 1px #0007;transform:none}.tabs .active{outline:2px solid #f4e5a3;outline-offset:1px}main{padding:7.4px;max-width:481.6px}.card{background:repeating-linear-gradient(0deg,#ffffff18 0px,#00000003 1px,#ffffff0a 2px),linear-gradient(135deg,#dce0e2,#aeb5bc 55%,#d1d5d8);border:1px solid #f5f7f8;border-radius:7.7px;box-shadow:0 0 0 1px #657482,inset 0 0 0 2px #ffffff3d,0 2px 3px #0002;padding:7.4px;margin-bottom:7.4px}h2{color:#112338;font-size:13.2px;text-shadow:0 1px 0 #fff8}h2:before{display:none}label{color:#0b1b2c;font-size:11px;text-shadow:0 1px 0 #fff7;font-weight:700}input,select,textarea{background:repeating-linear-gradient(0deg,#ffffff12 0px,#00000003 1px,#ffffff04 2px),linear-gradient(135deg,#f1f3f4,#c1c8ce);border:1px solid #7c8790;border-radius:4.3px;box-shadow:inset 0 1px 2px #53616f38,0 1px 0 #fff;font-weight:650;color:#102135;padding:5.9px}.primary{background:repeating-linear-gradient(0deg,#ffffff0b 0px,#00000008 1px,#ffffff04 2px),linear-gradient(155deg,#267dc1,#0c498d 48%,#052c56);border:1px solid #e0f1ff;box-shadow:0 0 0 1px #194163,inset 0 0 0 2px #ffffff30,0 3px 0 #17384e;color:#fff;text-shadow:0 1px 1px #00142a;font-weight:750}.red{background:repeating-linear-gradient(0deg,#ffffff0b 0px,#00000008 1px,#ffffff04 2px),linear-gradient(155deg,#d75459,#a51828 48%,#670c1a);border:1px solid #ffe9ec;box-shadow:0 0 0 1px #682130,inset 0 0 0 2px #ffffff30,0 3px 0 #65202d;color:white;text-shadow:0 1px 1px #400009}.primary,.red{padding:7.4px 4.4px;font-size:12.2px;border-radius:6px}button{background:linear-gradient(140deg,#f1f4f6,#b1bbc5);border-color:#788793;color:#14283c;box-shadow:inset 0 1px 0 #fff}#base{background:linear-gradient(140deg,#f2f4f5,#b5c0ca);border:1px solid #65788b;font-size:16.9px;color:#102337;text-shadow:0 1px 0 white}#prev,#next{background:linear-gradient(140deg,#f5f7f8,#a9b5bf);border-color:#758491;color:#10263b;flex-basis:31.8px;font-size:19.7px}#status{color:#34495d}.note,#msg{color:#344b5e}.legend{color:#2b4054;font-size:10px}.grid{max-width:100%;background:transparent;border:0;padding:2px;gap:4.4px}.ball{background:repeating-linear-gradient(0deg,#ffffff18 0px,#00000003 1px,#ffffff09 2px),linear-gradient(135deg,#f1f3f4,#a6b0b9 55%,#d3d8dc);border:1px solid #fafbfc;border-radius:6px;color:#102337;box-shadow:0 0 0 1px #7a8792,inset 0 0 0 2px #ffffff42;text-shadow:0 1px 0 #fff9;font-size:clamp(11px,3.8vw,16.9px);font-weight:750}.ball.sel{background:repeating-linear-gradient(0deg,#ffffff0b 0px,#00000005 1px,#ffffff03 2px),linear-gradient(135deg,#329458,#087332 50%,#034b22);border:1px solid #d8ffe5;color:white;box-shadow:0 0 0 1px #174f2d,inset 0 0 0 2px #ffffff40;text-shadow:0 1px 1px #013a17}.ball.good{background:repeating-linear-gradient(0deg,#ffffff0b 0px,#00000005 1px,#ffffff03 2px),linear-gradient(135deg,#329458,#087332 50%,#034b22);border:1px solid #d8ffe5;color:white;box-shadow:0 0 0 1px #174f2d,inset 0 0 0 2px #ffffff40;text-shadow:0 1px 1px #013a17}.ball.hit{background:linear-gradient(135deg,#cd5460,#a1263b,#631326);border:1px solid #ffd6de;color:white;box-shadow:0 0 0 1px #702039,inset 0 0 0 2px #ffffff30;text-shadow:0 1px 1px #530c1c}.ball span{bottom:3px;font-size:clamp(7px,2vw,10px);font-weight:500}#importer{margin-top:5.9px}.ball{padding-bottom:3.7px}button:active{transform:translateY(2px);filter:brightness(.92)}
+
+header{position:relative;padding:5.9px 8.9px 7.4px;background:repeating-linear-gradient(0deg,#ffffff04 0,#00000009 1px,transparent 2px),linear-gradient(105deg,#071626,#213b53 48%,#091b2c);border-bottom:1px solid #7d93a7}header strong{font-family:Arial,sans-serif;font-size:clamp(17.9px,5.7vw,27.3px);letter-spacing:.7px;background:linear-gradient(#fff,#c4cbd3 40%,#89939e 51%,#edf0f3 65%,#a5b0bc);background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:0 1px 1px #ffffff27}header strong:before{content:'✦';font-size:32.9px;text-shadow:1px 1px 0 #fff,-1px -1px 0 #6e7b86,2px 2px 3px #000;color:#c8d1d8}header small{margin:3px 0 8.9px;font-size:11px}.tabs{gap:5.9px;padding:3px 3px}.tabs button,.tabs button.active{padding:5.9px 2px;background:repeating-linear-gradient(0deg,#ffffff06 0,#00000010 1px,transparent 2px),linear-gradient(105deg,color-mix(in srgb,var(--tab) 82%,black),color-mix(in srgb,var(--tab) 76%,white) 12%,var(--tab) 28%,color-mix(in srgb,var(--tab) 52%,black) 78%,var(--tab));box-shadow:0 0 0 1px #0e1e2b,inset 0 0 0 2px #ffffff35,inset 0 3px 2px #ffffff6b,0 2px 2px #0005;border-color:#f4f8fc;outline:none;text-shadow:0 1px 1px #0009}.tabs .active{border-color:#fff4b7}.card{background:repeating-linear-gradient(0deg,#ffffff0a 0,#00000005 1px,transparent 2px),linear-gradient(110deg,#bbc2c7,#e3e5e7 21%,#a2abb4 62%,#cdd2d6);padding:6.7px;margin-bottom:5.9px;border:1px solid #e7ebef;box-shadow:0 0 0 1px #5b6670,inset 0 0 0 2px #ffffff48,0 2px 2px #0003;border-radius:6px}.contest-line{display:grid;grid-template-columns:1fr 24.1px 64.5px 24.1px 81.7px;gap:3.7px;align-items:center}.contest-line b{font-size:16px}.contest-line #base{font-size:16px;padding:4.4px 2px}.contest-line #prev,.contest-line #next{padding:3px 0;height:29.2px}.contest-line #online{font-size:11px;padding:5.9px 2px}.contest-card #status{font-size:9px;margin:3.7px 0 0}.history-link{display:block;margin:3px 0 0 auto;font-size:9px;padding:2px 3.7px;background:transparent;box-shadow:none;border:0;color:#3b5267}.settings-grid{display:grid;grid-template-columns:1fr 1fr 1.05fr;gap:3.7px 7.4px}.settings-grid label{margin:0 0 3.7px;font-size:11px}.settings-grid input,.settings-grid select{width:100%;padding:4.4px;font-size:12px;height:27.5px}.options{align-self:end;font-size:10px}.options summary{font-size:10px;padding:5.9px 0}.options[open]{grid-column:1/-1}.settings-card>.row{margin-top:7.4px}.settings-card #msg{margin:4.4px 0 0;font-size:9px}.primary,.red{height:36.1px;font-size:15px;border-radius:5.2px;box-shadow:0 0 0 1px #172b3b,inset 0 0 0 2px #ffffff38,inset 0 3px 2px #ffffff55,0 2px 2px #0004}.grid{gap:4.4px;padding:2px 3px 3.7px}.card:has(#grid){display:grid;grid-template-columns:1fr 1fr;gap:5.2px;padding:6.7px}.card:has(#grid) h2{font-size:20.7px;letter-spacing:-.6px;display:block;margin:0}.card:has(#grid) .legend{justify-content:flex-end;align-items:center;gap:3.7px;margin:0;font-size:8px}.card:has(#grid) .legend i{width:6.9px;height:6.9px;margin-right:2px}#grid{grid-column:1/-1}.ball{aspect-ratio:1.45;border-radius:5.2px;background:repeating-linear-gradient(0deg,#ffffff0b 0,#00000004 1px,transparent 2px),linear-gradient(105deg,#aeb7c0,#eef0f2 29%,#b1bac3 62%,#c5cbd1);box-shadow:0 0 0 1px #556370,inset 0 0 0 2px #ffffff53,inset 0 3px 1px #ffffff5c,0 1px 2px #0003;font-size:clamp(12px,4.2vw,19.7px)}.ball.sel,.ball.good{background:repeating-linear-gradient(0deg,#ffffff08 0,#00000010 1px,transparent 2px),linear-gradient(105deg,#054724,#229547 15%,#067730 44%,#003717);box-shadow:0 0 0 1px #053e1a,inset 0 0 0 2px #ffffff48,inset 0 3px 2px #9affbd55}.ball span{font-size:clamp(7px,2.5vw,12px);bottom:2px}.legend>div:first-child i{background:#127338!important}main{padding:7.4px 10.4px;max-width:481.6px}@media(max-width:350px){.contest-line{grid-template-columns:1fr 19.8px 47.3px 19.8px 64.5px;gap:3px}.contest-line b{font-size:13.2px}.settings-grid{gap:3.7px}.settings-grid label{font-size:9px}.card:has(#grid) h2{font-size:16.9px}}
+
+#grid{width:100%;min-width:0;justify-self:stretch;margin:0;max-width:none;gap:4.4px;padding:3.7px 3px;grid-column:1/-1;box-sizing:border-box}.ball{aspect-ratio:1.05;min-width:0;padding-bottom:8.1px;font-size:clamp(12.2px,5.4vw,23.5px)}.ball span{bottom:3.4px;font-size:clamp(8px,2.8vw,12.2px);line-height:1}.contest-card #draw{display:flex;gap:3px;flex-wrap:wrap;margin:7.4px 0 4.4px;justify-content:center}.contest-card #draw.hidden{display:none}.contest-card #draw b{display:inline-flex;align-items:center;justify-content:center;min-width:19.8px;height:19.8px;padding:2px;border-radius:50%;color:white;background:linear-gradient(135deg,color-mix(in srgb,var(--color) 75%,white),var(--color),color-mix(in srgb,var(--color) 60%,black));border:1px solid #fff8;box-shadow:inset 0 1px 1px #ffffff70;font-size:10px;text-shadow:0 1px 1px #0007}.card:has(#grid){grid-template-columns:1fr auto}@media(max-width:360px){.card:has(#grid){grid-template-columns:1fr}.card:has(#grid) .legend{justify-content:flex-start}.ball{font-size:17.9px}}
+
+.ball.sel{background:repeating-linear-gradient(0deg,#ffffff08 0,#0000000b 1px,transparent 2px),linear-gradient(135deg,#da5968,#ad233b 48%,#681326);border:1px solid #ffdce2;color:white;box-shadow:0 0 0 1px #742138,inset 0 0 0 2px #ffffff35,inset 0 3px 2px #ffb4c455;text-shadow:0 1px 1px #590a20}
+.ball.good{background:repeating-linear-gradient(0deg,#ffffff08 0,#0000000b 1px,transparent 2px),linear-gradient(135deg,#329458,#087332 50%,#034b22);border:1px solid #d8ffe5;color:white;box-shadow:0 0 0 1px #174f2d,inset 0 0 0 2px #ffffff40;text-shadow:0 1px 1px #013a17}
+.ball.hit{background:repeating-linear-gradient(0deg,#ffffff08 0,#00000006 1px,transparent 2px),linear-gradient(135deg,#c9ced3,#929ba5 55%,#abb3bb);border:1px solid #e5e8ec;color:#49545f;box-shadow:0 0 0 1px #7c8792,inset 0 0 0 2px #ffffff35;text-shadow:0 1px 0 #ffffff77}
+.ball span{font-size:clamp(6px,1.9vw,9px);bottom:3px;font-weight:400;line-height:1.1}.legend>div:first-child i{background:#ad233b!important}.legend>div:nth-child(2) i{background:#13813d!important}.legend>div:nth-child(3) i{background:#929ba5!important}
+
+#calc,#clear{height:27.5px;min-height:0;padding:3.7px 5.2px;font-size:12px;line-height:1.2;border-radius:4.3px}.settings-card>.row{gap:4.4px;margin-top:5.9px}
+
+#grid{grid-auto-rows:auto;align-items:start}.ball{aspect-ratio:1 / 1;width:100%;height:auto;min-height:0;min-width:0;box-sizing:border-box;padding:0 0 5.2px;overflow:hidden;align-self:start;font-size:clamp(10px,3.5vw,17.9px);line-height:1}.ball span{font-size:clamp(5px,1.6vw,8px);bottom:2px;line-height:1}.ball:not(:has(span)){padding-bottom:0}
+
+.tabs button{background:repeating-linear-gradient(0deg,#ffffff0a 0,#00000005 1px,transparent 2px),linear-gradient(105deg,#aeb7c0,#eef0f2 27%,#a3adb7 65%,#c8ced4);color:#14283b;border:1px solid #edf1f5;text-shadow:0 1px 0 #ffffffa6;box-shadow:0 0 0 1px #52616f,inset 0 0 0 2px #ffffff48,inset 0 3px 2px #ffffff65,0 2px 2px #0003;outline:none}
+.tabs button.active{color:white;background:repeating-linear-gradient(0deg,#ffffff06 0,#00000010 1px,transparent 2px),linear-gradient(105deg,color-mix(in srgb,var(--tab) 82%,black),color-mix(in srgb,var(--tab) 76%,white) 12%,var(--tab) 28%,color-mix(in srgb,var(--tab) 52%,black) 78%,var(--tab));border-color:#f2f6fa;text-shadow:0 1px 1px #0009;box-shadow:0 0 0 1px #283848,inset 0 0 0 2px #ffffff35,inset 0 3px 2px #ffffff6b,0 2px 2px #0005;outline:none}
+
+#grid[data-lottery="lotofacil"]{width:84%;max-width:309.6px;justify-self:center;margin:0 auto;gap:3.7px}#grid[data-lottery="lotofacil"] .ball{padding-bottom:8.9px;font-size:clamp(12.2px,3.5vw,17.9px)}#grid[data-lottery="lotofacil"] .ball span{font-size:clamp(9px,2.7vw,12.2px);bottom:3px;font-weight:600}#grid[data-lottery="lotofacil"] .ball:not(:has(span)){padding-bottom:0}
+
+#calc .spin{width:10.3px;height:10.3px;border:2px solid #ffffff55;border-top-color:white;border-radius:50%;font-size:0;vertical-align:middle;margin-right:3px;animation:spin .7s linear infinite}
+
+.ball.sel{background:repeating-linear-gradient(0deg,#ffffff08 0,#0000000b 1px,transparent 2px),linear-gradient(135deg,#329458,#087332 50%,#034b22);border:1px solid #d8ffe5;color:white;box-shadow:0 0 0 1px #174f2d,inset 0 0 0 2px #ffffff40;text-shadow:0 1px 1px #013a17}
+.ball.good{background:repeating-linear-gradient(0deg,#ffffff08 0,#0000000b 1px,transparent 2px),linear-gradient(135deg,#da5968,#ad233b 48%,#681326);border:1px solid #ffdce2;color:white;box-shadow:0 0 0 1px #742138,inset 0 0 0 2px #ffffff35;text-shadow:0 1px 1px #590a20}
+.ball.hit{background:repeating-linear-gradient(0deg,#ffffff08 0,#00000008 1px,transparent 2px),linear-gradient(135deg,#7c8792,#515d69 55%,#394550);border:1px solid #b7c1ca;color:#fff;box-shadow:0 0 0 1px #394550,inset 0 0 0 2px #ffffff26;text-shadow:0 1px 1px #202933}.ball.hit span{color:#fff}
+.legend>div:first-child i{background:#13813d!important}.legend>div:nth-child(2) i{background:#ad233b!important}.legend>div:nth-child(3) i{background:#515d69!important}
+
+#modeTrigger{width:100%;height:27.5px;padding:3.7px 5.2px;font-size:11px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mode-overlay{position:fixed;inset:0;z-index:50;background:#0c1c3280;display:flex;align-items:flex-end;justify-content:center}.mode-overlay.hidden{display:none}.mode-panel{width:100%;max-width:481.6px;background:#fff;border-radius:17.2px 17.2px 0 0;padding:7.4px 11.8px max(13.3px,env(safe-area-inset-bottom));max-height:85dvh;overflow:auto;box-shadow:0 -8px 30px #0d223329;animation:slideModes .22s ease-out}.sheet-handle{width:32.7px;height:3.4px;background:#d3dbe5;border-radius:4.3px;margin:0 auto 9.6px}.sheet-heading{display:flex;align-items:center;justify-content:space-between;color:#213c55}.sheet-heading strong{font-size:15px}.sheet-heading button{background:#eef2f7;border:0;box-shadow:none;color:#596d82;border-radius:50%;padding:5.2px 7.4px}.mode-panel p{font-size:11px;color:#8390a0;margin:3px 0 8.9px}#modeChoices{display:grid;grid-template-columns:1fr 1fr;gap:5.9px}#modeChoices button{padding:8.9px 5.9px;border-radius:8.6px;border:1px solid #e0e7ef;background:#f6f8fb;color:#3b516a;box-shadow:none;text-align:left;font-size:12px;min-height:37px}#modeChoices button.selected{background:#eaf3fb;color:#1c629c;border-color:#75a7cc;font-weight:750}@keyframes slideModes{from{transform:translateY(50px);opacity:.5}to{transform:translateY(0);opacity:1}}
+
+#grid[data-lottery="diadesorte"] .ball span{font-size:clamp(9px,2.7vw,12.2px);font-weight:600;bottom:3px}#grid[data-lottery="diadesorte"] .ball:has(span){padding-bottom:8.9px}
+
+.ball.good{background:repeating-linear-gradient(0deg,#ffffff08 0,#00000008 1px,transparent 2px),linear-gradient(135deg,#7c8792,#515d69 55%,#394550);border:1px solid #b7c1ca;color:#fff;box-shadow:0 0 0 1px #394550,inset 0 0 0 2px #ffffff26;text-shadow:0 1px 1px #202933}.ball.good span{color:white}.legend>div:nth-child(2) i{background:#515d69!important}
+
+.failure-buttons{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3.7px;margin:3px 0 3.7px}.failure-choice{padding:4.4px 1px;min-width:0;border-radius:5.2px;display:flex;flex-direction:column;align-items:center;gap:3px;background:linear-gradient(135deg,#e3e8ec,#b6c0c9);border:1px solid #eef2f5;box-shadow:0 0 0 1px #7b8791;color:#243b4f}.failure-choice small{font-size:clamp(6px,1.9vw,9px);white-space:nowrap}.failure-choice b{font-size:16.9px}.failure-choice span{font-size:9px}.failure-choice.principal{background:linear-gradient(135deg,#329458,#087332,#034b22);color:white;border-color:#bdedce}.failure-choice.confirmed{background:linear-gradient(135deg,#7c8792,#515d69,#394550);color:white;border-color:#b7c1ca}.failure-choice:disabled{opacity:.65}
+
+.failure-choice b{font-size:clamp(9px,2.8vw,13.2px);line-height:1.5;overflow-wrap:anywhere}.failure-choice{justify-content:flex-start}.failure-choice span{font-size:8px}
+
+.failure-buttons{grid-template-columns:repeat(3,minmax(0,1fr));gap:5.2px}.failure-choice{padding:5.2px 3px}.failure-choice small{font-size:10px}.failure-choice b{font-size:13.2px}.failure-choice span{font-size:9px}
+
+.group-numbers{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;width:100%;margin:3px 0}.failure-choice .group-number{display:flex;align-items:center;justify-content:center;width:22.4px;height:22.4px;flex:0 0 26px;padding:0;font-size:12.2px;line-height:1;border:1px solid #8294a2;border-radius:3.4px;background:linear-gradient(135deg,#f0f3f5,#b7c3cd);color:#20394e;box-shadow:inset 0 1px 0 #fff}.failure-choice.principal .group-number{background:linear-gradient(135deg,#40a366,#087332);border-color:#afe0be;color:white}.failure-choice.confirmed .group-number{background:linear-gradient(135deg,#7c8792,#394550);border-color:#b5c0ca;color:white}.failure-choice .group-number.empty{opacity:.45}
+.failure-choice .group-number.confirmed,.failure-choice.principal .group-number.confirmed{background:linear-gradient(135deg,#7c8792,#515d69,#394550);border-color:#b5c0ca;color:#fff}.apply-label{font-size:10px!important;text-decoration:underline}.fold-view{position:fixed;inset:0;z-index:70;overflow:auto;background:repeating-linear-gradient(0deg,#bcc4ca,#bcc4ca 1px,#c5cbd0 2px);padding:8.9px}.fold-view.hidden{display:none}.fold-content{max-width:653.6px;margin:auto}.fold-game{display:flex;flex-wrap:wrap;gap:3px;padding:5.9px 0;border-bottom:1px solid #87939e}.fold-game b{display:grid;place-items:center;min-width:23.2px;height:23.2px;border-radius:4.3px;border:1px solid #83909b;background:linear-gradient(135deg,#f3f5f7,#aab7c2);font-size:12.2px;color:#20394e}.fold-game small{width:100%;font-size:10px}.apply-fold{display:block;margin:5.9px auto 8.9px;padding:3.7px 16.3px;color:#fff;background:linear-gradient(#329458,#087332);font-size:12px;border:1px solid #bde5ca;border-radius:5.2px}.fold-summary .failure-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}.fold-summary .draw{display:flex;flex-wrap:wrap;justify-content:center;gap:3.7px}.fold-summary .draw b{display:grid;place-items:center;width:25.8px;height:25.8px;border-radius:50%;background:var(--color);color:white;font-size:12.2px}.fold-summary .group-numbers b.confirmed{background:linear-gradient(#7c8792,#394550);color:white}.legend .apply-legend{display:inline-flex;align-items:center;gap:3px;padding:0;margin:0;min-height:0;background:transparent;border:0;border-radius:0;box-shadow:none;color:inherit;font:inherit;font-weight:400;cursor:pointer}.legend .apply-legend:active{transform:none;opacity:.7}.legend .apply-legend i{background:#247fd0}.fold-view{box-sizing:border-box;padding:7.4px}.fold-content{display:flex;flex-direction:column;gap:7.4px}.fold-content>.card{width:auto;min-width:0;margin:0}.fold-summary .row{display:flex;align-items:center;flex-wrap:wrap;gap:5.2px}.fold-summary .row>*{flex:0 1 auto}.fold-summary h2{margin:0 auto 0 0;font-size:18.8px}.fold-summary .draw{margin:8.9px 0}.fold-content .failure-choice{overflow:hidden;min-height:61.9px}.fold-content .group-numbers{margin:3.7px 0}.fold-content .group-number{font-size:12px}.fold-content label{font-size:12px}.fold-game.premiado{border:1px solid #27884b;border-radius:6px;padding:5.9px;margin:3.7px 0;background:#d6e8d8}.fold-game b.hit{background:linear-gradient(#30965a,#087332);color:white;border-color:#137a3f}.game-check{font-size:12px;font-weight:bold}.fold-content .row>div{min-width:0;flex:1}.fold-content input{box-sizing:border-box;width:100%;min-width:0}.fold-summary input#foldBase{width:74px!important}.fold-content .row button{padding:4.4px 8.9px}.fold-game{padding:7.4px!important;margin:5.9px 0;border:1px solid #8293a1;border-radius:12px;background:linear-gradient(135deg,#f0f3f5,#b7c3cd);box-shadow:inset 0 1px 0 #fff}.fold-game.premiado{border-radius:12px;background:linear-gradient(135deg,#d4efd8,#9ed4aa);border-color:#208444}.fold-game small{font-size:12px}.fold-game .game-check{color:#194d29}.fold-awards{display:flex;flex-wrap:wrap;gap:4.4px;margin-top:7.4px}.fold-awards span{padding:4.4px 6.7px;border:1px solid #83959f;border-radius:6.9px;background:#e0e9e3;font-size:12px}.fold-game{padding:5.2px!important;margin:3.7px 0;border-radius:8.6px;gap:3px}.fold-game.premiado{padding:5.2px!important;border-radius:8.6px}.fold-game b{min-width:18.9px;width:18.9px;height:18.9px;font-size:11px;border-radius:3.4px}.fold-game small{font-size:10px;line-height:1.15}.fold-game .game-check{font-size:11px}.fold-content #foldGames .card{padding:6.7px}.fold-content #foldGames h2{font-size:16px}.fold-game{position:relative}.fold-game.premiado>small:first-child{padding-right:107.3px;box-sizing:border-box;min-height:14.6px}.fold-game .prize-label{position:absolute;right:6.9px;top:6px;width:auto;font-size:10px;font-weight:700;color:#205833}.fold-summary .fold-calc-row{display:flex;justify-content:flex-end;margin:8.9px 0 6.7px}.fold-summary .fold-calc-row button{padding:5.2px 10.4px;font-size:12px}.fold-actions{margin-top:11.1px;gap:5.9px!important}.fold-actions button{padding:6.7px 8.9px!important;font-size:12.2px!important;min-height:31px}.fold-fields{gap:7.4px!important;margin-top:8.9px}.fold-summary .fold-calc-row{justify-content:center;margin:5.9px 0 0}.fold-content #calculateFoldFailures,.fold-content #generateFold,.fold-content #checkFold,.fold-content #closeFold,.fold-summary .row button[onclick="closeFoldView()"]{flex:0 0 auto;width:auto;min-height:23.2px!important;height:23.2px;padding:3px 8.9px!important;font-size:11px!important;line-height:17px;border-radius:5.2px}.fold-content .fold-actions{justify-content:center;margin-top:8.9px;gap:5.9px!important}.fold-content>.card>.row:has(#closeFold){align-items:center;justify-content:space-between}.fold-content>.card>.row:has(#closeFold) h2{margin:0}
+.fold-content .fold-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.fold-content .fold-head h2{margin:0}.fold-content .fold-clear{margin-left:auto;min-width:74px;height:40px;padding:4px 8px;border:1px solid #ffb2b8;border-radius:12px;background:linear-gradient(180deg,#ff6875,#bc1428 58%,#8f0b1b);color:#fff;font-weight:800;line-height:1.05;box-shadow:0 3px 0 #75101a,inset 0 1px 0 #ffffff88}.fold-content .fold-clear small{display:block;font-size:10px;font-weight:700}
+.fold-content #foldGames .fold-game{position:relative;display:flex;flex-wrap:wrap;align-content:flex-start;gap:3.7px;padding:32.6px 7.4px 8.1px!important;margin:7.4px 0;border:2px solid #c4a344;border-radius:18.1px;background:linear-gradient(145deg,#fff7e7,#fffdf5 65%,#f2ede0);box-shadow:0 3px 8px #28354522,inset 0 1px 0 #fff}.fold-content #foldGames .fold-game.premiado{background:linear-gradient(145deg,#fff7e7,#fffdf5 65%,#f2ede0);border-color:#c4a344}.fold-content #foldGames .fold-game>small:first-child{position:absolute;left:10.3px;top:10.3px;width:auto;min-height:0;padding:0;color:#4c2769;font-size:12.2px;font-weight:750;line-height:20px}.fold-content #foldGames .fold-game b{display:grid;place-items:center;flex:0 0 auto;width:clamp(23.2px,7.1vw,37.8px);height:clamp(23.2px,7.1vw,37.8px);min-width:0;border:0;border-radius:50%;background:radial-gradient(circle at 30% 22%,#fff 5%,#f5f6f7 34%,#c5c8cc 66%,#8b8e93 100%);color:#222;font-size:clamp(12px,3.3vw,17.9px);font-weight:800;box-shadow:0 4px 7px #0002,inset 0 1px 2px #fff}.fold-content #foldGames .fold-game b.hit{background:radial-gradient(circle at 30% 20%,#95e5c8 0,#3ac29a 34%,#05815e 70%,#045b46 100%);color:#fff;box-shadow:0 4px 9px #0c976a38,inset 0 1px 2px #b7f3dc}.fold-content #foldGames .fold-game .game-check{position:absolute;left:63.6px;top:8.6px;width:auto;margin:0;padding:3px 7.4px;border-radius:17.2px;background:linear-gradient(#32bb8d,#0c8963);color:white;font-size:12px;font-weight:750;line-height:18px}.fold-content #foldGames .fold-game .prize-label{position:absolute;left:auto;right:7.7px;top:8.6px;width:auto;margin:0;padding:3px 6.7px;border-radius:17.2px;background:linear-gradient(#e6b93d,#c99c20);color:#fff9df;font-size:11px;font-weight:750;line-height:18px;box-shadow:inset 0 1px 0 #f5d97b}.fold-content #foldGames .fold-game.premiado>small:first-child{padding-right:0}
+.game-style-row{display:flex;justify-content:center;margin-top:8.9px}.game-style-row button{padding:3.7px 8.9px;font-size:11px;min-height:24.1px;border-radius:6px}.fold-content #foldGames.normal-games .fold-game,.fold-content #foldGames.normal-games .fold-game.premiado{padding:22.2px 5.2px 5.2px!important;margin:3.7px 0;border:1px solid #8293a1;border-radius:8.6px;background:linear-gradient(135deg,#f0f3f5,#b7c3cd);box-shadow:inset 0 1px 0 #fff;gap:3px}.fold-content #foldGames.normal-games .fold-game.premiado{background:linear-gradient(135deg,#d4efd8,#9ed4aa);border-color:#208444}.fold-content #foldGames.normal-games .fold-game b{width:18.9px;height:18.9px;min-width:18.9px;border:1px solid #83909b;border-radius:3.4px;background:linear-gradient(135deg,#f3f5f7,#aab7c2);box-shadow:none;color:#20394e;font-size:11px}.fold-content #foldGames.normal-games .fold-game b.hit{background:linear-gradient(#30965a,#087332);color:white;border-color:#137a3f;box-shadow:none}.fold-content #foldGames.normal-games .fold-game>small:first-child{top:6px;left:6.9px;font-size:10px;line-height:15px;color:#20394e}.fold-content #foldGames.normal-games .fold-game .game-check{top:4.3px;left:51.6px;font-size:10px;padding:2px 4.4px;line-height:15px}.fold-content #foldGames.normal-games .fold-game .prize-label{top:4.3px;right:6px;font-size:10px;padding:2px 4.4px;line-height:15px}.fold-content #foldGames .fold-game,.fold-content #foldGames .fold-game.premiado{padding:25.2px 5.2px 5.9px!important;margin:4.4px 0;gap:3px;border-radius:12.9px}.fold-content #foldGames .fold-game b{width:clamp(19.8px,6.1vw,30.1px);height:clamp(19.8px,6.1vw,30.1px);font-size:clamp(11px,2.9vw,14.1px);box-shadow:0 2px 4px #0002}.fold-content #foldGames .fold-game>small:first-child{top:6.9px;left:7.7px;font-size:11px;line-height:17px}.fold-content #foldGames .fold-game .game-check{top:5.2px;left:55.9px;padding:2px 5.2px;font-size:10px;line-height:16px}.fold-content #foldGames .fold-game .prize-label{top:5.2px;right:6px;padding:2px 5.2px;font-size:10px;line-height:16px}.fold-content #foldGames.normal-games .fold-game,.fold-content #foldGames.normal-games .fold-game.premiado{padding:19.2px 4.4px 4.4px!important;margin:3px 0;gap:2px;border-radius:6.9px}.fold-content #foldGames.normal-games .fold-game b{min-width:17.2px;width:17.2px;height:17.2px;font-size:10px}.fold-content #foldGames.normal-games .fold-game>small:first-child{top:4.3px;font-size:10px}.fold-content #foldGames.normal-games .fold-game .game-check,.fold-content #foldGames.normal-games .fold-game .prize-label{top:3.4px;font-size:9px;padding:1px 3.7px;line-height:15px}.fold-content #foldGames .fold-game .game-check:not(.maximum-points),.fold-content #foldGames.normal-games .fold-game .game-check:not(.maximum-points){background:transparent;color:#334354;border-radius:0;box-shadow:none;font-weight:500;padding-left:2px;padding-right:2px}.fold-content #foldGames .fold-game .game-check.maximum-points{background:linear-gradient(#32bb8d,#0c8963);color:white;border-radius:17.2px}.fold-content #foldGames .fold-game,.fold-content #foldGames.normal-games .fold-game{border-color:#929da6;box-shadow:inset 0 1px 0 #fff6}.fold-content #foldGames .fold-game.premiado,.fold-content #foldGames.normal-games .fold-game.premiado{border-color:#c4a344;box-shadow:0 0 0 1px #e6c55c55,inset 0 1px 0 #fff}.fold-content #foldGames .fold-game.premiado,.fold-content #foldGames.normal-games .fold-game.premiado{background:linear-gradient(135deg,#e2f6e5,#c6eacd)!important}.entry-toggle{display:flex;align-items:center;justify-content:center;gap:5.9px;margin:8.9px 0 6.7px;font-size:12px;color:#294257}.entry-switch{position:relative;width:37.8px;height:20.6px;padding:0!important;border:1px solid #7896a8;border-radius:17.2px;background:#247fac;box-shadow:none}.entry-switch i{position:absolute;top:3px;left:3px;width:13.8px;height:13.8px;border-radius:50%;background:#fff;transition:transform .18s}.entry-switch.manual{background:#21834b}.entry-switch.manual i{transform:translateX(20px)}.fold-summary .group-numbers input.manual-number{width:24.9px!important;height:24.9px;min-width:24.9px;flex:0 0 29px;text-align:center;padding:0;font-size:12.2px;border:1px solid #8394a2;border-radius:4.3px;background:#f0f4f7;color:#233d53}.fold-content #shareFold{flex:0 0 auto;width:auto;min-height:23.2px!important;height:23.2px;padding:3px 7.4px!important;font-size:11px!important;line-height:17px;border-radius:5.2px}.fold-actions{flex-wrap:wrap}.fold-content #saveFold{flex:0 0 auto;width:auto;min-height:23.2px!important;height:23.2px;padding:3px 7.4px!important;font-size:11px!important;line-height:17px;border-radius:5.2px}.saved-fold-entry{display:block;width:100%;text-align:left;margin-top:5.2px;padding:5.9px;font-size:12px}#savedFoldPanel summary{font-size:12px;cursor:pointer}#savedFoldList{font-size:11px}.fold-content #foldGames .fold-game{content-visibility:auto;contain-intrinsic-size:auto 110px}header.thunder-header{position:sticky;top:0;z-index:100;padding:0;margin:0;width:100%;overflow:hidden;background:#13202b;border:0;box-shadow:0 2px 4px #0004}header.thunder-header:before,header.thunder-header:after{display:none}.thunder-art{display:block;width:100%;height:24vw;object-fit:fill}.thunder-header nav.thunder-tabs{position:absolute;left:2%;top:68%;width:96%;height:20%;display:grid;grid-template-columns:1.07fr 1fr .88fr 1fr 1fr 1fr;gap:.7%;padding:0;margin:0;border:0;background:transparent;overflow:visible}.thunder-header .thunder-tabs button{width:100%;height:100%;min-width:0;min-height:0;padding:0;margin:0;border:1px solid #e7be67;border-radius:859.1px;background:repeating-linear-gradient(0deg,#fff1 0 1px,#00000005 1px 2px),linear-gradient(180deg,#f9f6ec,#c9c8c3 35%,#aaaead 57%,#eeede6);box-shadow:inset 0 0 0 1px #54524a,inset 0 1px 2px #fff9,0 0 3px #e9b24a;color:#101923;font-family:Arial,sans-serif;font-weight:800;font-size:clamp(6px,1.8vw,19.7px);white-space:nowrap;text-shadow:0 1px 0 #fff8;transform:none;transition:box-shadow .15s}.thunder-header .thunder-tabs button.active{color:white;background:linear-gradient(180deg,color-mix(in srgb,var(--color) 50%,white),var(--color) 28%,color-mix(in srgb,var(--color) 45%,black) 62%,color-mix(in srgb,var(--color) 65%,black) 85%,var(--color));border-color:#ffe29c;box-shadow:inset 0 0 0 1px #533c24,inset 0 2px 3px #fff7,0 0 5px #ffc849;text-shadow:0 1px 2px #000}.thunder-header .thunder-tabs button:focus-visible{outline:2px solid white;outline-offset:1px}.thunder-header .thunder-version{position:absolute;right:5.2px;bottom:2px;margin:0;font-size:7px;line-height:1;color:#edcd8e}
+
+.settings-card.card{position:relative;background:repeating-linear-gradient(135deg,#ffffff03 0 1px,transparent 1px 4px),radial-gradient(ellipse at top left,#263b50,transparent 65%),linear-gradient(135deg,#101d2b,#08131e 70%,#182738);border:2px solid #c29b45;border-radius:14.6px;padding:10.4px;box-shadow:inset 0 0 0 1px #f9de8c,inset 0 0 0 4px #17232f,0 2px 4px #0003;color:#eaf0f7}.settings-card label{color:#eef2f7;font-weight:700;text-shadow:0 1px 1px #000}.settings-card .settings-grid{gap:7.4px}.settings-card input,.settings-card #modeTrigger,.settings-card select{background:repeating-linear-gradient(0deg,#fff1 0 1px,#00000005 1px 2px),linear-gradient(135deg,#f3f5f5,#aab4be 70%,#dce1e4);color:#081a32;border:1px solid #d1a850;border-radius:7.7px;box-shadow:inset 0 1px 2px #fff,0 0 0 1px #665126;font-weight:750}.settings-card #modeTrigger{padding:5.2px;height:32.7px}.metal-stepper{position:relative}.settings-card .metal-stepper input{padding-right:18.5px;height:32.7px;box-sizing:border-box;appearance:textfield;-moz-appearance:textfield}.metal-stepper input::-webkit-inner-spin-button,.metal-stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.step-arrows{position:absolute;right:3.4px;top:4.3px;bottom:4.3px;width:17.2px;display:flex;flex-direction:column;border-left:1px solid #708398}.settings-card .step-arrows button{flex:1;padding:0;margin:0;min-height:0;height:12px;border:0;border-radius:0;background:transparent;box-shadow:none;color:#16324d;font-size:14.1px;line-height:12px}.settings-card .step-arrows button:active{color:#996617;background:#fff5}.settings-card .step-arrows button:disabled{opacity:.3}.settings-card .options summary{color:#efd188;background:linear-gradient(135deg,#253e55,#0b1826);border:1px solid #b18e43;border-radius:6.9px;padding:5.9px;font-weight:700}.settings-card>.row{display:flex;gap:7.4px;margin-top:9.6px}.settings-card>.row button{flex:1;width:50%;border:1px solid #e7bc56;border-radius:8.6px;min-height:30.1px;padding:5.2px 3.7px;box-shadow:inset 0 1px 2px #ffffff80,inset 0 0 0 2px #08172b80,0 1px 3px #0007;color:white}.settings-card #calc{background:repeating-linear-gradient(135deg,#fff1 0 1px,transparent 1px 4px),linear-gradient(180deg,#319afa,#084a8b 40%,#051d42 80%,#1259a0)}.settings-card #clear{background:repeating-linear-gradient(135deg,#fff1 0 1px,transparent 1px 4px),linear-gradient(180deg,#f44e58,#a00e29 40%,#540917 80%,#a5192c)}.settings-card #clear:before{content:'▤';color:#f3d174;margin-right:4.4px}.settings-card #msg{color:#b7c4d3;font-size:11px;margin-top:7.4px}.settings-card progress{accent-color:#e7bc56}
+
+.settings-card.card{background:radial-gradient(ellipse at 15% 0,#263d55 0,transparent 48%),repeating-linear-gradient(125deg,#ffffff03 0 1px,transparent 1px 3px),linear-gradient(130deg,#101e2e,#07131f 65%,#172b3e);border:3px solid #b28c3c;border-radius:17.2px;box-shadow:inset 0 0 0 1px #ffe3a0,inset 0 0 0 5px #192b3c,0 0 0 1px #594723,0 2px 3px #0004;padding:12.6px 10.4px 9.6px}.settings-card:before{content:'';position:absolute;left:10.3px;right:10.3px;top:6px;height:3.4px;pointer-events:none;background:linear-gradient(100deg,transparent,#ecbd5e 12%,#f7e7b3 18%,#546981 30%,transparent 58%,#ba903e 92%,transparent);border-radius:50%}.settings-card label{font-family:Arial,sans-serif;font-size:12px;line-height:1.3;min-height:25.8px;display:flex;align-items:end;margin-bottom:4.4px}.settings-card .settings-grid{gap:8.1px 6.7px}.settings-card input,.settings-card #modeTrigger{height:34.4px;border:2px solid #c5a45c;box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px #62727d,0 1px 2px #0009;background:repeating-linear-gradient(0deg,#ffffff0a 0 1px,transparent 1px 3px),linear-gradient(120deg,#eef2f3,#abb8c2 72%,#dbe0e3);font-size:14.1px;border-radius:8.6px}.settings-card .metal-stepper input{height:34.4px;padding-right:22.9px}.settings-card .step-arrows{z-index:2;right:3px;top:3.4px;bottom:3.4px;width:24.9px;pointer-events:auto}.settings-card .step-arrows button{position:relative;z-index:3;display:block;width:24.9px;flex:1;min-width:0;min-height:13.8px;padding:0;font-size:17.9px;line-height:16px;cursor:pointer;touch-action:manipulation;user-select:none;pointer-events:auto}.settings-card .options summary{color:#f4f6fa;height:34.4px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:2px solid #bb994e;border-radius:8.6px;font-size:12.2px;background:linear-gradient(125deg,#233a52,#081726);box-shadow:inset 0 1px 1px #6b879a}.settings-card>.row button{height:33.5px;border:2px solid #d4b66c;border-radius:10.3px;box-shadow:inset 0 0 0 1px #e9edf58c,inset 0 2px 2px #ffffff55,0 1px 3px #0008;font-size:13.2px}.settings-card #calc{background:linear-gradient(145deg,#40acff 0,#0060bb 12%,#073965 36%,#04172d 70%,#105ea3 95%)}.settings-card #clear{background:linear-gradient(145deg,#ff6071 0,#c41033 13%,#680a21 42%,#390918 75%,#bb2b35 98%)}.settings-card #clear:before{content:'🗑';font-size:13.2px}.settings-card #msg{font-size:10px;line-height:1.4;color:#b4c2d2}
+.settings-card.card{padding:9.6px 8.9px 7.4px}.settings-card .settings-grid{gap:5.2px 5.9px}.settings-card label{min-height:20.6px;margin-bottom:3px;font-size:11px}.settings-card input,.settings-card #modeTrigger,.settings-card .metal-stepper input,.settings-card .options summary{height:27.5px;min-height:0;font-size:12.2px}.settings-card .step-arrows{top:2px;bottom:2px}.settings-card .step-arrows button{min-height:12px;font-size:16px;line-height:14px}.settings-card>.row{margin-top:7.4px;gap:5.9px}.settings-card>.row button{height:26.7px;min-height:26.7px;padding:3px;font-size:12px}.settings-card #msg{margin-top:5.2px}
+
+.settings-card.card{aspect-ratio:4/3;box-sizing:border-box;position:relative;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:center/100% 100% no-repeat url("./turbo-imagens/22599bec070b.webp")!important;overflow:visible}.settings-card.card:before{display:none!important}.settings-card .settings-grid{position:absolute;inset:0;display:block!important}.settings-card .settings-grid>div{position:absolute;width:27%;height:10%;left:6%;top:23%}.settings-card .settings-grid>div:nth-child(2){left:37%;width:27%}.settings-card .settings-grid>div:nth-child(3){left:67%;width:27.5%}.settings-card .settings-grid>div:nth-child(4){left:6%;top:43.7%}.settings-card .settings-grid>div:nth-child(5){left:37%;top:43.7%;width:27%}.settings-card .settings-grid>div>label{display:none!important}.settings-card .metal-stepper{position:absolute;inset:5% 3%;height:90%}.settings-card .metal-stepper input,.settings-card #modeTrigger{position:absolute;inset:0!important;height:100%!important;width:100%!important;padding:0 24% 0 8%!important;min-height:0!important;border:0!important;border-radius:4.3px!important;background:linear-gradient(115deg,#e3e7e8,#b8c2cc)!important;box-shadow:none!important;font-size:clamp(12.2px,3.3vw,32px)!important;color:#091831!important;text-shadow:none!important;box-sizing:border-box}.settings-card #modeTrigger{inset:5% 3%!important;width:94%!important;height:90%!important;padding:0 3%!important;font-size:clamp(8px,2.2vw,22.6px)!important;white-space:nowrap;overflow:hidden}.settings-card .step-arrows{right:0;top:10%;bottom:10%;width:20%;border-left:1px solid #7a899c;z-index:3}.settings-card .step-arrows button{height:50%!important;width:100%!important;min-height:0!important;font-size:clamp(10px,2.8vw,26.3px)!important;line-height:1!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;flex:1;touch-action:manipulation;color:#153047}.settings-card .options{position:absolute;left:67%;top:43.5%;width:27.5%;height:10.2%;margin:0}.settings-card .options summary{width:100%;height:100%!important;min-height:0!important;padding:0!important;color:transparent!important;background:transparent!important;border:0!important;box-shadow:none!important;list-style:none}.settings-card .options summary::-webkit-details-marker{display:none}.settings-card .options[open]{z-index:8;background:#11273e;border:1px solid #dcb86b;border-radius:7.7px;height:auto;padding:3.7px}.settings-card .options[open] summary{height:22.4px!important;color:#f5d58c!important}.settings-card .options[open] label{color:#fff;font-size:10px;min-height:0}.settings-card .options[open] select{height:22.4px;font-size:11px}.settings-card>.row{position:absolute;left:5.7%;top:59.7%;width:88.8%;height:16.7%;display:flex;gap:1.6%;margin:0!important}.settings-card>.row button{width:49.2%;height:100%!important;min-height:0!important;padding:0!important;color:transparent!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:10.3px!important;font-size:clamp(10px,2.6vw,26.3px)!important}.settings-card #clear:before{display:none!important}.settings-card #calc:disabled{background:linear-gradient(135deg,#2070c0,#061d3b)!important;color:#fff!important;opacity:1!important}.settings-card #msg{position:absolute;left:9.2%;top:80.4%;width:56.8%;height:7%;margin:0!important;padding:0 1%;display:flex;align-items:center;box-sizing:border-box;background:linear-gradient(110deg,#0b1927,#091624);color:#b5c2d4;font-size:clamp(6px,1.55vw,16px)!important;line-height:1.1!important}.settings-card #progress{position:absolute;bottom:7%;left:10%;width:80%;height:3px}
+
+/* Bordas discretas dos botões, preservando cores e seleção. */
+button{border-width:1px!important;box-shadow:inset 0 1px 1px #ffffff45,0 1px 2px #0002!important}
+.thunder-header .thunder-tabs button{border-width:1px!important;box-shadow:inset 0 1px 1px #fff8,0 0 2px #e9b24a!important}
+.thunder-header .thunder-tabs button.active{box-shadow:inset 0 1px 1px #fff7,0 0 3px #ffc849!important}
+.settings-card #calc,.settings-card #clear{border:1px solid #d6b366!important;box-shadow:inset 0 1px 1px #ffffff55!important;background:linear-gradient(155deg,#168aea,#073d73 38%,#051e3c 75%,#095eab)!important;border-radius:7.7px!important;color:#fff!important;text-shadow:0 1px 1px #000;font-size:clamp(10px,2.65vw,26.3px)!important}
+.settings-card #clear{background:linear-gradient(155deg,#ec374e,#8d1228 38%,#490b19 75%,#ba1d31)!important}
+.settings-card #calc:disabled{background:linear-gradient(135deg,#1464a3,#061d3b)!important}
+.settings-card .step-arrows button,.settings-card .options summary,.apply-legend{border:0!important;box-shadow:none!important}
+
+.settings-card.card{aspect-ratio:auto!important;padding:14.8px 12.6px 12.6px!important;border-radius:15.5px!important;background-size:100% 100%!important;overflow:visible}.settings-card .settings-grid{position:relative!important;inset:auto!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6.7px 6.7px!important}.settings-card .settings-grid>div,.settings-card .settings-grid>div:nth-child(n){position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important}.settings-card .settings-grid>div>label{display:flex!important;min-height:24.1px!important;font-size:11px!important;align-items:end;margin:0 0 3.7px!important}.settings-card .metal-stepper{position:relative!important;inset:auto!important;height:27.5px!important}.settings-card .metal-stepper input{position:relative!important;inset:auto!important;width:100%!important;height:27.5px!important;border:1px solid #dcb96b!important;padding:0 20.7px 0 6.7px!important;border-radius:6.9px!important;font-size:13.2px!important;background:repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 3px),linear-gradient(125deg,#e9edef,#aebbc6)!important;box-shadow:inset 0 1px 1px #fff8!important}.settings-card #modeTrigger{position:relative!important;inset:auto!important;width:100%!important;height:27.5px!important;padding:0 3.7px!important;border:1px solid #dcb96b!important;border-radius:6.9px!important;font-size:10px!important}.settings-card .step-arrows{width:20.6px!important;top:3px!important;bottom:3px!important;right:2px!important}.settings-card .step-arrows button{width:20.6px!important;font-size:15px!important}.settings-card .options{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;align-self:end!important;margin:0!important}.settings-card .options summary{height:27.5px!important;min-height:27.5px!important;color:#f4d68e!important;background:linear-gradient(125deg,#233e56,#091728)!important;border:1px solid #dcb96b!important;border-radius:6.9px!important;font-size:12px!important;justify-content:center}.settings-card .options[open]{padding:0!important;z-index:8}.settings-card .options[open] summary{height:27.5px!important}.settings-card>.row{position:relative!important;left:auto!important;top:auto!important;width:100%!important;height:27.5px!important;gap:6.7px!important;margin:8.9px 0 0!important}.settings-card>.row #calc,.settings-card>.row #clear{height:27.5px!important;min-height:27.5px!important;flex:1!important;width:auto!important;font-size:12px!important;padding:0 3.7px!important;border-radius:6.9px!important;opacity:1!important}.settings-card #msg{position:relative!important;left:auto!important;top:auto!important;width:100%!important;height:auto!important;min-height:12px!important;padding:0!important;display:block!important;margin-top:6.7px!important;background:transparent!important;font-size:10px!important;line-height:1.3!important}.settings-card #progress{position:relative!important;bottom:auto!important;left:auto!important;width:100%!important;margin-top:3px}
+.settings-card.card{border-radius:17.2px!important;overflow:hidden!important;background-size:104% 106%!important;background-position:center!important;clip-path:inset(0 round 20px)}
+
+.fold-view{top:24vw!important;bottom:0!important;left:0!important;right:0!important;height:calc(100vh - 24vw);height:calc(100dvh - 24vw);max-height:none;overflow-y:scroll!important;overflow-x:hidden!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:calc(25.9px + env(safe-area-inset-bottom))!important}.fold-content{height:auto!important;min-height:min-content;overflow:visible!important}.fold-content>*{flex-shrink:0!important}.fold-content #foldGames{display:block;overflow:visible;min-height:1px}.fold-content #foldGames .fold-game{content-visibility:visible!important;contain-intrinsic-size:none!important}
+
+#foldTitle,#foldAwards{display:none!important}.fold-content .fold-fields{margin-top:6.7px}.fold-content .fold-actions{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:3.7px!important;margin-top:7.4px!important}.fold-content .fold-actions button{width:100%!important;min-width:0!important;min-height:24.1px!important;height:24.1px!important;padding:3px 2px!important;font-size:clamp(8px,2.25vw,11px)!important;white-space:nowrap;border-radius:6px}.fold-content .game-style-row{margin-top:5.9px}.fold-content .game-style-row button{height:22.4px;min-height:22.4px;padding:3px 6.7px;font-size:10px}#foldStatus:empty{display:none}#foldStatus[data-summary="true"]{display:none!important}
+.thunder-header nav.thunder-tabs{left:0.8%;top:65.5%;width:98.4%;height:25%;gap:.6%}.thunder-header .thunder-tabs button{font-size:clamp(7px,2.1vw,22.6px)!important}
+
+.failure-buttons,.fold-summary .failure-buttons{gap:3.7px!important;margin:3px 0 3.7px!important}.failure-choice,.fold-content .failure-choice{padding:3.7px 3px!important;gap:3px!important;min-height:0!important;border-radius:5.2px!important}.failure-choice small{font-size:9px!important;line-height:1.15!important}.failure-choice span{font-size:8px!important;line-height:1.1!important}.failure-choice .group-numbers,.fold-content .group-numbers{gap:3px!important;margin:2px 0!important}.failure-choice .group-number,.fold-content .failure-choice .group-number{width:18.1px!important;height:18.1px!important;min-width:18.1px!important;flex:0 0 21px!important;padding:0!important;font-size:11px!important;line-height:1!important;border-radius:3px!important}.fold-summary .group-numbers input.manual-number{width:18.1px!important;height:18.1px!important;min-width:18.1px!important;flex:0 0 21px!important;font-size:11px!important;border-radius:3px!important}
+
+/* V82: jogos metálicos e conferidor visível */
+.fold-content #foldGames .fold-game{background:linear-gradient(135deg,#f0f3f5,#b7c3cd)!important}
+.fold-content #foldGames .fold-game.premiado{background:linear-gradient(135deg,#e2f6e5,#c6eacd)!important}
+.fold-content #checkFold{background:linear-gradient(135deg,#30b969,#08733b)!important;color:#fff;border-color:#86dba6}
+.fold-content #saveFold{background:linear-gradient(135deg,#414951,#101419)!important;color:#fff;border-color:#69727c}
+.fold-content #shareFold{background:linear-gradient(135deg,#ffba3a,#ff780b 48%,#cb4500)!important;color:#fff;border-color:#ffd28b;box-shadow:inset 0 1px 2px #fff8,0 0 5px #ff8b3344}
+.fold-content .fold-actions button{display:flex!important;align-items:center;justify-content:center;gap:3px;padding:3px 3px!important}
+.fold-content #foldAwards{display:flex!important;gap:3.7px;flex-wrap:wrap;margin-top:6.7px}
+.fold-content #foldAwards:empty{display:none!important}
+.fold-content #foldAwards .check-title{width:100%;font-size:11px;color:#243c4d}
+.fold-content #foldAwards span{padding:3px 5.2px;font-size:10px}
+
+#savedGamesDialog{width:min(90vw,395.6px);max-height:75vh;box-sizing:border-box;padding:8.9px;border:1px solid #8293a1;border-radius:10.3px;background:linear-gradient(135deg,#f0f3f5,#b7c3cd);color:#20394e}#savedGamesDialog::backdrop{background:#07132299}.saved-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:5.9px;margin-bottom:7.4px}.saved-dialog-head button{padding:3px 6.7px;min-height:23.2px}.saved-games-open{width:100%;font-size:12px;padding:4.4px}.saved-fold-entry{display:flex;flex-direction:column;align-items:flex-start;width:100%;gap:3.7px;padding:6.7px;margin:4.4px 0;text-align:left;font-size:12px}.saved-fold-entry small{font-size:10px;font-weight:400;line-height:1.4}
+
+.fold-summary .row-play{grid-column:1/-1;display:flex;justify-content:center;margin:2px 0}.fold-summary .row-play button{height:21.5px;min-height:21.5px;padding:3px 8.9px;font-size:10px;border-radius:5.2px}
+
+.mode-overlay{z-index:200!important}#modeChoices button.selected{background:#e4f1ff!important;border:2px solid #247fd0!important;color:#123f68!important}#modeChoices button.selected::after{content:' ✓';font-weight:bold}#closeModes,.saved-dialog-head button{position:relative;z-index:2;pointer-events:auto;min-width:25.8px;min-height:25.8px}
+.fold-summary .row-play{justify-content:flex-start!important}.fold-summary .row-play button{display:inline-flex;align-items:center;gap:3px}.play-dot{display:none;width:6px;height:6px;border-radius:50%;background:#ff2525}.playing .play-dot{display:inline-block;animation:playBlink .65s infinite}.row-play button.playing:disabled{opacity:1}@keyframes playBlink{50%{opacity:.15}}
+
+.fold-summary[data-lottery="lotofacil"] .draw{display:grid;grid-template-columns:repeat(8,19.8px);justify-content:center;gap:3px;margin:5.2px 0}.fold-summary[data-lottery="lotofacil"] .draw b{width:19.8px;height:19.8px;font-size:10px;padding:0;min-width:0}.row-play button.playing{border-color:#ff7b7b;box-shadow:inset 0 1px 1px #fff5}
+
+.fold-summary .draw,.fold-summary[data-lottery="lotofacil"] .draw{display:flex;gap:3px;flex-wrap:wrap;margin:7.4px 0 4.4px;justify-content:center}
+.fold-summary .draw b,.fold-summary[data-lottery="lotofacil"] .draw b{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:19.8px;height:19.8px;padding:2px;border-radius:50%;color:white;background:linear-gradient(135deg,color-mix(in srgb,var(--color) 75%,white),var(--color),color-mix(in srgb,var(--color) 60%,black));border:1px solid #fff8;box-shadow:inset 0 1px 1px #ffffff70;font-size:10px;text-shadow:0 1px 1px #0007}
+
+
+/* V95: proporções da referência, com posicionamento em grade. */
+:root{--u:min(.09765625vw,.7421875px);--header-height:calc(322 * var(--u));--silver:linear-gradient(125deg,#f4f4f5,#dbdde0 52%,#eceef0)}
+body{font-family:Arial,sans-serif;background:repeating-linear-gradient(0deg,#e6e8e9 0 1px,#edf0f1 1px 2px);color:#101020}
+header.thunder-header{height:var(--header-height);max-width:653.6px;margin:auto;overflow:visible;background:transparent;box-shadow:none}
+.brand-bar{height:calc(107 * var(--u));display:flex;justify-content:center;align-items:center;gap:calc(17 * var(--u));border-bottom:3px double #b89a48;border-radius:0 0 calc(40 * var(--u)) calc(40 * var(--u));background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 3px),radial-gradient(ellipse at 40% 0,#7835ac,transparent 60%),linear-gradient(110deg,#231039,#4b1e70 45%,#1c102e);box-shadow:inset 0 -2px 0 #fff0b5}
+.brand-hammer{width:calc(78 * var(--u));height:calc(78 * var(--u))}
+header.thunder-header strong{display:block;font:bold calc(52 * var(--u)) Georgia,serif;letter-spacing:0;background:linear-gradient(#fff2bd,#d0ac48);background-clip:text;color:transparent;text-shadow:none}
+header.thunder-header strong:before{display:none}header.thunder-header small{color:#e8e2f2;font-size:calc(25 * var(--u));letter-spacing:0;margin:calc(5 * var(--u)) 0 0;text-align:center}
+.thunder-header nav.thunder-tabs{position:relative;inset:auto;width:auto;height:calc(182 * var(--u));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(13 * var(--u));margin:calc(17 * var(--u)) calc(27 * var(--u));padding:0}
+.thunder-header .thunder-tabs button,.thunder-header .thunder-tabs button.active{position:relative;border:1px solid #94969e;border-radius:calc(24 * var(--u));height:auto;padding:calc(12 * var(--u)) calc(5 * var(--u)) calc(12 * var(--u)) calc(106 * var(--u))!important;background:var(--silver);color:#0c0725;font-size:calc(25 * var(--u))!important;white-space:nowrap;text-align:left;text-shadow:none;box-shadow:inset 0 0 0 2px #fff,0 2px 2px #0002}
+.thunder-header .thunder-tabs button:before{content:'✤';position:absolute;left:calc(22 * var(--u));top:calc(17 * var(--u));font-size:calc(69 * var(--u));line-height:.8;color:var(--tab);width:calc(60 * var(--u));height:auto;text-shadow:0 1px 0 #fff}
+.thunder-header .thunder-tabs button:after{content:'Concursos e estatísticas';display:block;font-size:calc(17 * var(--u));font-weight:400;margin-top:calc(4 * var(--u));color:#221d37}
+.thunder-header .thunder-tabs button:nth-child(2):after{content:'Conjuntos e falhas'}.thunder-header .thunder-tabs button:nth-child(3):after{content:'Análises e padrões'}.thunder-header .thunder-tabs button:nth-child(4):after{content:'Mapas e cruzamentos'}.thunder-header .thunder-tabs button:nth-child(5):after{content:'Combinações e filtros'}.thunder-header .thunder-tabs button:nth-child(6):after{content:'Resultados e estratégias'}
+.thunder-header .thunder-tabs button.active{border-color:#b48c23;background:linear-gradient(130deg,#fff8db,#e5c981,#f8e7b7);box-shadow:inset 0 0 0 2px #fff5cd,0 0 0 1px #cba849;color:#160f23}
+main{max-width:653.6px;padding:7.4px}.fold-view{top:var(--header-height)!important;height:calc(100dvh - var(--header-height));padding:calc(8 * var(--u)) calc(20 * var(--u)) 22.2px!important;background:repeating-linear-gradient(0deg,#e6e8e9 0 1px,#edf0f1 1px 2px)}
+.fold-content{max-width:636.4px;gap:calc(18 * var(--u))}.card,.fold-content>.card{border:1px solid #b49544;border-radius:calc(32 * var(--u));background:repeating-linear-gradient(0deg,#ffffff0a 0 1px,transparent 1px 3px),linear-gradient(110deg,#e0e3e5,#f0f1f2 35%,#dfe3e6);box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #c0c3c5;padding:calc(15 * var(--u))}
+#foldSummary{display:grid;grid-template-columns:65% 35%;gap:0;position:relative;padding:calc(15 * var(--u))}
+.fold-summary>.summary-heading{grid-column:1/-1;display:flex;align-items:center;margin:0 0 calc(13 * var(--u));padding:calc(13 * var(--u)) calc(18 * var(--u));height:calc(98 * var(--u));border:1px solid #c6c3b4;border-radius:calc(25 * var(--u));background:linear-gradient(120deg,#f2e8c8,#f7f6f1 65%,#e7e5da)}
+.fold-summary h2{margin:0!important;padding:0 0 0 calc(82 * var(--u));position:relative;font-size:calc(43 * var(--u))!important;letter-spacing:0;color:#20180e;display:block!important;white-space:nowrap;line-height:1.12}
+.fold-summary h2:before{content:'✤';display:block!important;position:absolute;left:0;top:0;width:auto;height:auto;border:0;background:none;font-size:calc(73 * var(--u));line-height:.9;color:#b08a23;border-radius:0}
+.fold-summary h2:after{content:'Análise de falhas e padrões';display:block;font-size:calc(23 * var(--u));font-weight:400;margin-top:calc(4 * var(--u));letter-spacing:0}
+.fold-summary .summary-heading button{position:absolute;left:51%;top:calc(39 * var(--u));height:calc(51 * var(--u))!important;min-height:0!important;padding:calc(6 * var(--u)) calc(22 * var(--u))!important;font-size:calc(24 * var(--u))!important;border-radius:calc(18 * var(--u));background:linear-gradient(#fff,#d3d2d9);color:#391365;border:1px solid #9a97a2;box-shadow:inset 0 0 0 1px white}
+.fold-summary .summary-contest{position:absolute;right:calc(39 * var(--u));top:calc(45 * var(--u));display:grid;grid-template-columns:calc(52 * var(--u)) calc(136 * var(--u)) calc(52 * var(--u));gap:0}
+.summary-contest strong{position:absolute;bottom:100%;width:100%;text-align:center;font-size:calc(22 * var(--u));line-height:calc(28 * var(--u))}.summary-contest button{padding:0!important;height:calc(49 * var(--u))!important;border-radius:calc(12 * var(--u)) 0 0 calc(12 * var(--u));font-size:calc(36 * var(--u));color:white;background:linear-gradient(#a362da,#4b1775 70%,#35124e);border:1px solid #764392}.summary-contest button:last-child{border-radius:0 calc(12 * var(--u)) calc(12 * var(--u)) 0}.fold-summary input#foldBase{width:calc(136 * var(--u))!important;height:calc(49 * var(--u));padding:0;text-align:center;font-size:calc(29 * var(--u));border-radius:0;background:var(--silver);color:#191322}
+.fold-summary .draw,.fold-summary[data-lottery="lotofacil"] .draw{grid-column:1;margin:calc(17 * var(--u)) calc(12 * var(--u))!important;gap:calc(10 * var(--u));min-height:calc(107 * var(--u));justify-content:flex-start;align-content:center}
+.fold-summary .draw b,.fold-summary[data-lottery="lotofacil"] .draw b{width:calc(72 * var(--u));min-width:calc(72 * var(--u));height:calc(72 * var(--u));font-size:calc(34 * var(--u));padding:0;border:1px solid #ac7e18;color:#0d0b02;text-shadow:none;background:radial-gradient(circle at 30% 20%,#fff7c6,#f4d174 30%,#d2a234 62%,#94680f 92%);box-shadow:inset 0 0 0 1px #fff5c0,0 1px 2px #0003}
+.fold-summary[data-lottery="lotofacil"] .draw{gap:3px}.fold-summary[data-lottery="lotofacil"] .draw b{width:calc(37 * var(--u));min-width:calc(37 * var(--u));height:calc(37 * var(--u));font-size:calc(20 * var(--u))}
+.fold-summary .entry-toggle{grid-column:2;align-self:start;display:grid;grid-template-columns:1fr 1fr;position:relative;gap:0;margin:calc(2 * var(--u)) calc(10 * var(--u)) 0 0;border:1px solid #918b9a;border-radius:calc(25 * var(--u));height:calc(47 * var(--u));padding:3px;background:linear-gradient(#f9f9fa,#d3d4d9);color:#1b1827;font-size:calc(21 * var(--u));text-align:center}
+.entry-toggle span{display:grid;place-items:center;position:relative;z-index:1;pointer-events:none}.entry-toggle span:first-child{border-radius:calc(23 * var(--u));background:linear-gradient(#8041b3,#3f1765);color:white;font-weight:700}.entry-toggle:has(.manual) span:first-child{background:none;color:#191523}.entry-toggle:has(.manual) span:last-child{border-radius:calc(23 * var(--u));background:linear-gradient(#8041b3,#3f1765);color:white}.entry-switch,.entry-switch.manual{position:absolute;inset:0;width:100%;height:100%!important;border:0;background:transparent!important;box-shadow:none;z-index:2;border-radius:21.5px}.entry-switch i{display:none}
+.fold-summary .failure-buttons{grid-column:1/-1;gap:calc(12 * var(--u))!important;margin:0!important;grid-template-columns:repeat(3,minmax(0,1fr))}
+.fold-summary .row-play{position:absolute;right:calc(25 * var(--u));top:calc(190 * var(--u));width:calc(302 * var(--u));height:calc(60 * var(--u));margin:0!important}
+.fold-summary .row-play:nth-of-type(5){top:calc(253 * var(--u));height:calc(23 * var(--u));width:calc(113 * var(--u));right:calc(26 * var(--u));z-index:1}
+.fold-summary .row-play button{width:100%;height:100%!important;min-height:0!important;padding:0 calc(15 * var(--u))!important;background:linear-gradient(#9860c2,#4b1a77 45%,#271035);border:1px solid #9260af;color:white;border-radius:calc(25 * var(--u));font-size:calc(24 * var(--u));box-shadow:inset 0 0 0 2px #ded2ed;display:flex;justify-content:center}.fold-summary .row-play:nth-of-type(5) button{font-size:calc(14 * var(--u))!important;border-radius:6.9px;box-shadow:inset 0 0 0 1px #ded2ed}
+.play-dot{order:3;width:calc(18 * var(--u));height:calc(18 * var(--u));margin-left:auto;box-shadow:0 0 4px red}
+.fold-content .failure-choice,.fold-content .fold-extra-block{min-height:calc(174 * var(--u))!important;padding:calc(19 * var(--u)) calc(12 * var(--u))!important;gap:calc(12 * var(--u))!important;border:1px solid #7c7a87;border-radius:calc(23 * var(--u))!important;background:linear-gradient(130deg,#f0f0f2,#d5d7dc 65%,#e8e9ec);box-shadow:inset 0 0 0 2px #fff;color:#111026;overflow:visible}
+.fold-content .failure-choice.principal{background:linear-gradient(125deg,#edf6e6,#d8e4cd);border-color:#197746;box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #2d9b65;color:#102c1c}
+.fold-content .failure-choice small{font-size:calc(26 * var(--u))!important;font-weight:700;display:block;width:100%;padding-left:calc(61 * var(--u));position:relative;text-align:left;line-height:1.2!important;white-space:nowrap}
+.fold-content .failure-choice small:before{content:'▥';position:absolute;left:calc(5 * var(--u));top:0;width:auto;height:auto;font-size:calc(40 * var(--u));color:#258147;line-height:1}
+.fold-content .failure-choice small:after{content:'Dezenas mais fortes';display:block;white-space:nowrap;font-size:calc(17 * var(--u));font-weight:400;line-height:1.3;margin-top:calc(4 * var(--u))}
+.fold-content .failure-choice:nth-of-type(3) small:before{content:'◎';color:#35404c}.fold-content .failure-choice:nth-of-type(3) small:after{content:'Dezenas intermediárias'}.fold-content .failure-choice:nth-of-type(4) small:before{content:'▦';color:#35404c}.fold-content .failure-choice:nth-of-type(4) small:after{content:'Dezenas da moldura'}.fold-content .failure-choice:nth-of-type(6) small:before{content:'↓';color:#35404c}.fold-content .failure-choice:nth-of-type(6) small:after{content:'Dezenas em queda'}.fold-content .failure-choice:nth-of-type(7) small:before{content:'≈';color:#35404c}.fold-content .failure-choice:nth-of-type(7) small:after{content:'Menor frequência recente'}.fold-content .failure-choice:nth-of-type(8) small:before{content:'⚖';color:#35404c}.fold-content .failure-choice:nth-of-type(8) small:after{content:'Equilíbrio entre pares e ímpares'}
+.fold-content .group-numbers{gap:calc(5 * var(--u))!important;margin:calc(9 * var(--u)) 0 0!important;min-height:calc(61 * var(--u));font-size:calc(20 * var(--u));font-weight:700;line-height:1.2;text-align:center;align-content:center;align-items:center}
+.fold-content .failure-choice .group-number,.fold-summary .group-numbers input.manual-number{width:calc((100% - 20 * var(--u))/5)!important;min-width:0!important;flex:0 0 calc((100% - 20 * var(--u))/5)!important;height:calc(61 * var(--u))!important;font-size:calc(28 * var(--u))!important;border-radius:calc(10 * var(--u))!important;background:linear-gradient(#f9f9f9,#dce0e1)!important;color:#111!important;text-shadow:none;border:1px solid #a4a5a9;box-shadow:inset 0 0 0 1px #fff}
+.fold-content .failure-choice.principal .group-number{color:#102a17!important;border-color:#8fac96}.fold-content .failure-choice .group-number.confirmed{background:linear-gradient(#9ba3ad,#646f7b)!important;color:white!important}
+.fold-content .failure-choice:nth-of-type(7) .group-numbers:has(.group-number){background:none}.fold-content .failure-choice:nth-of-type(7) .group-numbers:not(:has(.group-number)):not(:has(input)){background:linear-gradient(#f5dddd,#e7c6cb);border:1px solid #c997a1;border-radius:calc(15 * var(--u));padding:calc(10 * var(--u));color:#501326}
+.fold-summary .fold-calc-row{grid-column:1/-1;margin:calc(20 * var(--u)) 0 0!important}
+.fold-content #calculateFoldFailures{width:100%;height:calc(97 * var(--u))!important;min-height:0!important;border-radius:calc(28 * var(--u));border:1px solid #98701e;background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 3px),linear-gradient(#8744b8,#40146c 55%,#241136);box-shadow:inset 0 0 0 2px #fff2b4,inset 0 0 0 4px #6e5981;color:white;font-size:calc(34 * var(--u))!important;text-transform:uppercase;letter-spacing:calc(1 * var(--u))}
+.fold-content #calculateFoldFailures:before{content:'▦';font-size:calc(46 * var(--u));color:#f5dfa0;margin-right:calc(25 * var(--u))}
+.fold-content>.card>.row:has(#closeFold){padding:calc(13 * var(--u)) calc(20 * var(--u));border:1px solid #c0bdae;border-radius:calc(25 * var(--u));background:linear-gradient(120deg,#f0e7cd,#f5f5f2 65%,#e4e4e4);min-height:calc(88 * var(--u));margin:0 0 calc(13 * var(--u))}
+.fold-content>.card>.row:has(#closeFold) h2{position:relative;display:block;font-size:calc(38 * var(--u));padding-left:calc(75 * var(--u));color:#111020;margin:0}
+.fold-content>.card>.row:has(#closeFold) h2:before{content:'▦';position:absolute;left:0;top:0;width:auto;height:auto;background:none;border-radius:0;display:block;font-size:calc(55 * var(--u));line-height:1;color:#937326}
+.fold-content>.card>.row:has(#closeFold) h2:after{content:'Geração de jogos por cruzamento';display:block;font-size:calc(23 * var(--u));font-weight:400}
+.fold-content #closeFold{height:calc(53 * var(--u))!important;min-height:0!important;padding:0 calc(27 * var(--u))!important;font-size:calc(23 * var(--u))!important;color:#371762;border-radius:calc(19 * var(--u));background:linear-gradient(#fff,#d2d2d7)}
+.fold-content .fold-fields{margin-top:0;gap:calc(18 * var(--u))!important}.fold-content .fold-fields>div{position:relative;padding:calc(19 * var(--u)) calc(29 * var(--u)) calc(19 * var(--u)) calc(122 * var(--u));border:1px solid #b0aeb7;border-radius:calc(25 * var(--u));background:var(--silver);box-shadow:inset 0 0 0 2px white}.fold-fields>div:before{content:'⚄';position:absolute;left:calc(27 * var(--u));top:calc(38 * var(--u));font-size:calc(53 * var(--u));color:#42505f}.fold-fields>div:last-child:before{content:'▱';font-size:calc(62 * var(--u))}
+.fold-content label{font-size:calc(19 * var(--u));color:#151122;margin:0 0 calc(9 * var(--u));white-space:nowrap;text-shadow:none}.fold-content .fold-fields input{height:calc(61 * var(--u));padding:0 calc(19 * var(--u));font-size:calc(30 * var(--u));border-radius:calc(14 * var(--u));border:1px solid #9e97a7;background:linear-gradient(#fff,#e2e2e5);color:#18131e}
+.fold-content .fold-actions{gap:calc(14 * var(--u))!important;margin:calc(17 * var(--u)) 0 0!important}.fold-content .fold-actions button{height:calc(96 * var(--u))!important;min-height:0!important;border-radius:calc(23 * var(--u));border:1px solid #8e691b!important;box-shadow:inset 0 0 0 2px #ffefb7,inset 0 0 0 4px #ffffff33!important;font-size:calc(20 * var(--u))!important;color:white;text-transform:uppercase;padding:0!important}
+.fold-content #generateFold{background:linear-gradient(#9050bf,#4b1a77 45%,#28113e)!important}.fold-content #checkFold{background:linear-gradient(#34d964,#009031 50%,#005219)!important}.fold-content #saveFold{background:linear-gradient(#64809a,#293e51 50%,#152636)!important}.fold-content #shareFold{background:linear-gradient(#e4b653,#9d741c 50%,#624408)!important}
+.fold-content .game-style-row{margin:5.9px 0 0}.game-style-row button,.saved-games-open{background:var(--silver);border-color:#aaa1b5;color:#452367;font-size:10px}.design-version{font-size:9px;color:#756980;text-align:center;margin:5.9px 0}
+.hidden{display:none!important}button:active{transform:translateY(2px)}
+
+/* V95: ajustes visuais pedidos. */
+#closeFold[hidden]{display:none!important}
+.fold-summary .summary-heading button{display:none!important}
+.fold-content>.card>.row:has(#closeFold){padding-right:calc(20 * var(--u))}
+.fold-summary .draw b,.fold-summary[data-lottery="lotofacil"] .draw b{border:0!important;background:radial-gradient(ellipse at 30% 20%,#fffcec 0%,#fff4b0 13%,#efd174 30%,#d4a322 56%,#936710 79%,#cfaa39 100%)!important;box-shadow:inset calc(-3 * var(--u)) calc(-5 * var(--u)) calc(9 * var(--u)) #6b450877,inset calc(2 * var(--u)) calc(3 * var(--u)) calc(5 * var(--u)) #fff9d5,0 calc(3 * var(--u)) calc(5 * var(--u)) #5b43034d!important;color:#181100;text-shadow:0 1px 0 #fff6;font-weight:800}
+.fold-summary .row-play,.fold-summary .row-play:nth-of-type(5){width:calc(113 * var(--u))!important;height:calc(23 * var(--u))!important;top:calc(204 * var(--u))!important;right:calc(26 * var(--u))!important}
+.fold-summary .row-play:first-child{right:calc(150 * var(--u))!important}
+.fold-summary .row-play button,.fold-summary .row-play:nth-of-type(5) button{height:100%!important;min-height:0!important;width:100%!important;font-size:calc(14 * var(--u))!important;padding:0 calc(5 * var(--u))!important;border-radius:calc(12 * var(--u))!important;line-height:1!important;box-shadow:inset 0 1px 1px #fff9,inset 0 0 0 1px #a988c7!important;gap:calc(3 * var(--u))}
+.fold-summary .row-play .play-dot{width:calc(9 * var(--u));height:calc(9 * var(--u))}
+.fold-content .failure-choice .group-number,.fold-summary .group-numbers input.manual-number,.fold-summary .fold-extra-fields input.group-number{width:calc(50 * var(--u))!important;height:calc(50 * var(--u))!important;min-width:calc(50 * var(--u))!important;flex:0 0 calc(50 * var(--u))!important;aspect-ratio:1!important;border-radius:calc(8 * var(--u))!important;line-height:1!important;box-sizing:border-box;background:linear-gradient(135deg,#fff 0%,#f2f3f2 44%,#d9dddd 100%)!important;box-shadow:inset 0 0 0 1px #fff,0 1px 1px #5b627226!important}
+.fold-content .group-numbers{justify-content:center;gap:calc(5 * var(--u))!important}
+.fold-content .failure-choice .group-number.confirmed{background:linear-gradient(#9ba3ad,#646f7b)!important;color:white!important}
+.fold-content .failure-choice small:before{content:''!important;background-position:center;background-repeat:no-repeat;background-size:contain;display:block;width:calc(40 * var(--u));height:calc(40 * var(--u));left:calc(5 * var(--u));top:0}
+.fold-content #calculateFoldFailures,.fold-content #generateFold{background:repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 3px),linear-gradient(180deg,#ab77d3 0%,#7031a5 12%,#4b1c77 38%,#2a143f 78%,#492265 100%)!important;box-shadow:inset 0 0 0 2px #fff2b4,inset 0 0 0 4px #92769d,inset 0 3px 5px #ffffff88,0 1px 3px #30184055!important}
+.fold-content #checkFold{background:linear-gradient(#8ce999,#22c94b 12%,#089d35 40%,#065b23 82%,#138134)!important}
+.fold-content #saveFold{background:linear-gradient(#9ab0c2,#56748c 12%,#314c60 40%,#142938 85%,#334f61)!important}
+.fold-content #shareFold{background:linear-gradient(#f6d485,#d9b252 12%,#b0892a 40%,#715111 82%,#a17a22)!important}
+.fold-content .fold-actions button{font-size:calc(17 * var(--u))!important;white-space:nowrap;overflow:hidden;gap:calc(5 * var(--u));text-shadow:0 1px 1px #0005;box-shadow:inset 0 0 0 2px #fff1a9,inset 0 0 0 4px #ffffff55,inset 0 3px 4px #fff8,0 1px 2px #0003!important}
+.fold-content .failure-choice:nth-of-type(2) small:before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23374453%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2026V14h5v12zM13%2026V8h5v18zM22%2026V2h5v24z%22%20fill%3D%22%2324814b%22/%3E%3C/svg%3E")}
+.fold-content .failure-choice:nth-of-type(3) small:before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23374453%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2212%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%228%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%223%22/%3E%3Cpath%20d%3D%22m17%2015%2010-12M21%203h6v6%22/%3E%3C/svg%3E")}
+.fold-content .failure-choice:nth-of-type(4) small:before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23374453%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%203h26v26H3zM3%2010h26M3%2017h26M3%2024h26M10%203v26M17%203v26M24%203v26%22/%3E%3C/svg%3E")}
+.fold-content .failure-choice:nth-of-type(6) small:before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23374453%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%203v25M7%2019l9%209%209-9%22%20stroke-width%3D%224%22/%3E%3C/svg%3E")}
+.fold-content .failure-choice:nth-of-type(7) small:before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23374453%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%209c8-9%2018%209%2026%200M3%2016c8-9%2018%209%2026%200M3%2023c8-9%2018%209%2026%200%22%20stroke-width%3D%224%22/%3E%3C/svg%3E")}
+.fold-content .failure-choice:nth-of-type(8) small:before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23374453%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%203v26M10%2029h12M4%208h24M6%208%201%2022h10L6%208m20%200-5%2014h10L26%208%22/%3E%3Cpath%20d%3D%22M1%2022c1%207%209%207%2010%200M21%2022c1%207%209%207%2010%200%22/%3E%3C/svg%3E")}
+
+
+/* V96: jogos renovados; Play mais alto; Lotofácil 8 + 7. */
+.fold-summary .row-play,.fold-summary .row-play:nth-of-type(5){height:calc(36 * var(--u))!important;top:calc(199 * var(--u))!important}
+.fold-summary .row-play button,.fold-summary .row-play:nth-of-type(5) button{height:100%!important;min-height:0!important;font-size:calc(16 * var(--u))!important}
+.fold-summary[data-lottery="lotofacil"] .draw{display:grid!important;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px 1px!important;align-content:center;justify-content:center;width:calc(100% - 12 * var(--u));margin:calc(10 * var(--u)) calc(6 * var(--u))!important;max-width:100%}
+.fold-summary[data-lottery="lotofacil"] .draw b{grid-column:span 2;aspect-ratio:1;width:100%!important;min-width:0!important;height:auto!important;font-size:clamp(11px,2.7vw,16px)!important}
+.fold-summary[data-lottery="lotofacil"] .draw b:nth-child(9){grid-column:2 / span 2}
+.fold-content #foldGames>.card{border:1px solid #b7973c;border-radius:13.8px;padding:8.9px;background:linear-gradient(125deg,#f8f8fa,#e1e5e8);box-shadow:inset 0 0 0 2px white}
+.fold-content #foldGames h2{font-size:16.9px;color:#3e1767;margin:0 0 5.2px;letter-spacing:0}
+.fold-content #foldGames summary{font-size:11px;color:#614473;padding:3px 0 5.2px}
+.fold-content #foldGames .fold-game{position:relative;border:1px solid #b49335!important;border-radius:10.3px!important;padding:24.4px 6.7px 7.4px!important;margin:6.7px 0!important;gap:3px;background:linear-gradient(125deg,#f5f6f8,#d9e0e6 65%,#c5d0da)!important;box-shadow:inset 0 0 0 2px #fff,0 1px 2px #0002!important}
+.fold-content #foldGames .fold-game:before{content:'';position:absolute;left:4.3px;right:4.3px;top:3px;height:3px;border-radius:6px;background:linear-gradient(90deg,#38155b,#8650aa,#3a185b)}
+.fold-content #foldGames .fold-game>small:first-child{position:absolute;left:8.6px;top:8.6px;font-size:12px;font-weight:750;color:#40146d;line-height:17px;padding:0}
+.fold-content #foldGames .fold-game b{width:clamp(19.8px,6.1vw,30.1px);height:clamp(19.8px,6.1vw,30.1px);font-size:clamp(11px,2.9vw,14.1px);border:0;border-radius:50%;background:radial-gradient(circle at 30% 20%,#fff,#fafafa 30%,#e0e1e2 60%,#a7aaad 90%);color:#17171b;box-shadow:inset 1px 1px 2px #fff,0 2px 3px #0003}
+.fold-content #foldGames .fold-game b.hit{background:radial-gradient(circle at 30% 20%,#b3f1d5,#41c896 35%,#087b55 75%,#064b37);color:white;box-shadow:inset 1px 1px 2px #d6ffe7,0 2px 3px #076c4033}
+.fold-content #foldGames .fold-game.premiado{border-color:#28894c!important;background:linear-gradient(125deg,#edfaee,#cfe8d5)!important}
+.fold-content #foldGames .fold-game.premiado:before{background:linear-gradient(90deg,#1e6337,#62b779,#1e6337)}
+.fold-content #foldGames.normal-games .fold-game b{border-radius:3.4px;width:17.2px;height:17.2px;font-size:10px;box-shadow:none;background:linear-gradient(#f8f9fa,#c6d0da)}
+.fold-content #foldGames.normal-games .fold-game b.hit{background:linear-gradient(#3cb96b,#08723a);color:white}
+
+/* V97: resultado menor apenas no desdobramento; Play junto aos quadros. */
+.fold-summary[data-lottery="lotofacil"] .draw{grid-template-columns:repeat(16,calc(22 * var(--u)))!important;width:auto!important;max-width:100%;gap:3px 1px!important;justify-content:center;margin:calc(10 * var(--u)) calc(6 * var(--u))!important}
+.fold-summary[data-lottery="lotofacil"] .draw b{font-size:clamp(9px,2.35vw,13.2px)!important}
+.fold-summary:not([data-lottery="lotofacil"]) .draw b{width:calc(59 * var(--u))!important;min-width:calc(59 * var(--u))!important;height:calc(59 * var(--u))!important;font-size:calc(28 * var(--u))!important}
+.fold-summary .failure-buttons{position:relative;padding-top:calc(43 * var(--u))}
+.fold-summary .row-play,.fold-summary .row-play:nth-of-type(5){top:0!important;height:calc(36 * var(--u))!important;right:calc(5 * var(--u))!important;margin:0!important}
+.fold-summary .row-play:first-child{right:calc(129 * var(--u))!important}
+
+/* V98: somente restauração do topo antigo. */
+:root{--header-height:24vw}header.thunder-header{height:auto;max-width:none;margin:0}.thunder-header .thunder-tabs button:before,.thunder-header .thunder-tabs button:after{content:none!important;display:none!important}
+header.thunder-header{position:sticky;top:0;z-index:100;padding:0;margin:0;width:100%;overflow:hidden;background:#13202b;border:0;box-shadow:0 2px 4px #0004}
+header.thunder-header:before,header.thunder-header:after{display:none}
+.thunder-art{display:block;width:100%;height:24vw;object-fit:fill}
+.thunder-header nav.thunder-tabs{position:absolute;left:2%;top:68%;width:96%;height:20%;display:grid;grid-template-columns:1.07fr 1fr .88fr 1fr 1fr 1fr;gap:.7%;padding:0;margin:0;border:0;background:transparent;overflow:visible}
+.thunder-header .thunder-tabs button{width:100%;height:100%;min-width:0;min-height:0;padding:0;margin:0;border:1px solid #e7be67;border-radius:859.1px;background:repeating-linear-gradient(0deg,#fff1 0 1px,#00000005 1px 2px),linear-gradient(180deg,#f9f6ec,#c9c8c3 35%,#aaaead 57%,#eeede6);box-shadow:inset 0 0 0 1px #54524a,inset 0 1px 2px #fff9,0 0 3px #e9b24a;color:#101923;font-family:Arial,sans-serif;font-weight:800;font-size:clamp(6px,1.8vw,19.7px);white-space:nowrap;text-shadow:0 1px 0 #fff8;transform:none;transition:box-shadow .15s}
+.thunder-header .thunder-tabs button.active{color:white;background:linear-gradient(180deg,color-mix(in srgb,var(--color) 50%,white),var(--color) 28%,color-mix(in srgb,var(--color) 45%,black) 62%,color-mix(in srgb,var(--color) 65%,black) 85%,var(--color));border-color:#ffe29c;box-shadow:inset 0 0 0 1px #533c24,inset 0 2px 3px #fff7,0 0 5px #ffc849;text-shadow:0 1px 2px #000}
+.thunder-header .thunder-tabs button:focus-visible{outline:2px solid white;outline-offset:1px}
+.thunder-header .thunder-version{position:absolute;right:5.2px;bottom:2px;margin:0;font-size:7px;line-height:1;color:#edcd8e}
+.thunder-header .thunder-tabs button{border-width:1px!important;box-shadow:inset 0 1px 1px #fff8,0 0 2px #e9b24a!important}
+.thunder-header .thunder-tabs button.active{box-shadow:inset 0 1px 1px #fff7,0 0 3px #ffc849!important}
+.thunder-header nav.thunder-tabs{left:0.8%;top:65.5%;width:98.4%;height:25%;gap:.6%}
+.thunder-header .thunder-tabs button{font-size:clamp(7px,2.1vw,22.6px)!important}
+.thunder-header .thunder-tabs button,.thunder-header .thunder-tabs button.active{padding:0!important;text-align:center!important;white-space:nowrap!important}.fold-view{top:24vw!important;height:calc(100dvh - 24vw)!important}
+
+/* V99: resultado do desdobramento maior e dentro de uma borda. */
+.fold-summary .draw,.fold-summary[data-lottery="lotofacil"] .draw{border:1px solid #b79a48!important;border-radius:6.9px;padding:4.4px!important;background:linear-gradient(135deg,#f3f4f5,#dfe3e7);box-shadow:inset 0 1px 0 #fff;margin:calc(8 * var(--u)) calc(6 * var(--u))!important;box-sizing:border-box}
+.fold-summary[data-lottery="lotofacil"] .draw{grid-template-columns:repeat(16,calc(25 * var(--u)))!important;gap:3px 1px!important;justify-self:center;width:max-content!important;max-width:100%}
+.fold-summary[data-lottery="lotofacil"] .draw b{font-size:clamp(10px,2.6vw,14.1px)!important}
+.fold-summary:not([data-lottery="lotofacil"]) .draw b{width:calc(64 * var(--u))!important;min-width:calc(64 * var(--u))!important;height:calc(64 * var(--u))!important;font-size:calc(30 * var(--u))!important}
+
+/* V100: resultado à esquerda, destaque por Play e botões compactos. */
+.fold-summary[data-lottery="lotofacil"] .draw{grid-template-columns:repeat(16,calc(29 * var(--u)))!important;justify-self:start!important;justify-content:start!important;margin-left:0!important;margin-right:0!important;padding:3.7px!important}
+.fold-summary[data-lottery="lotofacil"] .draw b{font-size:clamp(11px,2.85vw,16px)!important}
+.fold-summary:not([data-lottery="lotofacil"]) .draw{justify-content:flex-start!important;justify-self:start;margin-left:0!important}
+.fold-summary:not([data-lottery="lotofacil"]) .draw b{width:calc(71 * var(--u))!important;min-width:calc(71 * var(--u))!important;height:calc(71 * var(--u))!important;font-size:calc(33 * var(--u))!important}
+.fold-summary .failure-buttons:has([data-play="top"].playing):not(:has([data-play="bottom"].playing)) .failure-choice:nth-of-type(n+6),.fold-summary .failure-buttons:has([data-play="bottom"].playing):not(:has([data-play="top"].playing)) .failure-choice:nth-of-type(-n+4){opacity:.42;filter:grayscale(1);box-shadow:none!important;border-color:#a6acb1!important}
+.fold-content .failure-choice small{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;min-height:calc(59 * var(--u));padding-left:calc(52 * var(--u))!important;white-space:normal!important;font-size:calc(24 * var(--u))!important;line-height:1.15!important}
+.fold-content .failure-choice small:before{top:50%!important;transform:translateY(-50%);width:calc(37 * var(--u));height:calc(37 * var(--u))}
+.fold-content .failure-choice small:after{white-space:normal!important;font-size:calc(16 * var(--u));line-height:1.2;min-height:calc(20 * var(--u))}
+.fold-content .fold-actions button{height:calc(70 * var(--u))!important;min-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:0 calc(4 * var(--u))!important;line-height:1.1!important;font-size:calc(17 * var(--u))!important;gap:calc(5 * var(--u));border-radius:calc(17 * var(--u))}
+
+/* V101: textos das ações cabem, resultado sem borda, Play mais alto. */
+.fold-summary .draw,.fold-summary[data-lottery="lotofacil"] .draw{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
+.fold-content .fold-actions button{font-size:clamp(7px,1.72vw,12.2px)!important;letter-spacing:0!important;line-height:1.1!important;padding:0 2px!important;gap:2px!important;white-space:nowrap!important;text-align:center!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;min-width:0!important}
+.fold-content .fold-actions button span{flex:0 0 auto;font-size:inherit;line-height:1}
+.fold-summary .row-play,.fold-summary .row-play:nth-of-type(5){height:calc(45 * var(--u))!important}
+.fold-summary .row-play button,.fold-summary .row-play:nth-of-type(5) button{height:100%!important;min-height:0!important;font-size:calc(17 * var(--u))!important}
+.fold-summary .failure-buttons{padding-top:calc(52 * var(--u))!important}
+
+/* V102: fonte menor nas quatro ações do desdobramento. */
+#foldView .fold-content .fold-actions #generateFold,#foldView .fold-content .fold-actions #checkFold,#foldView .fold-content .fold-actions #saveFold,#foldView .fold-content .fold-actions #copyFold,#foldView .fold-content .fold-actions #shareFold{font-size:clamp(6px,1.45vw,10px)!important;font-weight:650!important;letter-spacing:0!important;line-height:1!important;padding:0 2px!important;text-align:center!important;justify-content:center!important;gap:2px!important}
+#foldView .fold-content .fold-actions button span{font-size:inherit!important;line-height:1!important}
+
+/* V103: loteria selecionada brilhante, demais bloqueadas no desdobramento. */
+.thunder-header .thunder-tabs button.active{border:2px solid var(--color)!important;box-shadow:inset 0 0 0 1px #fff8,0 0 5px 2px var(--color),0 0 11px 3px color-mix(in srgb,var(--color) 75%,transparent)!important;position:relative;z-index:2}
+body.fold-lottery-locked .thunder-header .thunder-tabs button:not(.active){opacity:.3!important;filter:grayscale(1)!important;box-shadow:none!important;cursor:default;pointer-events:none}
+body.fold-lottery-locked .thunder-header .thunder-tabs button.active{opacity:1!important;filter:none!important}
+
+/* V104: retirar barras decorativas dos cartões dos jogos. */
+.fold-content #foldGames .fold-game:before,.fold-content #foldGames .fold-game.premiado:before{content:none!important;display:none!important}
+
+/* V105: apenas a loteria selecionada recebe cor no desdobramento. */
+body.fold-lottery-locked .thunder-header .thunder-tabs button:not(.active){background:linear-gradient(#efefef,#b7b9ba 55%,#e0e1e2)!important;color:#62666a!important;border:1px solid #9b9e9f!important;box-shadow:none!important;text-shadow:none!important;opacity:.35!important;filter:grayscale(1)!important}
+
+/* V106: percentual médio de ausência dos números do grupo. */
+.fold-content .failure-probability{font-size:clamp(8px,2vw,12px)!important;color:#4d4656;line-height:1.2!important;margin-top:3px;font-weight:600}.fold-content .principal .failure-probability{color:#235b36}
+
+/* V107: fundo opaco cobre a cor embutida na imagem do topo. */
+.thunder-header .thunder-tabs button:not(.active){background:linear-gradient(180deg,#e6e6e4,#b6b9b8 55%,#dedfdd)!important;opacity:1!important;color:#52565a!important;text-shadow:0 1px 0 #fff8!important}
+body.fold-lottery-locked .thunder-header .thunder-tabs button:not(.active),body.fold-lottery-locked .thunder-header .thunder-tabs button:not(.active):disabled{opacity:1!important;background:linear-gradient(180deg,#d6d7d5,#acafad 55%,#c5c7c5)!important;filter:grayscale(1)!important;color:#65696b!important;border:1px solid #b2b4b0!important;box-shadow:inset 0 1px 0 #f1f1ed!important;text-shadow:none!important}
+
+/* V108: análise de padrões na tela inicial. */
+#patternsPanel{margin-top:7.4px;scroll-margin-top:25vw;padding:8.9px;color:#203044}#patternsPanel h2{font-size:15px}#patternsPanel p{font-size:11px;line-height:1.4;margin:5.2px 0}#patternsPanel details{margin:6.7px 0}#patternsPanel summary{font-size:12px;color:#40216a;padding:5.2px 0}.pattern-item{border:1px solid #a6acb4;border-radius:7.7px;padding:6.7px;margin:5.2px 0;background:linear-gradient(130deg,#f5f6f8,#dce2e8)}.pattern-item>strong{font-size:12px}.pattern-rates{display:flex;gap:5.9px;flex-wrap:wrap;font-size:11px;color:#4a216d;font-weight:700}.pattern-balls{display:flex;gap:3px;flex-wrap:wrap;font-size:10px}.pattern-balls b{display:grid;place-items:center;width:19.8px;height:19.8px;border:1px solid #929caa;border-radius:4.3px;background:#f2f4f7;color:#263545}.pattern-balls:empty{display:none}#otherPatternModes{font-size:10px;width:100%;margin-top:5.9px}
+
+/* V110: quadros compactos de padrões */
+#patternsPanel{padding:5.9px!important}#patternsPanel h2{margin:2px 0 3.7px;font-size:14.1px}#patternsPanel p{margin:3px 0;font-size:10px;line-height:1.25}#patternsPanel .note{font-size:9px}#patternsPanel details{margin:3.7px 0}#patternsPanel summary{padding:5.2px 5.9px;border:1px solid #ad98c0;border-radius:5.2px;background:linear-gradient(#f7f1fc,#e3d7ed);font-weight:800}.pattern-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3.7px;margin-top:3.7px}.pattern-item{margin:0;padding:4.4px;border-radius:5.2px;border-color:#a48abb;box-shadow:inset 0 1px 0 white}.pattern-item>strong{display:block;font-size:11px;color:#442064;line-height:1.2}.pattern-rates{gap:3px;font-size:10px;margin:3px 0}.pattern-rates span{padding:3px;border-radius:3.4px;background:#eee3f6;border:1px solid #c1a5d2}.pattern-rates span+span{background:#dfeee4;color:#205f38;border-color:#9abcaa}.pattern-balls{gap:2px;font-size:9px}.pattern-balls b{width:17.2px;height:17.2px;border-radius:3.4px}#otherPatternModes{padding:4.4px;font-size:10px}
+
+body.patterns-only .traditional-grid-card,body.patterns-only #report{display:none!important}
+.pattern-balls b[data-pattern-number]{position:relative}.pattern-balls b.pattern-hit{background:linear-gradient(#59d79b,#13714b);color:white;border-color:#1b8055}.pattern-balls b.pattern-miss{background:linear-gradient(#8b96a1,#414b56);color:white;border-color:#414b56}.pattern-check{position:absolute;right:-3px;top:-4.3px;font-style:normal;font-size:10px;line-height:12px;background:white;color:#216e43;border-radius:50%;width:10.3px;height:10.3px;text-align:center;font-weight:900}.pattern-check-legend{padding:3.7px;border:1px solid #aab6bf;border-radius:4.3px;background:#eef3ef;font-weight:700}
+
+/* V112: cores por intenção do padrão */
+.pattern-balls b[data-intent="coming"],.pattern-balls b[data-intent="coming"].pattern-hit,.pattern-balls b[data-intent="coming"].pattern-miss{background:linear-gradient(#64d89b,#16834d);color:white;border-color:#20794b}
+.pattern-balls b[data-intent="failing"],.pattern-balls b[data-intent="failing"].pattern-hit,.pattern-balls b[data-intent="failing"].pattern-miss{background:linear-gradient(#f77b81,#b92333);color:white;border-color:#aa2838}
+.pattern-check-legend{display:flex;align-items:center;gap:10.4px;flex-wrap:wrap}.pattern-key{display:inline-flex;align-items:center;gap:3.7px;font-size:11px}.pattern-key i{width:10.3px;height:10.3px;border-radius:50%;display:inline-block;box-shadow:inset 0 2px 3px #ffffff88}.key-fail{background:#d82e42}.key-coming{background:#159453}.pattern-check-legend small{flex-basis:100%;font-size:9px;font-weight:400}.pattern-rates span+span{background:#f9e2e5;color:#922637;border-color:#d9a0a8}.pattern-check{color:#263545}
+
+/* V113: destaque do melhor padrão calculado */
+.best-pattern-panel{margin:5.9px 0;padding:5.2px;border:2px solid #c39830;border-radius:6.9px;background:linear-gradient(135deg,#fff8da,#ede3bb);box-shadow:0 0 8px #d5ae4d55}.best-pattern-heading{font-size:12px;font-weight:900;color:#50351a;text-align:center;padding:3px}.best-pattern-panel>.pattern-item{border-color:#b58b2d;background:linear-gradient(135deg,#fffef6,#e9edf0)}.best-pattern-panel>.pattern-item>strong{font-size:12.2px;color:#3d215e}.best-pattern-panel .pattern-rates{font-size:12px;font-weight:900}.best-pattern-panel>p{font-size:9px!important}
+
+/* V115: bolas brancas até conferir o resultado */
+.pattern-balls b[data-pattern-number][data-intent]{background:radial-gradient(circle at 30% 20%,#fff 15%,#f6f7f8 45%,#cbd0d5 100%);color:#27313c;border-color:#adb4bd;opacity:1}
+.pattern-balls b[data-pattern-number].pattern-hit{background:linear-gradient(#65dca0,#15814d);color:#fff;border-color:#207b4b;opacity:1}
+.pattern-balls b[data-pattern-number].pattern-miss{background:linear-gradient(#f67e87,#b72235);color:#fff;border-color:#aa2939;opacity:1}
+.pattern-balls b[data-pattern-number].pattern-muted{background:#e7e9ec;color:#8c9299;border-color:#c8cdd2;opacity:.42;box-shadow:none}
+
+/* V117: marcas pequenas apenas nas indicações acertadas */
+.pattern-check{width:8.6px;height:8.6px;line-height:10px;font-size:8px;right:-2px;top:-3px}.pattern-hit .pattern-check{color:#137448}.pattern-miss .pattern-check{color:#b32338}
+
+.pattern-count-controls{display:flex;align-items:end;gap:5.2px;margin:4.4px 0}.pattern-count-controls label{flex:1;font-size:10px;font-weight:800;color:#423252}.pattern-count-controls input{display:block;width:100%;box-sizing:border-box;font-size:12.2px;height:25.8px;padding:3px 5.2px;margin-top:3px}.pattern-count-controls button{font-size:11px;height:25.8px;padding:3px 7.4px}
+
+#calc.calculation-spinning{display:flex;align-items:center;justify-content:center;gap:5.9px;opacity:1!important}#calc.calculation-spinning::before{content:"";display:inline-block;width:12px;height:12px;border:2px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:calculation-spin .65s linear infinite;flex:0 0 auto}@keyframes calculation-spin{to{transform:rotate(360deg)}}
+main,.wrap{margin-inline:auto}.tabs,.lottery-tabs{justify-content:safe center}.actions,.controls{justify-content:center}</style><style id="thor-v13-draw-uniform">
+/* Alterações exclusivas na apresentação dos resultados dos concursos */
+#draw{justify-content:center;gap:5px!important}
+#draw b{background:linear-gradient(150deg,color-mix(in srgb,var(--color) 85%,white),var(--color))!important;color:#fff!important;text-shadow:none!important;box-shadow:0 1px 2px #0003!important;border:1px solid color-mix(in srgb,var(--color) 70%,white)!important;font-size:13px!important;width:33px!important;height:33px!important;min-width:33px!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:50%}
+#draw.thor-lf-result{display:grid!important;grid-template-columns:repeat(8,33px)!important;justify-content:center!important;gap:5px!important}
+#draw.thor-lf-result b:nth-child(n+9){position:relative;left:19px}
+#draw.thor-lm-result{display:grid!important;grid-template-columns:repeat(10,31px)!important;justify-content:center!important;gap:4px!important}
+#draw.thor-lm-result b{width:31px!important;height:31px!important;min-width:31px!important}
+.thor-ds-line{background:transparent!important;border-bottom:1px solid #b5bac1!important;padding:6px 2px!important}
+#thorDoubleResults{background:transparent!important;margin-top:3px!important}
+.thor-ds-ball{background:linear-gradient(155deg,#d63452,#b00f32)!important;box-shadow:none!important;flex-basis:29px!important;font-size:12px!important}
+.thor-ds-balls{gap:3px!important}
+@media(max-width:390px){#draw.thor-lf-result{grid-template-columns:repeat(8,29px)!important;gap:4px!important}#draw.thor-lf-result b{width:29px!important;height:29px!important;min-width:29px!important}#draw.thor-lf-result b:nth-child(n+9){left:16px}#draw.thor-lm-result{grid-template-columns:repeat(10,27px)!important;gap:2px!important}#draw.thor-lm-result b{width:27px!important;height:27px!important;min-width:27px!important;font-size:11px!important}.thor-ds-ball{flex-basis:26px!important;font-size:11px!important}}
+</style><style id="thor-dupla-compacta">
+#thorDoubleResults{margin:8px 0 0!important}
+.thor-ds-line{display:grid;grid-template-columns:84px minmax(0,1fr) 76px;align-items:center;gap:5px;padding:8px 4px;border-bottom:1px solid #c9c0a3;background:#fff7dc;transition:opacity .15s}
+.thor-ds-line:last-child{border-bottom:0}
+.thor-ds-line strong{font-size:13px;color:#812034;white-space:nowrap}
+.thor-ds-balls{display:flex;justify-content:center;gap:3px;flex-wrap:nowrap;min-width:0}
+.thor-ds-ball{display:inline-flex;align-items:center;justify-content:center;flex:0 1 34px;min-width:0;aspect-ratio:1;border-radius:50%;background:linear-gradient(#e34662,#a80c30);color:#fff;font-size:clamp(10px,2.7vw,15px);font-weight:800}
+.thor-ds-check{font-size:11px!important;padding:7px 2px!important;border:1px solid #9b6b20!important;border-radius:8px!important;background:linear-gradient(#ffe39a,#e4aa37)!important;color:#39240b!important;font-weight:800!important}
+.thor-ds-check.active{background:linear-gradient(#58b17d,#18713f)!important;color:#fff!important}
+.thor-ds-dim{opacity:.28}
+#grid .ball.thor-ds-falhou,.group-number.thor-ds-falhou{background:#c32940!important;color:#fff!important}
+#grid .ball.thor-ds-acertou,.group-number.thor-ds-acertou{background:#178b4c!important;color:#fff!important}
+@media(max-width:380px){.thor-ds-line{grid-template-columns:70px minmax(0,1fr) 68px;gap:3px}.thor-ds-line strong{font-size:11px}.thor-ds-check{font-size:10px!important}}
+</style><style id="thor-fold-extra-blocks">
+.fold-summary .fold-extra-blocks{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,max-content);justify-content:start;gap:calc(20 * var(--u));margin:0 0 5px}
+.fold-content .fold-extra-block{min-width:0;min-height:0!important}
+.fold-extra-block .fold-extra-title{margin:0 0 calc(10 * var(--u));padding:0;color:#111026;text-align:left;font-size:clamp(11px,2.5vw,16px);font-weight:800}
+.fold-extra-fields{display:grid;grid-template-columns:repeat(5,calc(50 * var(--u)));gap:calc(5 * var(--u))}
+.fold-extra-fields input{padding:0;text-align:center;font-weight:900}
+.fold-summary .fold-extra-fields input:invalid{border-color:#b92437}
+.fold-extra-preview{display:contents}
+.has-fold-extras .fold-empty-group{display:none}
+.fold-summary .group-numbers.has-fold-extras{flex-wrap:wrap;height:auto}
+</style><style id="thor-fold-possibilities">
+#foldView .fold-content .fold-actions {grid-template-columns:repeat(4,minmax(0,1fr)) !important;}
+#foldView .fold-head .fold-clear {display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;width:clamp(58px,15vw,108px)!important;min-width:0!important;max-width:108px;height:auto!important;min-height:28px!important;padding:4px 6px!important;border-radius:8px;font-size:clamp(9px,1.95vw,13px)!important;}
+#foldView .fold-clear span[aria-hidden] {font-size:1.3em;}
+#foldView .fold-possibilities {margin:9px 0;padding:9px 6px;text-align:center;border:1px solid #c6b178;border-radius:12px;background:linear-gradient(125deg,#fff9e0,#f4ead0);color:#48391c;font-size:clamp(11px,2.35vw,16px);line-height:1.45;}
+#foldView .fold-possibilities > strong {display:block;margin-bottom:3px;}
+#foldPossibilities b {color:#23583a;}
+#foldView .fold-content #foldGames h2 {font-size:clamp(12px,3vw,16px);}
+#foldView .fold-fields label {white-space:normal;}
+</style><header class="thunder-header"><img class="thunder-art" src="./turbo-imagens/586322505ce2.webp" alt="THOR FALHAS PRO — Linhas, Colunas e Cruzamentos"><nav class="tabs thunder-tabs" id="tabs" aria-label="Escolha a loteria"></nav></header><main>
+<div class="card contest-card"><div class="contest-line"><b>Concurso</b><button id="prev">‹</button><input id="base" type="number" min="1" placeholder="Concurso"><button id="next">›</button><button id="online">↻ Atualizar</button></div><div id="linesContestHour" style="text-align:center;font-weight:700;margin:4px 0" hidden></div><div id="draw" class="balls"></div>
+<div id="thorDoubleResults" style="display:none;margin:10px 0 2px"></div></div>
+<div class="card settings-card"><div class="settings-grid"><div><label>Concursos para trás</label><div class="metal-stepper"><input id="window" type="number" min="1" max="100" value="10"><div class="step-arrows"><button type="button" data-step="1" data-field="window" onclick="adjustSetting('window',1);return false" aria-label="Aumentar">▴</button><button type="button" data-step="-1" data-field="window" onclick="adjustSetting('window',-1);return false" aria-label="Diminuir">▾</button></div></div></div><div><label>Dezenas para falhar</label><div class="metal-stepper"><input id="fails" type="number" min="1" value="5"><div class="step-arrows"><button type="button" data-step="1" data-field="fails" onclick="adjustSetting('fails',1);return false" aria-label="Aumentar">▴</button><button type="button" data-step="-1" data-field="fails" onclick="adjustSetting('fails',-1);return false" aria-label="Diminuir">▾</button></div></div></div><div><label>Padrões</label><button id="modeTrigger" type="button" aria-haspopup="dialog">Linhas + colunas ▾</button><select id="mode" style="display:none"><option value="patterns">Padrões</option><option value="cross">Linhas + colunas</option><option value="intersection">Cruzamentos</option><option value="total">Total</option><option value="odd">Ímpares</option><option value="even">Pares</option><option value="rows">Somente linhas</option><option value="cols">Somente colunas</option><option value="vertical">Linhas verticais</option><option value="diagRowsRight">Linhas diagonais ↘</option><option value="diagRowsLeft">Linhas diagonais ↙</option><option value="diagColsRight">Colunas diagonais ↘</option><option value="diagColsLeft">Colunas diagonais ↙</option></select></div><div><label>Linhas</label><div class="metal-stepper"><input id="rows" type="number" min="1" value="2"><div class="step-arrows"><button type="button" data-step="1" data-field="rows" onclick="adjustSetting('rows',1);return false" aria-label="Aumentar">▴</button><button type="button" data-step="-1" data-field="rows" onclick="adjustSetting('rows',-1);return false" aria-label="Diminuir">▾</button></div></div></div><div><label>Colunas</label><div class="metal-stepper"><input id="cols" type="number" min="1" value="2"><div class="step-arrows"><button type="button" data-step="1" data-field="cols" onclick="adjustSetting('cols',1);return false" aria-label="Aumentar">▴</button><button type="button" data-step="-1" data-field="cols" onclick="adjustSetting('cols',-1);return false" aria-label="Diminuir">▾</button></div></div></div><details class="options" style="display:none!important" aria-hidden="true"><summary>Opções</summary><label>Sorteio da Dupla Sena</label><select id="ds"><option value="1">1º sorteio</option><option value="2">2º sorteio</option></select><label><input id="all" type="checkbox" style="width:auto"> Todas as quantidades</label></details></div><div class="row"><button class="primary" id="calc">Calcular falhas</button><button class="red" id="clear">Limpar</button></div><div id="msg" hidden style="display:none!important" role="status"></div><progress id="progress" value="0" max="100" class="hidden"></progress></div>
+<div class="card"><h2 id="gridtitle">Grade</h2><div class="legend"><div><i style="background:#168449"></i>Acertou</div><div><i style="background:#515d69"></i>Falhou</div><button type="button" id="applyFold" class="apply-legend" onclick="openFold()"><i style="background:#247fd0"></i>Aplicar</button></div><div id="failureButtons" class="failure-buttons"></div><div id="grid" class="grid"></div></div><footer class="design-version">THOR FALHAS PRO · V128</footer><section id="patternsPanel" class="card hidden" aria-live="polite"></section></main>
+<div id="modeSheet" class="mode-overlay hidden"><section class="mode-panel" role="dialog" aria-modal="true" aria-labelledby="modeTitle"><div class="sheet-handle"></div><div class="sheet-heading"><strong id="modeTitle">Escolha o tipo de análise</strong><button id="closeModes" type="button" aria-label="Fechar">✕</button></div><p>Linhas, colunas ou diagonais</p><div id="modeChoices"></div></section></div><section id="foldView" class="fold-view hidden"><div class="fold-content"><div id="foldSummary" class="card fold-summary"></div><div class="card"><div class="row fold-head"><h2>Desdobramento</h2><button type="button" class="fold-clear" onclick="clearFoldGames()"><span aria-hidden="true">🗑</span><span>Limpar<br>jogos</span></button><button id="closeFold" hidden aria-hidden="true" tabindex="-1">Voltar</button></div><p id="foldTitle"></p><div class="fold-possibilities"><strong>🎯 Possibilidades de jogos</strong><div id="foldPossibilities" aria-live="polite"></div></div><div class="row fold-fields"><div><label>Dezenas por jogo</label><input id="foldSize" type="number" min="1"></div><div><label>Jogos por cruzamento</label><input id="foldCount" type="number" min="1" max="1000" value="10"></div></div><div class="row fold-actions"><button class="primary" id="generateFold">Gerar jogos</button><button id="checkFold" onclick="checkFoldGames()"><span aria-hidden="true">✓</span> Conferir</button><button id="saveFold" onclick="saveFoldGames()"><span aria-hidden="true">▣</span> Salvar</button><button id="shareFold" onclick="shareFoldGames()"><span aria-hidden="true">↗</span> Compartilhar</button></div><div class="game-style-row"><button type="button" id="gameStyleToggle" onclick="toggleGameStyle()" aria-pressed="true">Bolinhas 3D · mudar para Normal</button></div><p id="foldStatus" role="status"></p><div id="foldAwards" class="fold-awards"></div></div><div class="card"><button type="button" class="saved-games-open" onclick="openSavedFoldGames()">▣ Meus jogos salvos</button></div><div id="foldGames"></div><footer class="design-version">THOR FALHAS PRO · V128</footer></div></section><dialog id="savedGamesDialog" aria-labelledby="savedGamesTitle"><div class="saved-dialog-head"><strong id="savedGamesTitle">Meus jogos salvos</strong><button type="button" onclick="closeSavedFoldGames()" aria-label="Fechar">✕</button></div><div id="savedFoldList"></div></dialog><script>
+function adjustSetting(id,step){const field=document.getElementById(id);if(!field||field.disabled)return;const min=field.min===''?1:Number(field.min),max=field.max===''?Infinity:Number(field.max);const value=Number(field.value);field.value=String(Math.min(max,Math.max(min,(Number.isFinite(value)?value:min)+step)));field.blur();}
+const foldStatusObserver=new MutationObserver(()=>{const el=document.getElementById('foldStatus');el.dataset.summary=/^(Concurso \d+|\d+ jogos completos|Jogos salvos|Jogos carregados)/.test(el.textContent.trim())?'true':'false';});foldStatusObserver.observe(document.getElementById('foldStatus'),{childList:true,subtree:true,characterData:true});
+function syncAppScreen(screen){const fold=screen==='fold'||screen==='saved',mode=screen==='mode';if(screen!=='saved'&&$('savedGamesDialog').open)$('savedGamesDialog').close();if(!mode)$('modeSheet').classList.add('hidden');if(!fold&&!mode)$('foldView').classList.add('hidden');if(fold)$('foldView').classList.remove('hidden');document.body.style.overflow=mode?'hidden':'';}
+try{window.history.replaceState({...(window.history.state||{}),thorScreen:'home'},'');window.history.scrollRestoration='manual'}catch(e){}
+function currentAppScreen(){const match=window.location.hash.match(/^#thor-(fold|saved|mode)$/);return match?match[1]:(window.history.state?.thorScreen||'home')}
+function enterAppScreen(screen){if(currentAppScreen()===screen)return;const hash='#thor-'+screen;try{window.history.pushState({...(window.history.state||{}),thorScreen:screen},'',hash)}catch(e){window.location.hash=hash}}
+function restoreAppNavigation(){syncAppScreen(currentAppScreen())}
+window.addEventListener('popstate',restoreAppNavigation);window.addEventListener('hashchange',restoreAppNavigation);
+
+const configs=[['lotofacil','Lotofácil',25,15,5,1,'#853eab'],['megasena','Mega-Sena',60,6,10,1,'#23865e'],['quina','Quina',80,5,10,1,'#34529e'],['lotomania','Lotomania',100,20,10,0,'#cf742d'],['duplasena','Dupla Sena',50,6,10,1,'#a53644'],['diadesorte','Dia de Sorte',31,7,6,1,'#bb921b']];
+const detached={};const $=id=>document.getElementById(id)||(detached[id]??=document.createElement('div'));let lot=0,db={},result=null,worker=null,busy=false,finishTimer=null,calcSerial=0;
+try{db=JSON.parse(localStorage.getItem('thor-lines-matriz85-v1')||'{}')}catch(e){$('status').textContent='Não foi possível ler o histórico salvo. Importe seu backup.'}
+function cfg(){return configs[lot]}function key(){return cfg()[0]+(lot===4?'-'+$('ds').value:'')}function history(){return db[key()]||[]}function save(){try{localStorage.setItem('thor-lines-matriz85-v1',JSON.stringify(db));return true}catch(e){alert('O histórico está disponível nesta sessão, mas não foi salvo no aparelho. Exporte um backup.');return false}}
+function nums(){return Array.from({length:cfg()[2]},(_,i)=>i+cfg()[5])}function pad(n){return String(n).padStart(2,'0')}function percent(v){return v==null?'—':v>=99.95?'Todas na amostra':v.toFixed(1)+'%'}function estimate(v){return Math.min(98,Math.max(0,v)).toFixed(1)+'%'}function interval(x){return !x?'Sem teste':x.low.toFixed(1)+'% – '+(x.high>=99.95?'limite superior':x.high.toFixed(1)+'%')}function stop(){calcSerial++;if(finishTimer)clearTimeout(finishTimer);finishTimer=null;if(worker)worker.terminate();worker=null;busy=false;$('calc').disabled=false;$('calc').textContent='◉ Calcular falhas';$('progress').classList.add('hidden')}
+function choose(i){if(i!==4)thorDuplaEscolhido=0;if(!$('foldView').classList.contains('hidden'))return;stop();lot=i;result=null;$('report').classList.add('hidden');document.documentElement.style.setProperty('--color',cfg()[6]);$('fails').max=cfg()[2]-cfg()[3];$('rows').max=Math.ceil(cfg()[2]/cfg()[4]);$('cols').max=cfg()[4];$('rows').value=Math.min(2,+$('rows').max);$('cols').value=2;$('fails').value=Math.min(5,+$('fails').max);$('base').value=history().at(-1)?.id||'';$('tabs').innerHTML=configs.map((c,j)=>`<button class="${j===lot?'active':''}" onclick="choose(${j})">${c[1]}</button>`).join('');$('msg').textContent='';modeFields();render();sync({latest:true})}
+
+function groupFailureLabel(group,draws,base,windowSize,metrics){
+ if(!group?.length)return '';
+ const sample=historicoAte(draws,base).slice(-Math.max(1,Number(windowSize)||10));
+ const values=group.map(n=>{
+  if(Number.isFinite(metrics?.[n]?.bayes))return Math.min(98,Math.max(0,metrics[n].bayes));
+  if(!sample.length)return null;
+  const universe=draws===foldSnapshot?.history?foldSnapshot.numbers.length:cfg()[2];
+  const prior=(universe-sample.at(-1).n.length)/universe;
+  const misses=sample.filter(d=>!d.n.includes(n)).length;
+  return Math.min(98,Math.max(0,100*(misses+2*prior)/(sample.length+2)));
+ }).filter(v=>v!==null);
+ return values.length?'Falha média: '+(values.reduce((a,b)=>a+b,0)/values.length).toFixed(1).replace('.',',')+'%':'Sem histórico';
+}
+function foldCombinationCount(n, k) {
+ if (k < 0 || k > n) return 0n;
+ let count = 1n;
+ const steps = Math.min(k, n-k);
+ for (let i = 1; i <= steps; i++) count = count * BigInt(n-steps+i) / BigInt(i);
+ return count;
+}
+function uniqueFoldGameCount(pools, size) {
+ // A game can belong to several crossings. Count their union by intersection.
+ let total = 0n;
+ function addIntersections(start, common, sign) {
+  for (let i = start; i < pools.length; i++) {
+   const intersection = common ? common.filter(n => pools[i].has(n)) : [...pools[i]];
+   if (intersection.length < size) continue;
+   total += sign * foldCombinationCount(intersection.length, size);
+   addIntersections(i+1, intersection, -sign);
+  }
+ }
+ addIntersections(0, null, 1n);
+ return total;
+}
+function updateFoldPossibilities() {
+ if (!foldSnapshot) return;
+ const pools = foldPools(foldSnapshot, selectedFoldPlayMode());
+ const panel = $('foldPossibilities');
+ const size = $('foldSize').valueAsNumber;
+ const minimum = foldSnapshot.lottery === 'lotomania' ? 50 : cfg()[3];
+ const maximum = pools.length ? Math.min(...pools.map(pool => pool.length)) : 0;
+ const sizeLabel = $('foldSize').previousElementSibling;
+ const countLabel = $('foldCount').previousElementSibling;
+ sizeLabel.textContent = maximum >= minimum ? 'Dezenas por jogo ('+minimum+' a '+maximum+')' : 'Dezenas por jogo';
+ countLabel.textContent = 'Jogos por cruzamento';
+ if (!pools.length || maximum < minimum) {
+  panel.textContent = 'Sem dezenas suficientes para gerar jogos neste cruzamento.';
+  return;
+ }
+ const range = minimum === maximum
+  ? 'Você só pode gerar jogos de <b>'+minimum+' dezenas</b>.'
+  : 'Você pode gerar jogos de <b>'+minimum+' até '+maximum+' dezenas</b>.';
+ if (!Number.isInteger(size) || size < minimum || size > maximum) {
+  panel.innerHTML = range;
+  return;
+ }
+ const unique = uniqueFoldGameCount(pools.map(pool => new Set(pool)), size);
+ panel.innerHTML = range+'<br>Com <b>'+size+' dezenas por jogo</b>, é possível gerar <b>'+unique.toLocaleString('pt-BR')+(unique===1n?' jogo único':' jogos únicos')+'</b> neste cruzamento.';
+ if (pools.every(pool => pool.length === size)) countLabel.textContent = 'Disponível: 1 jogo por cruzamento';
+}
+$('foldSize').addEventListener('input', updateFoldPossibilities);
+function updateFoldProbabilityLabels(){
+ if(!foldSnapshot)return;
+ document.querySelectorAll('#foldSummary .failure-choice').forEach((card,i)=>{
+  let label=card.querySelector('.failure-probability');
+  if(!label){label=document.createElement('span');label.className='failure-probability';card.appendChild(label);}
+  label.textContent=groupFailureLabel(foldSnapshot.groups[i],foldSnapshot.history,foldSnapshot.base,foldSnapshot.analysisWindow||10,foldSnapshot.metrics);
+ });
+ updateFoldPossibilities();
+}
+
+
+let thorDuplaEscolhido=0;
+function thorDuplaRender(){
+  const holder=$('thorDoubleResults');
+  holder.style.display='block';
+  const id=Number($('base').value);
+  const sorteios=[1,2].map(i=>(db['duplasena-'+i]||[]).find(d=>d.id===id));
+  holder.innerHTML=sorteios.map((d,i)=>{
+    const n=i+1,apagado=thorDuplaEscolhido&&thorDuplaEscolhido!==n;
+    const bolas=d?d.n.map(v=>'<b class="thor-ds-ball">'+pad(v)+'</b>').join(''):'<small>Resultado indisponível</small>';
+    return '<div class="thor-ds-line'+(apagado?' thor-ds-dim':'')+'"><strong>'+n+'º sorteio</strong><div class="thor-ds-balls">'+bolas+'</div><button type="button" class="thor-ds-check'+(thorDuplaEscolhido===n?' active':'')+'" data-draw="'+n+'">Conferir'+(thorDuplaEscolhido===n?' ✓':'')+'</button></div>';
+  }).join('');
+  holder.querySelectorAll('[data-draw]').forEach(btn=>btn.onclick=()=>{
+    const n=Number(btn.dataset.draw);
+    thorDuplaEscolhido=thorDuplaEscolhido===n?0:n;
+    if(thorDuplaEscolhido)$('ds').value=String(thorDuplaEscolhido);
+    // O histórico do sorteio escolhido é usado para pintar a grade de falhas.
+    // Não limpar o cálculo existente ao conferir.
+    render();
+  });
+
+}
+
+function render(){let h=history(),id=+$('base').value,d=h.find(x=>x.id===id),drawn=new Set((lot===4&&thorDuplaEscolhido?(db['duplasena-'+thorDuplaEscolhido]||[]).find(x=>x.id===id):d)?.n||[]),s=new Set(result?.panelGroups?.[0]||[]),checking=!!(result&&concursoPosteriorLinhas(history(),id,result.base)&&(lot!==4||thorDuplaEscolhido));$('draw').innerHTML=d?d.n.map(n=>`<b>${pad(n)}</b>`).join(''):'';const hour=d?thorContestTime(d):'';$('linesContestHour').textContent=hour;$('linesContestHour').hidden=!hour;$('draw').classList.toggle('thor-lf-result',lot===0);$('draw').classList.toggle('thor-lm-result',lot===3);$('draw').classList.toggle('hidden',!d||lot===4);if(lot!==4)$('thorDoubleResults').style.display='none';$('status').textContent=d?`${cfg()[1]} • concurso ${id}${thorContestDate(d)?' • '+thorContestDate(d):''} • ${h.length} resultados • ${d.source||'Histórico importado'}`:'Concurso não disponível. Importe ou busque o resultado.';$('prev').disabled=id<=1;$('next').disabled=!id;$('gridtitle').textContent=cfg()[1];$('grid').setAttribute('data-lottery',cfg()[0]);$('grid').style.gridTemplateColumns=`repeat(${cfg()[4]},1fr)`;$('failureButtons').innerHTML=Array.from({length:6},(_,i)=>{let group=result?.panelGroups?.[i],state='';return `<button type="button" class="failure-choice ${i===0?'principal':''} ${state}" ${!group?'disabled':''}><small>${result?.groupLabels?.[i]||(i===0?'Principal':'Secundária '+i)}</small><div class="group-numbers">${group?group.map(n=>`<b class="group-number ${checking&&d?(lot===4?(drawn.has(n)?'thor-ds-falhou':'thor-ds-acertou'):(!drawn.has(n)?'confirmed':'')):''}">${pad(n)}</b>`).join(''):'<b class="group-number empty"></b>'}</div><span>${group?groupFailureLabel(group,h,result.base,+$('window').value,result.metrics):result?'Sem dezenas suficientes':''}</span></button>`}).join('');$('grid').innerHTML=nums().map(n=>`<div class="ball ${s.has(n)?checking&&d?(lot===4?(drawn.has(n)?'thor-ds-falhou':'thor-ds-acertou'):(drawn.has(n)?'sel':'good')):(lot===4?'':'sel'):''}">${pad(n)}${s.has(n)&&result?`<span>${estimate(result.metrics[n].bayes)}</span>`:''}</div>`).join('');$('selection').textContent=result?`Seleção para após o concurso ${result.base}: ${result.numbers.map(pad).join(' · ')}${checking&&d?' — '+result.numbers.filter(n=>!drawn.has(n)).length+' acertos / '+result.numbers.filter(n=>drawn.has(n)).length+' erros.':''}`:'Nenhuma seleção calculada.';if(checking&&d){let good=result.numbers.filter(n=>!drawn.has(n)),bad=result.numbers.filter(n=>drawn.has(n));$('currentcheck').innerHTML=`<b>Concurso ${id}</b> · Acertos ${good.length} · Erros ${bad.length}<br><span class="goodText">Falharam: ${good.map(pad).join(' · ')||'nenhuma'}</span><br><span class="errorText">Saíram (erros): ${bad.map(pad).join(' · ')||'nenhuma'}</span>`}else $('currentcheck').textContent=result?'Seleção calculada antes do próximo sorteio. Avance para conferir.':'Calcule e avance para conferir acertos e erros.';if(lot===4)thorDuplaRender()}
+$('base').onchange=()=>{thorDuplaEscolhido=0;render()};$('prev').onclick=()=>{let d=history().filter(x=>x.id<+$('base').value).at(-1);if(d){$('base').value=d.id;thorDuplaEscolhido=0;render()}};$('next').onclick=()=>{let d=history().find(x=>x.id>+$('base').value);if(d){$('base').value=d.id;thorDuplaEscolhido=0;render()}};$('ds').onchange=()=>{thorDuplaEscolhido=0;choose(lot)};$('open').onclick=()=>$('importer').classList.toggle('hidden');$('clear').onclick=()=>{stop();result=null;$('report').classList.add('hidden');$('msg').textContent='Seleção limpa. Histórico preservado.';render()};
+$('file').onchange=async e=>{if(e.target.files[0])$('data').value=await e.target.files[0].text()};
+$('import').onclick=()=>{try{let parsed=$('data').value.trim().split(/\n/).filter(x=>x.trim()).map((line,i)=>{let p=line.trim().split(/[;\t]/),id=Number(p.shift()),n=p.join(' ').match(/\d+/g)?.map(Number)||[];if(!Number.isSafeInteger(id)||id<1||n.length!==cfg()[3]||new Set(n).size!==n.length||n.some(x=>!nums().includes(x)))throw Error('Linha '+(i+1)+': confira concurso e as '+cfg()[3]+' dezenas únicas.');return{id,n:n.sort((a,b)=>a-b)}});if(!parsed.length)throw Error('Cole o histórico primeiro.');let map=new Map(history().map(x=>[x.id,x]));parsed.forEach(x=>map.set(x.id,x));db[key()]=[...map.values()].sort((a,b)=>a.id-b.id);save();$('base').value=history().at(-1).id;$('msg').textContent=parsed.length+' concursos importados.';render()}catch(e){alert(e.message)}};
+$('backup').onclick=()=>{let t=history().map(x=>x.id+'; '+x.n.map(pad).join(' ')).join('\n');let u=URL.createObjectURL(new Blob([t],{type:'text/plain'})),a=document.createElement('a');a.href=u;a.download='THOR_'+key()+'_historico.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+// Fonte única: concursos da Matriz 8.5 (Lotobanca). Nenhuma consulta à CAIXA.
+const jobs=new Map(),pending=new Map();let viewSerial=0;
+const matrixNames={lotofacil:'Lotofácil Turbo',megasena:'Mega-Sena Turbo',quina:'Quina Turbo',lotomania:'Lotomania Turbo',duplasena:'Dupla Sena Turbo',diadesorte:'Dia de Sorte Turbo'};
+function horarioResultadoTurbo(row){
+ const timestamp=Date.parse(row.scheduledAt||row.at||'');
+ if(Number.isFinite(timestamp))return timestamp;
+ const data=String(row.data||row.date||row.dataApuracao||'');
+ const iso=data.match(/^\d{4}-\d{2}-\d{2}/)?.[0];
+ const br=data.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+ const dia=iso||(br?br[3]+'-'+br[2]+'-'+br[1]:'');
+ if(!dia)return -Infinity;
+ const hora=thorContestTime(row).slice(0,5)||'00:00';
+ return Date.parse(dia+'T'+hora+':00-03:00')||-Infinity;
+}
+function horarioLinhas(d){return horarioResultadoTurbo({...d,data:d.date});}
+function ordenarLinhas(a,b){
+ const x=horarioLinhas(a),y=horarioLinhas(b);
+ return x!==y?x-y:a.id-b.id;
+}
+function concursoPosteriorLinhas(draws,id,base){
+ const posicaoBase=draws.findIndex(draw=>draw.id===base);
+ return posicaoBase>=0&&draws.findIndex(draw=>draw.id===id)>posicaoBase;
+}
+function historicoAte(draws,base){
+ const idx=draws.findIndex(draw=>draw.id===base);
+ return idx<0?[]:draws.slice(0,idx+1);
+}
+function matrixRecords(){
+ let raw=window.__thorMatrixBridgeData;
+ if(!raw){try{raw=JSON.parse(localStorage.getItem('thor_turbo_offline_matrix_v85')||'null')}catch(e){}}
+ if(!raw){try{raw=JSON.parse(localStorage.getItem('matriz_loto_turbo_v8')||'null')}catch(e){}}
+ if(!raw)return [];
+ return Array.isArray(raw)?raw:Object.values(raw).flatMap(v=>Array.isArray(v)?v:[v]);
+}
+function importMatrix85(){
+ const records=matrixRecords();let added=0;
+ for(const [k,title] of Object.entries(matrixNames)){
+  const c=configs.find(x=>x[0]===k);if(!c)continue;
+  const list=records.filter(r=>r&&r.modalidade===title&&Array.isArray(r.dezenas));
+  for(const r of list){
+   const id=Number(r.concurso);
+   // A Matriz pode gravar a dezena 00 da Lotomania como 100.
+   const n=r.dezenas.map(valor=>{
+     const dezena=typeof valor==='number'||typeof valor==='string'&&valor.trim()!==''?Number(valor):NaN;
+     return k==='lotomania'&&dezena===100?0:dezena;
+   }).sort((a,b)=>a-b);
+   if(!Number.isSafeInteger(id)||id<1||n.length!==c[3]||new Set(n).size!==n.length||n.some(x=>!Number.isInteger(x)||x<c[5]||x>=c[5]+c[2]))continue;
+   // Dupla Sena possui dois resultados distintos para o mesmo concurso.
+   // Guardar em históricos independentes, usados também pelo cálculo original.
+   let drawNo=1;
+   if(k==='duplasena'){
+     const explicit=Number(r.sorteio||r.numeroSorteio||r.ordemSorteio||0);
+     if(explicit===1||explicit===2)drawNo=explicit;
+     else {
+       const existing=db['duplasena-1']||[];
+       drawNo=existing.some(d=>d.id===id&&d.n.join(',')!==n.join(','))?2:1;
+     }
+   }
+   const keyName=k==='duplasena'?'duplasena-'+drawNo:k;
+   const arr=db[keyName]||[];
+   const prior=arr.find(d=>d.id===id);
+   if(prior&&horarioLinhas(prior)>horarioResultadoTurbo(r))continue;
+   if(!prior){arr.push({id,n,date:r.data||'',horario:r.horario,scheduledAt:r.scheduledAt,source:'Matriz 8.5'});added++}
+   else if(prior.source==='Matriz 8.5'&&prior.n.join(',')!==n.join(',')){prior.n=n;prior.date=r.data||prior.date;added++}
+   if(prior&&(prior.source==='Matriz 8.5'||prior.n.join(',')===n.join(','))&&(r.horario||r.scheduledAt)&&(prior.horario!==r.horario||prior.scheduledAt!==r.scheduledAt)){prior.date=r.data||prior.date;prior.horario=r.horario;prior.scheduledAt=r.scheduledAt;added++}
+   db[keyName]=arr;
+  }
+  for(const kk of (k==='duplasena'?['duplasena-1','duplasena-2']:[k]))if(db[kk])db[kk].sort(ordenarLinhas);
+ }
+ if(added)save();return {added,total:records.length};
+}
+async function sync({latest=false,base=null}={}){
+ const out=importMatrix85(),all=history();
+ if(!all.length){$('msg').textContent='Não há concursos disponíveis na Matriz 8.5 para esta loteria. Abra pelo THOR Turbo ou importe os concursos da Matriz 8.5.';render();return}
+ if(latest||!$('base').value){if(Number($('base').value)!==all.at(-1).id)thorDuplaEscolhido=0;$('base').value=all.at(-1).id;}
+ const id=base||Number($('base').value);
+ if(!all.some(d=>d.id===id))$('msg').textContent='Concurso '+id+' não está disponível na Matriz 8.5.';
+ else $('msg').textContent=all.length+' concursos disponíveis. Toque em Calcular falhas.';
+ render();
+}
+$('online').onclick=()=>sync({latest:true});
+$('base').onchange=()=>{thorDuplaEscolhido=0;sync({base:+$('base').value})};
+$('window').onchange=()=>sync({base:+$('base').value});
+$('prev').onclick=()=>{const d=history()[history().findIndex(x=>x.id===+$('base').value)-1];if(d){$('base').value=d.id;thorDuplaEscolhido=0;render()}else $('msg').textContent='Não há concurso anterior disponível na Matriz 8.5.'};
+$('next').onclick=()=>{const d=history()[history().findIndex(x=>x.id===+$('base').value)+1];if(d){$('base').value=d.id;thorDuplaEscolhido=0;render()}else $('msg').textContent='Não há próximo concurso disponível na Matriz 8.5.'};
+window.addEventListener('message',e=>{
+ if(e.source!==window.parent||e.origin!==location.origin)return;
+ if(!e.data||e.data.type!=='THOR_MATRIX_V85_DATA'||!Array.isArray(e.data.records))return;
+ window.__thorMatrixBridgeData=e.data.records;
+ try{localStorage.setItem('thor_turbo_offline_matrix_v85',JSON.stringify(e.data.records))}catch(err){}
+ sync({latest:true});
+});
+window.addEventListener('storage',e=>{if(['thor_turbo_offline_matrix_v85','matriz_loto_turbo_v8'].includes(e.key))sync({latest:true})});
+function modeFields(){$('modeTrigger').textContent=$('mode').selectedOptions[0].textContent+' ▾';let mode=$('mode').value,rowOnly=mode==='rows'||mode==='vertical'||mode.startsWith('diagRows'),colOnly=mode==='cols'||mode.startsWith('diagCols');$('rows').disabled=colOnly||mode==='odd'||mode==='even'||mode==='total';$('cols').disabled=rowOnly||mode==='odd'||mode==='even'||mode==='total';$('rows').max=mode.startsWith('diagRows')?Math.ceil(cfg()[2]/cfg()[4])+cfg()[4]-1:mode==='vertical'?cfg()[4]:Math.ceil(cfg()[2]/cfg()[4]);$('cols').max=mode.startsWith('diagCols')?Math.ceil(cfg()[2]/cfg()[4])+cfg()[4]-1:cfg()[4];$('msg').textContent=mode==='total'?'Total: frequência, Wilson, Bayes, tendências, atraso, ciclos, temperatura e cruzamentos.':mode==='odd'?'Calcula somente dezenas ímpares.':mode==='even'?'Calcula somente dezenas pares.':mode.startsWith('diag')?'Este modo calcula somente diagonais no sentido escolhido.':colOnly?'Este modo calcula somente colunas.':rowOnly?'Este modo calcula somente as linhas escolhidas.':'';}
+function hideModeSheet(){$('modeSheet').classList.add('hidden');document.body.style.overflow='';$('modeTrigger').focus()}function closeModeSheet(){let wasMode=currentAppScreen()==='mode';hideModeSheet();if(wasMode)window.history.back()}
+$('modeTrigger').onclick=()=>{$('modeChoices').innerHTML='';for(let option of $('mode').options){let button=document.createElement('button');button.type='button';button.textContent=option.textContent;button.className=option.value===$('mode').value?'selected':'';button.setAttribute('aria-pressed',String(option.value===$('mode').value));button.dataset.mode=option.value;button.onclick=()=>{$('mode').value=option.value;$('modeChoices').querySelectorAll('button').forEach(b=>{let selected=b.dataset.mode===option.value;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected))});modeFields();closeModeSheet();if(option.value==='patterns')analyzePatterns()};$('modeChoices').appendChild(button)}$('modeSheet').classList.remove('hidden');enterAppScreen('mode');document.body.style.overflow='hidden';$('closeModes').focus()};
+$('closeModes').onclick=closeModeSheet;$('modeSheet').onclick=e=>{if(e.target===$('modeSheet'))closeModeSheet()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modeSheet').classList.contains('hidden'))closeModeSheet()});
+$('mode').onchange=modeFields;
+const engine=()=>{onmessage=e=>{try{
+let {h,numbers,width,start,mode,nr,nc,all,f}=e.data,N=numbers.length,R=Math.ceil(N/width),C=width,cut=Math.max(1,Math.floor(h.length*.7)),train=h.slice(0,cut),test=h.slice(cut),counts=Object.fromEntries(numbers.map(n=>[n,0]));let originalMode=mode;let diagonal=mode.startsWith('diag'),rowDiagonal=mode.startsWith('diagRows'),left=mode.endsWith('Left');let geometry=diagonal?numbers.map(x=>{let i=x-start,r=Math.floor(i/width),c=i%width;return left?r+c:r-c}).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b):null;let diagonalGroups=null;if(diagonal){diagonalGroups=[];let amount=rowDiagonal?nr:nc,limit=all?geometry.length:amount;if(all&&geometry.length>16)throw Error('Para todas as diagonais, escolha uma quantidade específica e desmarque todas as quantidades.');function combinations(offset,chosen,k){if(chosen.length===k){diagonalGroups.push([...chosen]);return}for(let i=offset;i<=geometry.length-(k-chosen.length);i++){chosen.push(geometry[i]);combinations(i+1,chosen,k);chosen.pop()}}for(let k=all?1:amount;k<=limit;k++)combinations(0,[],k)}if(mode==='vertical')mode='cols';
+function wilson(k,n){if(!n)return null;let z=1.959963984540054,z2=z*z,p=k/n,den=1+z2/n,center=(p+z2/(2*n))/den,half=z*Math.sqrt(p*(1-p)/n+z2/(4*n*n))/den;return{low:Math.max(0,center-half)*100,high:Math.min(1,center+half)*100}}
+let processed=[];function update(d){d.n=new Set(d.n);d.n.includes=d.n.has;processed.push(d);let set=new Set(d.n);numbers.forEach(n=>{if(!set.has(n))counts[n]++})}train.forEach(update);
+function ranking(n){
+let recent=processed.slice(-Math.min(10,n)),previous=processed.slice(-2*recent.length,-recent.length),last=new Set(processed.at(-1).n),lower={},metrics={},baseline=100*(N-processed.at(-1).n.size)/N;
+let regionOf=x=>{let i=x-start,r=Math.floor(i/width),c=i%width;return r>0&&r<R-1&&c>0&&c<C-1?'miolo':'moldura'},groupSets={miolo:numbers.filter(x=>regionOf(x)==='miolo'),moldura:numbers.filter(x=>regionOf(x)==='moldura'),pares:numbers.filter(x=>x%2===0),impares:numbers.filter(x=>x%2!==0)},groupStats={};
+for(let [name,members] of Object.entries(groupSets)){let recentFails=0,totalFails=0;for(let x of members){recentFails+=recent.filter(d=>!d.n.includes(x)).length;totalFails+=counts[x]}let p=baseline/100;groupStats[name]={size:members.length,absence:members.length?100*(totalFails+2*p*members.length)/(members.length*(n+2)):baseline,recent:members.length?100*(recentFails+2*p*members.length)/(members.length*(recent.length+2)):baseline}}
+let byAppearance=[...numbers].sort((a,b)=>counts[b]-counts[a]||a-b),thermal={};byAppearance.forEach((x,i)=>thermal[x]=i<Math.ceil(N/3)?'fraca':i<Math.ceil(2*N/3)?'morna':'forte');
+for(let x of numbers){let freq=100*counts[x]/n,wi=wilson(counts[x],n),rc=recent.filter(d=>!d.n.includes(x)).length/recent.length*100,old=previous.length?previous.filter(d=>!d.n.includes(x)).length/previous.length*100:rc,trend=rc-old,delay=0;for(let i=processed.length-1;i>=0&&!processed[i].n.includes(x);i--)delay++;
+let conditionalTotal=0,conditionalFails=0;for(let i=1;i<processed.length;i++)if(processed[i-1].n.includes(x)===last.has(x)){conditionalTotal++;if(!processed[i].n.includes(x))conditionalFails++}
+let prior=(N-processed.at(-1).n.size)/N,bayes=100*(counts[x]+2*prior)/(n+2),conditional=100*(conditionalFails+2*prior)/(conditionalTotal+2),trendValue=Math.max(0,Math.min(100,baseline+trend/2));
+// Delay is descriptive only: a long absence does not make a number due.
+let score=.30*wi.low+.25*bayes+.20*rc+.15*conditional+.10*trendValue;let region=regionOf(x),parity=x%2===0?'pares':'impares',regionScore=.5*groupStats[region].absence+.5*groupStats[region].recent,parityScore=.5*groupStats[parity].absence+.5*groupStats[parity].recent,thermalScore=thermal[x]==='fraca'?freq:thermal[x]==='morna'?.5*freq+.5*baseline:baseline;score=.70*score+.12*regionScore+.10*parityScore+.08*thermalScore;lower[x]=score;metrics[x]={recent:rc,delay,trend,bayes,conditional,conditionalTotal,score,region,parity,thermal:thermal[x],regionScore,parityScore,thermalScore,appearanceTrend:-trend};}
+if(mode==='total'){
+let cycleSeen=new Set(),states=[];for(let draw of processed){let state={seen:new Set(cycleSeen),coverage:cycleSeen.size/N};states.push(state);draw.n.forEach(x=>cycleSeen.add(x));if(cycleSeen.size===N)cycleSeen.clear()}
+let coverage=cycleSeen.size/N,closing=coverage>=.8,pairWeights=[];for(let j=1;j<processed.length;j++){let weight=0;for(let y of numbers)if(processed[j-1].n.has(y)===last.has(y))weight++;pairWeights[j]=weight}
+const smooth=(fails,total)=>100*(fails+2*baseline/100)/(total+2);
+let geo={};for(let x of numbers){let i=x-start,r=Math.floor(i/width),c=i%width;geo[x]=['r'+r,'c'+c,'d'+(r-c),'a'+(r+c)]}
+let geoStats={};for(let x of numbers)for(let g of geo[x])if(!geoStats[g]){let members=numbers.filter(y=>geo[y].includes(g)),fails=0;for(let d of recent)for(let y of members)if(!d.n.includes(y))fails++;geoStats[g]=smooth(fails,recent.length*members.length)}
+for(let x of numbers){let m=metrics[x],cf=0,ct=0,af=0,at=0,delayBefore=0,missing=!cycleSeen.has(x);for(let j=0;j<processed.length;j++){let absent=!processed[j].n.includes(x),state=states[j];if((!state.seen.has(x))===missing&&(state.coverage>=.8)===closing){ct++;if(absent)cf++}if(Math.min(delayBefore,5)===Math.min(m.delay,5)){at++;if(absent)af++}delayBefore=absent?delayBefore+1:0}
+let cycleScore=smooth(cf,ct),delayScore=smooth(af,at),crossScore=geo[x].reduce((sum,g)=>sum+geoStats[g],0)/4,pairFails=0,pairTrials=0;for(let j=1;j<processed.length;j++){let weight=pairWeights[j]-(processed[j-1].n.has(x)===last.has(x)?1:0);pairTrials+=weight;if(!processed[j].n.has(x))pairFails+=weight}
+let pairScore=smooth(pairFails,pairTrials),upScore=Math.max(0,Math.min(100,baseline+m.trend/2)),downScore=upScore;m.cycleScore=cycleScore;m.cycleCoverage=coverage;m.cycleMissing=missing;m.closingCycle=closing;m.delayScore=delayScore;m.crossScore=crossScore;m.pairScore=pairScore;m.riseFailureScore=upScore;m.fallAppearanceScore=downScore;m.score=.55*m.score+.10*cycleScore+.08*delayScore+.12*crossScore+.10*pairScore+.05*upScore;lower[x]=m.score}
+}
+return{lower,metrics,groupStats,ranked:[...numbers].sort((a,b)=>lower[b]-lower[a]||a-b)}}
+function masks(size,k){let a=[];for(let m=1;m<(1<<size);m++){let x=m,p=0;while(x){p++;x&=x-1}if(all||p===k)a.push(m)}return a}
+function pick(r,c,ranked,limit=f){if(mode==='total')return ranked.slice(0,limit).sort((a,b)=>a-b);let out=[];for(let n of ranked){if(mode==='odd'||mode==='even'){if(n%2===(mode==='odd'?1:0)){out.push(n);if(out.length===limit)break}continue}let i=n-start;if(diagonal){let rr=Math.floor(i/width),cc=i%width;if(r.includes(left?rr+cc:rr-cc)){out.push(n);if(out.length===limit)break}continue}let a=!!(r&(1<<Math.floor(i/width))),b=!!(c&(1<<(i%width))),ok=mode==='rows'?a:mode==='cols'?b:mode==='intersection'?a&&b:a||b;if(ok){out.push(n);if(out.length===limit)break}}return out.sort((a,b)=>a-b)}
+let rm=(mode==='odd'||mode==='even'||mode==='total')?[0]:diagonal?diagonalGroups:mode==='cols'?[0]:masks(R,nr),cm=(mode==='odd'||mode==='even'||mode==='total')?[0]:diagonal?[0]:mode==='rows'?[0]:masks(C,originalMode==='vertical'?nr:nc),total=rm.length*cm.length,done=0,best=null,initial=ranking(train.length);
+for(let r of rm)for(let c of cm){let ns=pick(r,c,initial.ranked),score=ns.reduce((sum,n)=>sum+initial.lower[n],0);if(ns.length===f&&(!best||score>best.score))best={numbers:ns,score,r,c};done++;if(done%10000===0)postMessage({progress:100*done/total})}
+if(!best)throw Error('Nenhuma combinação comporta a quantidade de falhas escolhida.');
+const principalMethods=['Histórico suavizado','Recente suavizado','Transição suavizada','Histórico + recente'];
+function principalEstimate(n,past,method){
+ const drawn=d=>d.n instanceof Set?d.n.has(n):d.n.includes(n),last=past.at(-1),size=last.n instanceof Set?last.n.size:last.n.length,prior=(N-size)/N;
+ const smooth=sample=>100*(sample.filter(d=>!drawn(d)).length+8*prior)/(sample.length+8);
+ const full=smooth(past),recent=smooth(past.slice(-3));
+ if(method===0)return full;if(method===1)return recent;
+ if(method===3)return .7*full+.3*recent;
+ const same=drawn(last),transitions=past.slice(1).filter((d,i)=>drawn(past[i])===same);
+ return .5*full+.5*smooth(transitions);
+}
+function principalOrder(past,method){return [...numbers].sort((a,b)=>principalEstimate(b,past,method)-principalEstimate(a,past,method)||a-b)}
+let principalMethod=0,methodScores=principalMethods.map(()=>({good:0,trials:0}));
+for(let i=2;i<train.length;i++)for(let method=0;method<principalMethods.length;method++){
+ const selection=pick(best.r,best.c,principalOrder(train.slice(0,i),method)),draw=new Set(train[i].n);
+ if(selection.length===f){methodScores[method].good+=selection.filter(n=>!draw.has(n)).length;methodScores[method].trials+=selection.length;}
+}
+for(let method=1;method<principalMethods.length;method++)if(methodScores[method].trials&&methodScores[method].good/methodScores[method].trials>methodScores[principalMethod].good/Math.max(1,methodScores[principalMethod].trials))principalMethod=method;
+let failures=0,joint=0,trials=[],seen=train.length;
+for(let d of test){let chosen=pick(best.r,best.c,principalOrder(processed,principalMethod)),set=new Set(d.n),good=chosen.filter(n=>!set.has(n)),bad=chosen.filter(n=>set.has(n));failures+=good.length;if(!bad.length)joint++;trials.push({id:d.id,numbers:chosen,good,bad});update(d);seen++}
+let final=ranking(seen),chosen=pick(best.r,best.c,principalOrder(processed,principalMethod)),freq=Object.fromEntries(numbers.map(n=>[n,100*counts[n]/seen])),intervals=Object.fromEntries(numbers.map(n=>[n,{...wilson(counts[n],seen),fail:counts[n],hit:seen-counts[n]}])),errors=test.length*f-failures;
+for(let n of chosen)final.metrics[n].bayes=principalEstimate(n,processed,principalMethod);
+// Independently choose geometry and numbers for each secondary strategy.
+const groupLabels=(mode==='odd'||mode==='even'||mode==='total')?['Principal','Grupo 2','Grupo 3','Grupo 4','Grupo 5','Grupo 6']:['Principal','Miolo','Moldura','Queda','Fracas / mornas','Pares / ímpares'];
+function strategyScore(n,idx,rank){let m=rank.metrics[n];if(idx===0)return m.score;if(idx===1||idx===2)return .55*m.bayes+.25*m.recent+.20*m.regionScore;if(idx===3)return .45*m.recent+.35*Math.max(0,Math.min(100,50+m.trend))+.20*m.conditional;if(idx===4)return .50*m.thermalScore+.30*m.bayes+.20*m.conditional;return .50*m.parityScore+.30*m.bayes+.20*m.recent}
+function strategyRank(idx,rank){return numbers.filter(n=>mode==='total'?true:mode==='odd'?n%2===1:mode==='even'?n%2===0:idx===1?rank.metrics[n].region==='miolo':idx===2?rank.metrics[n].region==='moldura':idx===4?rank.metrics[n].thermal!=='forte':true).sort((a,b)=>strategyScore(b,idx,rank)-strategyScore(a,idx,rank)||a-b)}
+let used=new Set(chosen),panelGroups=[chosen],groupGeometry=[{r:best.r,c:best.c}];for(let idx=1;idx<6;idx++){let order=strategyRank(idx,initial).filter(n=>!used.has(n)),winner=null;for(let r of rm)for(let c of cm){let ns=pick(r,c,order);if(ns.length!==f)continue;let score=ns.reduce((sum,n)=>sum+strategyScore(n,idx,initial),0);if(!winner||score>winner.score)winner={r,c,score}}if(!winner){panelGroups.push(null);groupGeometry.push(null);continue}let ns=pick(winner.r,winner.c,strategyRank(idx,final).filter(n=>!used.has(n)));panelGroups.push(ns.length===f?ns:null);if(ns.length===f)ns.forEach(n=>used.add(n));groupGeometry.push({r:winner.r,c:winner.c})}
+postMessage({result:{principalMethod:principalMethods[principalMethod],principalValidation:test.length?{rate:100*failures/(test.length*f),contests:test.length}:null,...best,numbers:chosen,panelGroups,groupLabels,groupGeometry,freq,intervals,trials,failures,errors,rate:test.length?100*failures/(test.length*f):null,errorRate:test.length?100*errors/(test.length*f):null,joint:test.length?100*joint/test.length:null,jointCount:joint,jointInterval:wilson(joint,test.length),train:train.length,test:test.length,total,testFirst:test[0]?.id??null,testLast:test.at(-1)?.id??null,sample:seen,groupStats:final.groupStats,panelNumbers:pick(best.r,best.c,final.ranked,N).sort((a,b)=>final.metrics[b].score-final.metrics[a].score||a-b).slice(0,6),metrics:final.metrics,baseline:100*(N-h.at(-1).n.size)/N}})
+}catch(err){postMessage({error:err.message})}}};
+let foldSnapshot=null,gameStyle='3d';try{gameStyle=localStorage.getItem('thor-game-style')==='normal'?'normal':'3d'}catch(e){}
+function updateGameStyle(){$('foldGames').classList.toggle('normal-games',gameStyle==='normal');$('gameStyleToggle').textContent=gameStyle==='normal'?'Normal · mudar para Bolinhas 3D':'Bolinhas 3D · mudar para Normal';$('gameStyleToggle').setAttribute('aria-pressed',String(gameStyle==='3d'))}
+function toggleGameStyle(){gameStyle=gameStyle==='3d'?'normal':'3d';try{localStorage.setItem('thor-game-style',gameStyle)}catch(e){}updateGameStyle()}
+function openFold(extraBlocks){if(!result)return;foldSnapshot={extraBlocks,metrics:JSON.parse(JSON.stringify(result.metrics)),analysisWindow:+$('window').value,groups:result.panelGroups.map(g=>g?[...g]:null),labels:[...result.groupLabels],numbers:nums(),name:cfg()[1],base:result.base,lottery:cfg()[0],history:history().map(d=>({...d,n:[...d.n]})),current:+$('base').value,entryMode:'auto',autoGroups:result.panelGroups.map(g=>g?[...g]:null),manualGroups:Array.from({length:6},()=>Array(Math.max(1,+$('fails').value)).fill(''))};renderFoldSummary();updateGameStyle();renderSavedFoldGames();$('foldTitle').textContent=cfg()[1]+' • Base '+result.base+' • grupos de cima × grupos de baixo';$('foldSize').value=cfg()[0]==='lotomania'?50:cfg()[3];$('foldSize').max=cfg()[2];$('foldSize').min=1;$('foldSize').previousElementSibling.textContent='Dezenas por jogo (1 a '+cfg()[2]+')';$('foldStatus').textContent='Cada cruzamento exclui as dezenas dos dois grupos. Os jogos não se repetem.';$('foldGames').innerHTML='';$('foldAwards').innerHTML='';$('foldView').classList.remove('hidden');enterAppScreen('fold');updateFoldPossibilities()}
+function foldExtraBlocksMarkup(){
+ return '<div class="fold-extra-blocks">'+[0,1].map(block=>{
+  const label='Bloco '+(block+1);
+  const values=foldSnapshot.extraBlocks?.[block]||[];
+  return '<div class="fold-extra-block"><h3 class="fold-extra-title">'+label+'</h3><div class="fold-extra-fields">'+Array.from({length:5},(_,index)=>{
+   const value=values[index]??'';
+   return '<input class="group-number" type="text" inputmode="numeric" maxlength="2" value="'+(value===''?'':pad(value))+'" aria-label="'+label+', dezena '+(index+1)+'" oninput="setFoldExtraNumber('+block+','+index+',this)">';
+  }).join('')+'</div></div>';
+ }).join('')+'</div>';
+}
+function setFoldExtraNumber(block,index,input){
+ const raw=input.value.trim();
+ const number=Number(raw);
+ const valid=raw===''||(/^\d{1,2}$/.test(raw)&&foldSnapshot.numbers.includes(number));
+ input.setCustomValidity(valid?'':'Digite uma dezena válida desta loteria.');
+ if(!valid)return;
+ foldSnapshot.extraBlocks??=[[],[]];
+ foldSnapshot.extraBlocks[block][index]=raw===''?'':number;
+ renderFoldExtraNumbers();
+ updateFoldPossibilities();
+ if(raw.length===2){
+  const next=input.nextElementSibling
+   || input.closest('.fold-extra-block')?.nextElementSibling?.querySelector('input');
+  next?.focus();
+  next?.select();
+ }
+}
+function foldGroupNumbers(snap,index){
+ const extras=snap.extraBlocks?.[Math.floor(index/3)]||[];
+ return [...new Set([...(snap.groups[index]||[]),...extras.filter(Number.isInteger)])];
+}
+function renderFoldExtraNumbers(){
+ document.querySelectorAll('#foldSummary [data-fold-extra]').forEach(cell=>{
+  const index=Number(cell.dataset.foldExtra);
+  const extras=(foldSnapshot.extraBlocks?.[Math.floor(index/3)]||[]).filter(Number.isInteger);
+  const drawn=foldSnapshot.history.find(draw=>draw.id===foldSnapshot.current);
+  const checking=drawn&&concursoPosteriorLinhas(foldSnapshot.history,foldSnapshot.current,foldSnapshot.base);
+  cell.innerHTML=extras.map(n=>'<b class="group-number '+(checking&&!drawn.n.includes(n)?'confirmed':'')+'">'+pad(n)+'</b>').join('');
+  cell.parentElement.classList.toggle('has-fold-extras',extras.length>0);
+ });
+}
+function renderFoldSummary(){let snap=foldSnapshot;if(!snap)return;let d=snap.history.find(d=>d.id===snap.current),drawn=new Set(d?.n||[]),checking=d&&snap.history.findIndex(x=>x.id===snap.current)>snap.history.findIndex(x=>x.id===snap.base);$('foldSummary').innerHTML='<div class="row summary-heading"><h2>'+snap.name+'</h2></div><div class="row summary-contest"><strong>Concurso</strong><button onclick="moveFold(-1)">‹</button><input id="foldBase" type="number" min="1" value="'+snap.current+'" onchange="setFoldContest(this.value)" style="width:100px"><button onclick="moveFold(1)">›</button></div><div class="draw">'+(d?d.n.map(n=>'<b>'+String(n).padStart(2,'0')+'</b>').join(''):'Resultado não carregado')+'</div><div class="entry-toggle"><span>Automático</span><button type="button" class="entry-switch '+(snap.entryMode==='manual'?'manual':'')+'" role="switch" aria-checked="'+(snap.entryMode==='manual')+'" onclick="toggleFoldEntry()" aria-label="Alternar automático e manual"><i></i></button><span>Manual</span></div>'+foldExtraBlocksMarkup()+'<div class="failure-buttons">'+snap.groups.map((g,i)=>(i===0||i===3?'<div class="row-play"><button type="button" data-play="'+(i===0?'top':'bottom')+'" class="primary" onclick="toggleFoldPlay(\''+(i===0?'top':'bottom')+'\')"><i class="play-dot" aria-hidden="true"></i> ▶ Play '+(i===0?'1':'2')+'</button></div>':'')+'<div class="failure-choice '+(i===0?'principal':'')+'"><small>'+snap.labels[i]+'</small><div class="group-numbers">'+(snap.entryMode==='manual'?snap.manualGroups[i].map((n,j)=>'<input class="manual-number" type="text" inputmode="numeric" maxlength="2" value="'+n+'" placeholder="—" aria-label="Grupo '+(i+1)+' dezena '+(j+1)+'" onchange="setManualNumber('+i+','+j+',this)">').join(''):g?g.map(n=>'<b class="group-number '+(checking&&!drawn.has(n)?'confirmed':'')+'">'+String(n).padStart(2,'0')+'</b>').join(''): '<span class="fold-empty-group">Sem dezenas suficientes</span>')+'<span class="fold-extra-preview" data-fold-extra="'+i+'"></span></div></div>').join('')+'</div><div class="fold-calc-row"><button class="primary" id="calculateFoldFailures" onclick="recalculateFoldFailures()">Calcular falhas</button></div>';$('foldSummary').dataset.lottery=snap.lottery;updateFoldPlay();syncFoldLotteryLock();renderFoldExtraNumbers();
+ if(d){const note=document.createElement('small');note.style.gridColumn='1 / -1';note.textContent=thorContestDate(d);$('foldSummary').querySelector('.entry-toggle').after(note);};updateFoldProbabilityLabels()}
+function toggleFoldEntry(){let snap=foldSnapshot;if(!snap)return;snap.entryMode=snap.entryMode==='manual'?'auto':'manual';snap.groups=snap.entryMode==='auto'?snap.autoGroups.map(g=>g?[...g]:null):manualFoldGroups();$('foldGames').innerHTML='';$('foldAwards').innerHTML='';$('foldStatus').textContent=snap.entryMode==='manual'?'Digite as dezenas nos seis grupos. Grupos vazios serão ignorados.':'Usando as falhas calculadas na primeira tela.';renderFoldSummary()}
+function manualFoldGroups(){return foldSnapshot.manualGroups.map(g=>{let filled=g.filter(v=>v!=='');return filled.length?[...new Set(filled.map(Number))]:null})}
+function setManualNumber(i,j,input){let raw=input.value.trim(),n=Number(raw),snap=foldSnapshot;if(raw!==''&&(!/^\d{1,2}$/.test(raw)||!snap.numbers.includes(n))){input.value=snap.manualGroups[i][j];$('foldStatus').textContent='Digite uma dezena válida desta loteria.';return}if(raw!==''&&snap.manualGroups[i].some((v,k)=>k!==j&&v!==''&&Number(v)===n)){input.value=snap.manualGroups[i][j];$('foldStatus').textContent='Essa dezena já está neste grupo.';return}snap.manualGroups[i][j]=raw===''?'':pad(n);input.value=snap.manualGroups[i][j];snap.groups=manualFoldGroups();$('foldGames').innerHTML='';$('foldAwards').innerHTML='';$('foldStatus').textContent='Dezenas manuais atualizadas. Toque em Gerar jogos.';renderFoldExtraNumbers();updateFoldProbabilityLabels()}
+async function recalculateFoldFailures(){let button=$('calculateFoldFailures');if(button.disabled)return;let contest=foldSnapshot.current;$('base').value=contest;button.disabled=true;button.innerHTML='<span class="spin">◌</span> Calculando…';try{await $('calc').onclick();if(!busy){button.disabled=false;button.textContent='Calcular falhas';$('foldStatus').textContent=$('msg').textContent;return}let timer=setInterval(()=>{if(busy)return;clearInterval(timer);if($('foldView').classList.contains('hidden'))return;if(result&&result.base===contest)openFold(foldSnapshot.extraBlocks);else{button.disabled=false;button.textContent='Calcular falhas';$('foldStatus').textContent=$('msg').textContent}},100)}catch(e){button.disabled=false;button.textContent='Calcular falhas';$('foldStatus').textContent=e.message}}
+function setFoldContest(value){let n=Number(value);if(Number.isInteger(n)&&n>0){const advanced=foldSnapshot.history.findIndex(draw=>draw.id===n)>foldSnapshot.history.findIndex(draw=>draw.id===foldSnapshot.current);foldSnapshot.current=n;renderFoldSummary();$('foldAwards').innerHTML='';$('foldGames').querySelectorAll('.fold-game').forEach(node=>{node.classList.remove('premiado');node.querySelectorAll('b').forEach(b=>b.classList.remove('hit'));node.querySelector('.game-check')?.remove();node.querySelector('.prize-label')?.remove()});if(advanced&&$('foldGames').querySelector('.fold-game'))checkFoldGames()}}
+function moveFold(step){
+ const index=foldSnapshot.history.findIndex(draw=>draw.id===foldSnapshot.current);
+ const vizinho=foldSnapshot.history[index+step];
+ if(index>=0&&vizinho)setFoldContest(vizinho.id);
+}
+function closeFoldView(){if(currentAppScreen()==='fold'){window.history.back();return}hideFoldView()}function hideFoldView(){$('foldView').classList.add('hidden');document.body.style.overflow='';}$('closeFold').onclick=closeFoldView;
+function readSavedFoldGames(){try{return JSON.parse(localStorage.getItem('thor-saved-fold-v1')||'[]')}catch(e){return []}}
+function saveFoldGames(){let nodes=$('foldGames').querySelectorAll('.fold-game');if(!nodes.length||!foldSnapshot){$('foldStatus').textContent='Gere os jogos antes de salvar.';return}let name=prompt('Nome dos jogos:',foldSnapshot.name+' · '+nodes.length+' jogos');if(name===null)return;name=name.trim()||foldSnapshot.name;let saved=readSavedFoldGames(),entry={id:Date.now().toString(36),name,date:new Date().toISOString(),contest:foldSnapshot.current,lotteryName:foldSnapshot.name,snapshot:JSON.parse(JSON.stringify(foldSnapshot)),size:+$('foldSize').value,count:+$('foldCount').value,games:Array.from(nodes,node=>node.dataset.numbers.split(',').map(Number))};try{saved.push(entry);localStorage.setItem('thor-saved-fold-v1',JSON.stringify(saved));$('foldStatus').textContent=entry.games.length+' jogos salvos como “'+name+'”.';renderSavedFoldGames()}catch(e){$('foldStatus').textContent='Não foi possível salvar: o armazenamento do navegador está cheio ou indisponível.'}}
+function openSavedFoldGames(){renderSavedFoldGames();$('savedGamesDialog').showModal();enterAppScreen('saved')}
+function closeSavedFoldGames(){let wasSaved=currentAppScreen()==='saved';$('savedGamesDialog').close();if(wasSaved)window.history.back()}
+$('savedGamesDialog').addEventListener('cancel',event=>{event.preventDefault();closeSavedFoldGames()});
+function renderSavedFoldGames(){let list=$('savedFoldList');list.innerHTML='';let saved=readSavedFoldGames();if(!saved.length){list.textContent='Nenhum jogo salvo.';return}for(let entry of saved.slice().reverse()){let button=document.createElement('button');button.className='saved-fold-entry';let title=document.createElement('strong'),meta=document.createElement('small');title.textContent=entry.name+' · '+entry.games.length+' jogos';let date=new Date(entry.date),when=Number.isNaN(date.getTime())?'Data não disponível':date.toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'})+' às '+date.toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'});meta.textContent=(entry.lotteryName||entry.snapshot?.name||'Loteria')+' · Concurso '+(entry.contest??entry.snapshot?.current??entry.snapshot?.base??'—')+' · '+when;button.append(title,meta);button.onclick=()=>{loadSavedFoldGames(entry.id);closeSavedFoldGames()};list.appendChild(button)}}
+function loadSavedFoldGames(id){let entry=readSavedFoldGames().find(e=>e.id===id);if(!entry)return;foldSnapshot=JSON.parse(JSON.stringify(entry.snapshot));renderFoldSummary();$('foldTitle').textContent=foldSnapshot.name+' • Jogos salvos: '+entry.name;$('foldSize').value=entry.size;$('foldSize').max=foldSnapshot.numbers.length;$('foldCount').value=entry.count;updateFoldPossibilities();$('foldGames').innerHTML='<div class="card"><h2>'+entry.games.length+' jogos</h2>'+entry.games.map((g,i)=>'<div class="fold-game" data-numbers="'+g.join(',')+'"><small>Jogo '+(i+1)+'</small>'+g.map(n=>'<b>'+String(n).padStart(2,'0')+'</b>').join('')+'</div>').join('')+'</div>';$('foldAwards').innerHTML='';updateGameStyle();$('foldView').classList.remove('hidden');if(currentAppScreen()!=='saved')enterAppScreen('fold');$('foldStatus').textContent='Jogos salvos carregados. Toque em Conferir para conferir o concurso escolhido.'}
+async function copyFoldGames(){let nodes=$('foldGames').querySelectorAll('.fold-game');if(!nodes.length){$('foldStatus').textContent='Gere os jogos antes de copiar.';return}let text=Array.from(nodes,node=>node.dataset.numbers.split(',').map(n=>pad(Number(n))).join(' ')).join('\n');try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text)}else{let ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}$('foldStatus').textContent='Jogos copiados.'}catch(e){$('foldStatus').textContent='Não foi possível copiar os jogos.'}}
+function clearFoldGames(){let nodes=$('foldGames').querySelectorAll('.fold-game');if(!nodes.length){$('foldStatus').textContent='Não há jogos para limpar.';return}$('foldGames').innerHTML='';$('foldAwards').innerHTML='';$('foldStatus').textContent='Jogos limpos.'}
+async function shareFoldGames(){let nodes=$('foldGames').querySelectorAll('.fold-game');if(!nodes.length){$('foldStatus').textContent='Gere os jogos antes de compartilhar.';return}let text=Array.from(nodes,node=>node.dataset.numbers.split(',').map(n=>pad(Number(n))).join(' ')).join('\n'),file=new File([text+'\n'],'jogos_'+(foldSnapshot?.lottery||'thor')+'.txt',{type:'text/plain'});try{if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return}if(navigator.share){await navigator.share({text});return}let url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('foldStatus').textContent='Arquivo de jogos preparado para compartilhar.'}catch(e){if(e.name!=='AbortError')$('foldStatus').textContent='Não foi possível compartilhar neste navegador.'}}
+function validTicketSize(slug,size){const bounds={lotofacil:[15,20],megasena:[6,20],quina:[5,15],duplasena:[6,15],diadesorte:[7,15],lotomania:[50,50]},b=bounds[slug];return !!b&&size>=b[0]&&size<=b[1]}
+function prizeEligible(slug,size,hits){const rules={lotofacil:[25,15,11],megasena:[60,6,4],quina:[80,5,2],duplasena:[50,6,3],diadesorte:[31,7,6],lotomania:[100,50,15]},r=rules[slug],maximum={lotofacil:15,megasena:6,quina:5,duplasena:6,diadesorte:7,lotomania:20}[slug];if(!r||!Number.isInteger(size)||size<1||size>r[0])return false;if(size>r[1])return hits===maximum;if(size!==r[1])return false;return hits>=r[2]||(slug==='lotomania'&&size===50&&hits===0)}
+function checkFoldGames(){if(!foldSnapshot)return;let d=foldSnapshot.history.find(d=>d.id===foldSnapshot.current);if(!d){$('foldStatus').textContent='Resultado não carregado para conferir.';return}let nodes=$('foldGames').querySelectorAll('.fold-game'),drawn=new Set(d.n),awards=0,tally={},simulated=0;if(!nodes.length){$('foldStatus').textContent='Gere os jogos antes de conferir.';return}nodes.forEach(node=>{let numbers=node.dataset.numbers.split(',').map(Number),hits=numbers.filter(n=>drawn.has(n)).length,won=prizeEligible(foldSnapshot.lottery,numbers.length,hits);node.classList.toggle('premiado',won);tally[hits]=(tally[hits]||0)+1;if(won){awards++;if(!validTicketSize(foldSnapshot.lottery,numbers.length))simulated++;}node.querySelectorAll('b').forEach(b=>b.classList.toggle('hit',drawn.has(Number(b.textContent))));let label=node.querySelector('.game-check');if(!label){label=document.createElement('small');label.className='game-check';node.appendChild(label)}label.classList.toggle('maximum-points',hits===({lotofacil:15,megasena:6,quina:5,duplasena:6,diadesorte:7,lotomania:20}[foldSnapshot.lottery]));label.textContent=hits+' ponto'+(hits===1?'':'s');node.querySelector('.prize-label')?.remove();if(won){let badge=document.createElement('small');badge.className='prize-label';badge.textContent='🏆 Jogo premiado';node.appendChild(badge)}});$('foldAwards').innerHTML='<strong class="check-title">Conferidor de acertos · '+nodes.length+' jogos · '+awards+' premiados</strong>'+Object.keys(tally).sort((a,b)=>b-a).map(h=>'<span><strong>'+h+' acertos</strong> · '+tally[h]+' jogo'+(tally[h]===1?'':'s')+'</span>').join('');$('foldStatus').textContent='Concurso '+d.id+' · '+nodes.length+' jogos conferidos · '+awards+' cartões premiados'}
+function runBalancedFold(pools,size,count){return new Promise((resolve,reject)=>{let url=URL.createObjectURL(new Blob(['const balancedFold='+balancedFold.toString()+';onmessage=e=>{try{postMessage(balancedFold(...e.data))}catch(err){postMessage({error:err.message})}}'],{type:'text/javascript'})),task;try{task=new Worker(url)}catch(e){URL.revokeObjectURL(url);reject(Error('Abra o arquivo no Chrome para executar o cálculo.'));return}URL.revokeObjectURL(url);task.onmessage=e=>{task.terminate();resolve(e.data)};task.onerror=()=>{task.terminate();reject(Error('Não foi possível gerar os jogos. Reduza a quantidade e tente novamente.'))};task.postMessage([pools,size,count])})}
+function balancedFold(pools,size,count){const seen=new Set(),games=[],gamePools=[],counts={};const eligible=[...new Set(pools.flat())].sort((a,b)=>a-b);eligible.forEach(n=>counts[n]=0);for(const pool of pools){let made=0,tries=0,maxTries=count*30+500;function keep(pick){pick.sort((a,b)=>a-b);const key=pick.join(',');if(seen.has(key))return false;seen.add(key);games.push(pick);gamePools.push(pool);pick.forEach(n=>counts[n]++);made++;return true}while(made<count&&tries++<maxTries){const shuffled=pool.slice();for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}if(tries===1)shuffled.sort((a,b)=>counts[a]-counts[b]);keep(shuffled.slice(0,size))}if(made<count){let indices=Array.from({length:size},(_,i)=>i);for(let steps=0;made<count&&steps<100000;steps++){keep(indices.map(i=>pool[i]));let i=size-1;while(i>=0&&indices[i]===pool.length-size+i)i--;if(i<0)break;indices[i]++;for(let j=i+1;j<size;j++)indices[j]=indices[j-1]+1}}if(made<count)return {error:'Este cruzamento não tem jogos inéditos suficientes. Reduza a quantidade.'}}
+ // Rebalance only within each game's crossing and keep the games unique.
+ for(let pass=0;pass<8;pass++){
+  let changed=false;
+  games.forEach((game,index)=>{
+   const present=new Set(game);
+   const missing=gamePools[index].filter(n=>!present.has(n)).sort((a,b)=>counts[a]-counts[b]);
+   const selected=game.slice().sort((a,b)=>counts[b]-counts[a]);
+   for(const remove of selected){
+    for(const add of missing){
+     if(counts[remove]-counts[add]<2)break;
+     const next=game.map(n=>n===remove?add:n).sort((a,b)=>a-b);
+     const key=next.join(',');
+     if(seen.has(key))continue;
+     seen.delete(game.join(','));seen.add(key);
+     counts[remove]--;counts[add]++;
+     games[index]=next;changed=true;
+     return;
+    }
+   }
+  });
+  if(!changed)break;
+ }
+ return {games,counts,low:Math.min(...Object.values(counts)),high:Math.max(...Object.values(counts)),ideal:games.length*size/eligible.length}}
+function selectedFoldPlayMode(){let modes=foldSnapshot?.playModes||[];return modes.length===2?'both':modes[0]||'cross'}
+function updateFoldPlay(){document.querySelectorAll('.row-play button').forEach(b=>{let on=(foldSnapshot?.playModes||[]).includes(b.dataset.play);b.classList.toggle('playing',on);b.setAttribute('aria-pressed',String(on))})}
+function toggleFoldPlay(mode){if(!foldSnapshot||$('generateFold').disabled)return;let selected=foldSnapshot.playModes||[];foldSnapshot.playModes=selected.includes(mode)?selected.filter(x=>x!==mode):[...selected,mode];updateFoldPlay();updateFoldPossibilities()}
+function foldPools(snap,mode){if(mode==='both')return [...foldPools(snap,'top'),...foldPools(snap,'bottom')];let pairs=[];if(mode==='top'||mode==='bottom'){let start=mode==='top'?0:3;for(let a=start;a<start+3;a++)for(let b=a+1;b<start+3;b++)pairs.push([a,b])}else{for(let a=0;a<3;a++)for(let b=3;b<6;b++)pairs.push([a,b])}const groups=snap.groups.map((_,index)=>foldGroupNumbers(snap,index));
+return pairs.filter(([a,b])=>groups[a].length&&groups[b].length).map(([a,b])=>{
+ const excluded=new Set([...groups[a],...groups[b]]);
+ return snap.numbers.filter(n=>!excluded.has(n));
+})}
+async function generateFoldGames(mode='cross'){if(!foldSnapshot)return;
+const invalid=$('foldSummary').querySelector('.fold-extra-fields input:invalid');
+if(invalid){invalid.reportValidity();return;}
+let size=+$('foldSize').value,count=+$('foldCount').value;if(!Number.isInteger(size)||size<1||size>foldSnapshot.numbers.length||!Number.isInteger(count)||count<1||count>1000){$('foldStatus').textContent='Informe dezenas válidas e de 1 a 1000 jogos por cruzamento.';return}let pools=foldPools(foldSnapshot,mode);if(pools.some(pool=>pool.length<size)){$('foldStatus').textContent='Restam poucas dezenas em um cruzamento. Reduza as dezenas por jogo.';return}if(!pools.length){$('foldStatus').textContent='Preencha ao menos dois blocos da linha escolhida, ou um de cima e um de baixo para cruzar.';return}let button=$('generateFold');if(button.disabled)return;document.querySelectorAll('.row-play button').forEach(b=>b.disabled=true);button.disabled=true;button.textContent='Calculando…';let batch;try{batch=await runBalancedFold(pools,size,count)}catch(e){$('foldStatus').textContent=e.message;return}finally{document.querySelectorAll('.row-play button').forEach(b=>b.disabled=false);updateFoldPlay();button.disabled=false;button.textContent='Gerar jogos'}if(batch.error){$('foldStatus').textContent=batch.error;return}let games=batch.games;$('foldGames').innerHTML='<div class="card"><h2>'+games.length+' jogos</h2><details><summary>Frequência das dezenas · '+batch.low+' a '+batch.high+' vezes</summary><div class="fold-awards">'+Object.entries(batch.counts).map(([n,c])=>'<span>'+String(n).padStart(2,'0')+': '+c+' vezes</span>').join('')+'</div></details>'+games.map((g,i)=>'<div class="fold-game" data-numbers="'+g.join(',')+'"><small>Jogo '+(i+1)+'</small>'+g.map(n=>'<b>'+String(n).padStart(2,'0')+'</b>').join('')+'</div>').join('')+'</div>';$('foldAwards').innerHTML='';$('foldStatus').textContent=games.length+' jogos completos · '+pools.length+' cruzamentos disponíveis · gerador GERAR do THOR por amostragem.';requestAnimationFrame(()=>{const view=$('foldView'),games=$('foldGames');view.scrollTo({top:Math.max(0,games.getBoundingClientRect().top-view.getBoundingClientRect().top+view.scrollTop-10),behavior:'smooth'});});};
+$('generateFold').onclick=()=>generateFoldGames(selectedFoldPlayMode());
+$('calc').onclick=async()=>{if(jobs.has(key())){ $('msg').textContent='Aguarde o carregamento dos concursos.'; return }let wanted=+$('base').value;if(historicoAte(history(),wanted).slice(-+$('window').value).length<+$('window').value)await sync({base:wanted});try{let base=+$('base').value,w=+$('window').value,f=+$('fails').value,nr=+$('rows').value,nc=+$('cols').value;if(!Number.isInteger(w)||w<1||w>100)throw Error('Concursos para trás: digite um número inteiro de 1 a 100.');if(!Number.isInteger(f)||f<1||f>cfg()[2]-cfg()[3]||(!$('rows').disabled&&(!Number.isInteger(nr)||nr<1||nr>+$('rows').max))||(!$('cols').disabled&&(!Number.isInteger(nc)||nc<1||nc>+$('cols').max)))throw Error('Confira os limites dos campos.');let h=historicoAte(history(),base).slice(-w);if(h.length<w||h.at(-1)?.id!==base)throw Error('O histórico ainda não está completo. Toque em Atualizar ou reduza a janela (1 a 100).');stop();const runSerial=calcSerial,started=performance.now();result=null;render();busy=true;$('calc').disabled=true;$('calc').innerHTML='<span class="spin">◌</span> Calculando…';$('progress').classList.remove('hidden');$('progress').value=0;$('msg').textContent='Examinando todas as combinações configuradas…';let url=URL.createObjectURL(new Blob(['('+engine.toString()+')()'],{type:'text/javascript'}));worker=new Worker(url);URL.revokeObjectURL(url);worker.onerror=()=>{stop();$('msg').textContent='Não foi possível executar o cálculo neste navegador. Abra o arquivo no Chrome.'};worker.onmessage=async e=>{if(e.data.progress){$('progress').value=e.data.progress;return}if(e.data.error){stop();$('msg').textContent=e.data.error;return}await new Promise(resolve=>{finishTimer=setTimeout(resolve,Math.max(0,1500-(performance.now()-started)))});if(runSerial!==calcSerial)return;result={...e.data.result,base};stop();$('msg').textContent='Cálculos combinados concluídos. Seleção mantida ao passar os concursos.';render()};worker.postMessage({h,numbers:nums(),width:cfg()[4],start:cfg()[5],mode:$('mode').value,nr:$('rows').disabled?1:nr,nc:$('cols').disabled?1:nc,all:$('all').checked,f});document.activeElement.blur()}catch(e){$('msg').textContent=e.message}};setTimeout(()=>{try{importMatrix85();choose(0)}catch(e){$('msg').textContent='Falha ao iniciar: '+e.message}},0);
+
+// V103: bloquear a troca de loteria somente durante o desdobramento.
+function syncFoldLotteryLock(){
+ const locked=!document.getElementById('foldView').classList.contains('hidden');
+ document.body.classList.toggle('fold-lottery-locked',locked);
+ const selectedLottery=locked&&foldSnapshot?foldSnapshot.lottery:configs[lot][0];
+ const selectedIndex=configs.findIndex(c=>c[0]===selectedLottery);
+ if(selectedIndex>=0)document.documentElement.style.setProperty('--color',configs[selectedIndex][6]);
+ document.querySelectorAll('#tabs button').forEach((button,index)=>{
+  const selected=index===selectedIndex;
+  button.classList.toggle('active',selected);
+  button.disabled=locked&&!selected;
+  button.setAttribute('aria-disabled',String(locked&&!selected));
+ });
+}
+const foldLotteryLockObserver=new MutationObserver(syncFoldLotteryLock);
+foldLotteryLockObserver.observe(document.getElementById('foldView'),{attributes:true,attributeFilter:['class']});
+foldLotteryLockObserver.observe(document.getElementById('tabs'),{childList:true});
+syncFoldLotteryLock();
+
+function buildLotteryPatterns(numbers,width){
+ const groups=[],rows=Math.ceil(numbers.length/width),add=(name,ns)=>{if(ns.length)groups.push({name,numbers:ns})};
+ for(let r=0;r<rows;r++)add('Linha '+(r+1),numbers.filter((n,i)=>Math.floor(i/width)===r));
+ for(let c=0;c<width;c++)add('Coluna '+(c+1),numbers.filter((n,i)=>i%width===c));
+ add('Ímpares',numbers.filter(n=>n%2===1));add('Pares',numbers.filter(n=>n%2===0));
+ add('Miolo',numbers.filter((n,i)=>{let r=Math.floor(i/width),c=i%width;return r>0&&r<rows-1&&c>0&&c<width-1}));
+ add('Moldura',numbers.filter((n,i)=>{let r=Math.floor(i/width),c=i%width;return r===0||r===rows-1||c===0||c===width-1}));
+ for(let d=-(rows-1);d<width;d++)add('Diagonal ↘ '+(d+rows),numbers.filter((n,i)=>i%width-Math.floor(i/width)===d));
+ for(let d=0;d<rows+width-1;d++)add('Diagonal ↙ '+(d+1),numbers.filter((n,i)=>i%width+Math.floor(i/width)===d));
+ return groups.filter(g=>g.numbers.length>=2);
+}
+function analyzePatternData(draws,numbers,width,drawSize){
+ const frequency=Object.fromEntries(numbers.map(n=>[n,draws.reduce((v,d)=>v+Number(d.n.includes(n)),0)]));
+ return buildLotteryPatterns(numbers,width).flatMap(group=>{
+  const counts=draws.map(d=>d.n.filter(n=>group.numbers.includes(n)).length),max=Math.min(group.numbers.length,drawSize),min=Math.max(0,drawSize-(numbers.length-group.numbers.length));
+  return Array.from({length:max-min+1},(_,j)=>{
+   const count=j+min,occurrences=counts.filter(n=>n===count).length,last=counts.lastIndexOf(count),delay=last<0?draws.length:draws.length-1-last;
+   // Frequência ponderada por recência: cada concurso possui peso próprio.
+   // Evita atribuir a todos os padrões ausentes a mesma probabilidade artificial de 8,3%.
+   const weights=counts.map((_,i)=>Math.pow(0.94,counts.length-1-i));
+   const totalWeight=weights.reduce((a,b)=>a+b,0);
+   const matchedWeight=weights.reduce((a,weight,i)=>a+(counts[i]===count?weight:0),0);
+   // Suavização por referência combinatória, sem confundir 0 ocorrências com certeza.
+   const N=numbers.length,K=group.numbers.length,D=drawSize;
+   const choose=(n,r)=>{if(r<0||r>n)return 0;r=Math.min(r,n-r);let v=1;for(let i=1;i<=r;i++)v=v*(n-r+i)/i;return v};
+   const prior=choose(K,count)*choose(N-K,D-count)/choose(N,D);
+   const p=(matchedWeight+2*prior)/(totalWeight+2);
+   const order=[...group.numbers].sort((a,b)=>frequency[b]-frequency[a]||a-b);
+   return {...group,count,occurrences,delay,unseen:last<0,p,coming:order.slice(0,count).sort((a,b)=>a-b),failing:order.slice(count).sort((a,b)=>a-b)};
+  });
+ });
+}
+let patternsRun=0,patternComingCount=12,patternFailingCount=6;
+async function analyzePatterns(){
+ const run=++patternsRun,k=key(),base=+$('base').value,w=+$('window').value,panel=$('patternsPanel');
+ document.body.classList.add('patterns-only');panel.dataset.base=base;panel.dataset.lottery=k;panel.classList.remove('hidden');panel.innerHTML='<h2>Padrões</h2><p>Carregando histórico…</p>';
+ try{
+  if(!Number.isInteger(base)||base<1||!Number.isInteger(w)||w<1||w>100)throw Error('Informe concurso-base e de 1 a 100 concursos para trás.');
+  if(jobs.has(k))await jobs.get(k);
+  let sample=historicoAte(history(),base).slice(-w);
+  if(sample.length<w||sample.at(-1)?.id!==base){await sync({base});sample=historicoAte(history(),base).slice(-w);}
+  if(run!==patternsRun||k!==key())return;
+  if(sample.length!==w||sample.at(-1)?.id!==base)throw Error('Histórico incompleto para esse período. Toque em Atualizar ou reduza a quantidade de concursos.');
+  const items=analyzePatternData(sample,nums(),cfg()[4],cfg()[3]).filter(x=>!['Miolo','Moldura'].includes(x.name));
+  // Uma única previsão por linha/coluna em cada análise: a contagem mais provável.
+  const dominantByName=new Map();
+  items.forEach(x=>{const old=dominantByName.get(x.name);if(!old||x.p>old.p)dominantByName.set(x.name,x)});
+  const dominant=[...dominantByName.values()];
+  const delayed=[...dominant].sort((a,b)=>b.delay-a.delay||b.p-a.p).slice(0,18);
+  const bestComing=[...dominant].sort((a,b)=>b.p-a.p||b.delay-a.delay).slice(0,3);
+  const bestFailing=[...dominant].sort((a,b)=>a.p-b.p||b.delay-a.delay).slice(0,3);
+  const pct=v=>(100*v).toFixed(1).replace('.',',')+'%',balls=(ns,intent)=>ns.length?ns.map(n=>'<b data-pattern-number="'+n+'" data-intent="'+intent+'">'+String(n).padStart(2,'0')+'</b>').join(''):'Nenhuma indicação forte';
+  const card=x=>'<article class="pattern-item"><strong>'+x.name+' · '+x.count+' dezena'+(x.count===1?'':'s')+' para sair</strong><p>Atraso: '+(x.unseen?'pelo menos ':'')+x.delay+' concursos · ocorreu '+x.occurrences+'/'+w+' vezes</p><div class="pattern-rates"><span>Ocorrer: '+pct(x.p)+'</span><span>Não ocorrer: '+pct(1-x.p)+'</span></div><p>'+(x.count===0?'Para fixar: nenhuma (padrão de falha)':'Para sair ('+x.coming.length+'):')+'</p><div class="pattern-balls">'+balls(x.coming,'coming')+'</div><p>Para falhar ('+x.failing.length+'):</p><div class="pattern-balls">'+balls(x.failing,'failing')+'</div></article>';
+  const patternFamilies=new Map();
+  items.forEach(item=>{if(!patternFamilies.has(item.name))patternFamilies.set(item.name,[]);patternFamilies.get(item.name).push(item)});
+  // Regra de exclusividade: se o padrão dominante de uma família prevê zero
+  // dezenas para sair, suas dezenas ficam vetadas para FIXAR nesta análise.
+  // Uma indicação de falha nunca é invertida em indicação de fixação.
+  const vetoFixar=new Set();
+  patternFamilies.forEach(family=>{
+   const dominante=[...family].sort((a,b)=>b.p-a.p||b.occurrences-a.occurrences)[0];
+   if(dominante && dominante.count===0)dominante.numbers.forEach(n=>vetoFixar.add(n));
+  });
+  const crossScores=new Map(nums().map(n=>[n,{sum:0,weight:0,agreements:0,families:0}]));
+  patternFamilies.forEach(family=>{
+   const total=family.reduce((v,item)=>v+item.p,0);
+   family[0].numbers.forEach(n=>{
+    const vote=family.reduce((v,item)=>v+(item.coming.includes(n)?item.p:0),0)/total;
+    const score=crossScores.get(n);score.sum+=vote;score.weight++;score.families++;
+   });
+  });
+  // Cruzamentos par a par entre famílias: consenso para sair ou falhar.
+  const families=[...patternFamilies.values()];
+  for(let i=0;i<families.length;i++)for(let j=i+1;j<families.length;j++){
+   const a=families[i],b=families[j],ta=a.reduce((v,x)=>v+x.p,0),tb=b.reduce((v,x)=>v+x.p,0);
+   a[0].numbers.filter(n=>b[0].numbers.includes(n)).forEach(n=>{
+    const va=a.reduce((v,x)=>v+(x.coming.includes(n)?x.p:0),0)/ta,vb=b.reduce((v,x)=>v+(x.coming.includes(n)?x.p:0),0)/tb;
+    const yes=va*vb,no=(1-va)*(1-vb),score=crossScores.get(n);
+    score.sum+=yes;score.weight+=yes+no;score.agreements++;
+   });
+  }
+  const crossValue=n=>{const score=crossScores.get(n);return score.weight?score.sum/score.weight:0.5};
+  const signatures=new Map(),numberFrequency=new Map(nums().map(n=>[n,0])),offset=cfg()[5],width=cfg()[4];
+  sample.forEach((d,index)=>{
+   const rowIds=[...new Set(d.n.map(n=>Math.floor((n-offset)/width)+1))].sort((a,b)=>a-b);
+   const colIds=[...new Set(d.n.map(n=>(n-offset)%width+1))].sort((a,b)=>a-b);
+   const odds=d.n.filter(n=>n%2!==0).length,signature=rowIds.length+'|'+colIds.length+'|'+odds;
+   d.n.forEach(n=>numberFrequency.set(n,(numberFrequency.get(n)||0)+1));
+   if(!signatures.has(signature))signatures.set(signature,{rows:rowIds.length,cols:colIds.length,odds,occurrences:0,last:0,examples:[]});
+   const item=signatures.get(signature);item.occurrences++;item.last=index;item.examples.push({numbers:d.n,rowIds,colIds});
+  });
+  const combinationScore=x=>0.5*(x.occurrences+1)/(w+2)+0.5*Math.max(...x.examples.map(e=>e.numbers.reduce((v,n)=>v+crossValue(n),0)/e.numbers.length));
+  const bestCombination=[...signatures.values()].sort((a,b)=>combinationScore(b)-combinationScore(a)||b.occurrences-a.occurrences||b.last-a.last)[0];
+  let bestPattern=null;
+  if(bestCombination){
+   const chosen=[...bestCombination.examples].sort((a,b)=>b.numbers.reduce((v,n)=>v+crossValue(n),0)-a.numbers.reduce((v,n)=>v+crossValue(n),0))[0];
+   const coming=[...chosen.numbers].sort((a,b)=>a-b);
+   const rankedNumbers=nums().map(n=>({n,value:crossValue(n)})).sort((a,b)=>b.value-a.value||a.n-b.n);
+   const scoreMean=rankedNumbers.reduce((v,x)=>v+x.value,0)/rankedNumbers.length;
+   const scoreSpread=Math.sqrt(rankedNumbers.reduce((v,x)=>v+(x.value-scoreMean)**2,0)/rankedNumbers.length);
+   const comingPool=new Set(coming);
+   const selectedComing=rankedNumbers.filter(x=>comingPool.has(x.n)&&!vetoFixar.has(x.n)&&x.value>Math.max(0.75,scoreMean+scoreSpread)+1e-9).map(x=>x.n).sort((a,b)=>a-b);
+   const selectedFailing=rankedNumbers.filter(x=>!comingPool.has(x.n)&&x.value<Math.min(0.25,scoreMean-scoreSpread)-1e-9).sort((a,b)=>a.value-b.value||a.n-b.n).map(x=>x.n).sort((a,b)=>a-b);
+   const meanSelection=(ns,fail)=>ns.length?ns.reduce((v,n)=>v+(fail?1-crossValue(n):crossValue(n)),0)/ns.length:null;
+   bestPattern={name:bestCombination.rows+' linhas · '+bestCombination.cols+' colunas · '+bestCombination.odds+' ímpares / '+(cfg()[3]-bestCombination.odds)+' pares',count:cfg()[3],coming:selectedComing,failing:selectedFailing,p:(bestCombination.occurrences+1)/(w+2),occurrences:bestCombination.occurrences,delay:w-1-bestCombination.last,unseen:false,meanComing:meanSelection(selectedComing,false),meanFailing:meanSelection(selectedFailing,true),rowIds:chosen.rowIds,colIds:chosen.colIds};
+  }
+  panel.innerHTML='<h2>Padrões · '+cfg()[1]+'</h2><p>Base '+base+' → análise para o concurso <strong>'+(base+1)+'</strong> · '+w+' concursos</p><p class="note">Ocorrer significa sair exatamente a quantidade indicada dentro do padrão. Não ocorrer é qualquer outra quantidade. Estimativas ponderadas por recência e referência combinatória; padrões diferentes podem ter probabilidades iguais quando os dados sustentam isso. Uma única indicação dominante por linha ou coluna, sem garantia de resultado.</p><details open><summary>Melhores para o padrão ocorrer</summary>'+'<div class="pattern-grid">'+bestComing.map(card).join('')+'</div>'+'</details><details><summary>Melhores para o padrão não ocorrer</summary>'+'<div class="pattern-grid">'+bestFailing.map(card).join('')+'</div>'+'</details><details open><summary>Padrões mais atrasados</summary>'+'<div class="pattern-grid">'+delayed.map(card).join('')+'</div>'+'</details><button type="button" id="otherPatternModes">Outras análises: linhas, colunas, pares e ímpares</button>';
+  if(bestPattern){
+   const bestBox=document.createElement('section');bestBox.className='best-pattern-panel';
+   const selectedRows=new Set(bestPattern.coming.map(n=>Math.floor((n-offset)/width)+1)),selectedCols=new Set(bestPattern.coming.map(n=>(n-offset)%width+1)),selectedOdds=bestPattern.coming.filter(n=>n%2!==0).length;
+   const selectedHeading=bestPattern.coming.length?selectedRows.size+' linhas · '+selectedCols.size+' colunas · '+selectedOdds+' ímpares / '+(bestPattern.coming.length-selectedOdds)+' pares · '+bestPattern.coming.length+' dezenas para sair':'Nenhuma indicação forte para sair';
+   bestBox.innerHTML='<div class="best-pattern-heading">★ MELHOR PADRÃO · CONCURSO '+(base+1)+'</div><article class="pattern-item"><strong>'+selectedHeading+'</strong><p>Para fixar/sair ('+bestPattern.coming.length+'):</p><div class="pattern-balls">'+balls(bestPattern.coming,'coming')+'</div><p>Para falhar ('+bestPattern.failing.length+'):</p><div class="pattern-balls">'+balls(bestPattern.failing,'failing')+'</div></article><div class="pattern-rates"><span>Média para fixar/sair: '+(bestPattern.meanComing===null?'Sem indicação forte':pct(bestPattern.meanComing))+'</span><span>Média para falhar: '+(bestPattern.meanFailing===null?'Sem indicação forte':pct(bestPattern.meanFailing))+'</span></div>';
+   panel.querySelector('details').before(bestBox);
+  }
+  updatePatternChecks();$('otherPatternModes').onclick=()=>traditionalModes();panel.scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){if(run===patternsRun)panel.innerHTML='<h2>Padrões</h2><p>'+e.message+'</p>';}
+}
+const traditionalModes=$('modeTrigger').onclick;
+$('modeTrigger').textContent='Padrões ▾';
+$('modeTrigger').onclick=()=>traditionalModes();
+const traditionalModeFields=modeFields;
+modeFields=function(){traditionalModeFields();if($('mode').value==='patterns'){$('rows').disabled=true;$('cols').disabled=true;$('modeTrigger').textContent='Padrões ▾';$('msg').textContent='Padrões atrasados: analisa do concurso-base para trás para estimar o próximo.';}else{document.body.classList.remove('patterns-only');$('patternsPanel').classList.add('hidden');patternsRun++;}};
+const traditionalCalculate=$('calc').onclick;
+$('calc').onclick=async()=>{if($('mode').value==='patterns')return analyzePatterns();return traditionalCalculate()};
+const traditionalChoose=choose;
+choose=function(i){if(!$('foldView').classList.contains('hidden'))return;patternsRun++;document.body.classList.remove('patterns-only');$('patternsPanel').classList.add('hidden');traditionalChoose(i)};
+
+// V111: conferir padrões preservando a seleção original.
+function updatePatternChecks(){
+ const panel=$('patternsPanel'),id=+$('base').value;
+ const draw=lot===4?(thorDuplaEscolhido?(db['duplasena-'+thorDuplaEscolhido]||[]).find(d=>d.id===id):null):history().find(d=>d.id===id),checking=!!(draw&&concursoPosteriorLinhas(history(),id,Number(panel.dataset.base))&&(panel.dataset.lottery===key()||(lot===4&&panel.dataset.lottery.startsWith('duplasena-')))&&(lot!==4||thorDuplaEscolhido));
+ const drawn=new Set(draw?.n||[]);
+ panel.querySelectorAll('[data-pattern-number]').forEach(ball=>{
+  ball.classList.remove('pattern-hit','pattern-miss','pattern-muted');ball.querySelector('.pattern-check')?.remove();
+  ball.removeAttribute('title');
+  if(!checking)return;
+  const came=drawn.has(Number(ball.dataset.patternNumber));
+  const matched=ball.dataset.intent==='coming'?came:!came;
+  if(matched)ball.classList.add(ball.dataset.intent==='coming'?'pattern-hit':'pattern-miss');
+  const correct=ball.dataset.intent==='coming'?came:!came;
+  ball.title=(came?'Saiu':'Falhou')+' no concurso '+id+' · '+(correct?'previsão acertou':'previsão não acertou');
+  const mark=document.createElement('i');mark.className='pattern-check';mark.textContent='✓';if(matched)ball.appendChild(mark);
+ });
+ let legend=panel.querySelector('.pattern-check-legend');
+ if(!legend){legend=document.createElement('p');legend.className='pattern-check-legend';panel.querySelector('h2')?.after(legend);}
+ legend.innerHTML='<span class="pattern-key"><i class="key-fail"></i> Falhar</span><span class="pattern-key"><i class="key-coming"></i> Sair</span><small>'+(checking?'Concurso '+id+' · Verde ✓: acertou para sair · Vermelho ✓: acertou para falhar · Branca: indicação não acertou.':'Avance o concurso para conferir. A seleção permanece.')+'</small>';
+}
+const renderBeforePatternChecks=render;
+render=function(){renderBeforePatternChecks();updatePatternChecks()};
+$('gridtitle').closest('.card').classList.add('traditional-grid-card');
+
+// V127: espera visual de 1,5 segundo antes de calcular.
+let calculationAnimationSerial=0;
+async function waitCalculationAnimation(){
+ const ticket=++calculationAnimationSerial,lotteryKey=key(),base=+$('base').value,button=$('calc');
+ button.classList.add('calculation-spinning');button.disabled=true;
+ await new Promise(resolve=>setTimeout(resolve,1500));
+ if(ticket!==calculationAnimationSerial)return false;
+ button.classList.remove('calculation-spinning');button.disabled=false;
+ return lotteryKey===key()&&base===+$('base').value;
+}
+const analyzePatternsBeforeAnimation=analyzePatterns;
+analyzePatterns=async function(){
+ patternsRun++;$('patternsPanel').classList.add('hidden');
+ if(!await waitCalculationAnimation())return;
+ return analyzePatternsBeforeAnimation();
+};
+const calculateBeforeAnimation=$('calc').onclick;
+$('calc').onclick=async function(){
+ if($('mode').value==='patterns')return analyzePatterns();
+ if(!await waitCalculationAnimation())return;
+ return calculateBeforeAnimation();
+};
+
+</script></html>
