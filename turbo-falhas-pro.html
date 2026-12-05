@@ -115,7 +115,7 @@ document.addEventListener('contextmenu', function (event) {
 .card.dark{box-shadow:inset 0 0 12px #fff,0 0 8px rgba(223,137,20,.72),0 4px 9px rgba(78,43,0,.3)}
 .card .ball{border:1px solid rgba(255,255,255,.96);box-shadow:inset 0 4px 5px rgba(255,255,255,.82),inset 0 -4px 6px rgba(0,0,0,.48),0 3px 5px rgba(0,20,55,.42),0 0 5px currentColor}
 .card .prob{padding:2px 5px;border-radius:7px;background:linear-gradient(rgba(255,255,255,.18),rgba(0,0,0,.18));box-shadow:inset 0 1px 2px rgba(255,255,255,.35)}
-</style><meta name="thor-falhas-build" content="467"></head><body><div class="app"><header class="hero exact-hero"><img src="./turbo-imagens/d9d40c502a73.jpg" alt="THOR FALHAS PRO — Análise avançada das loterias"></header><main class="wrap">
+</style><meta name="thor-falhas-build" content="468"></head><body><div class="app"><header class="hero exact-hero"><img src="./turbo-imagens/d9d40c502a73.jpg" alt="THOR FALHAS PRO — Análise avançada das loterias"></header><main class="wrap">
 <nav class="lots" aria-label="Loterias Turbo"><button class="btn lot lf active" aria-pressed="true" data-v="25,15" data-k="lotofacil"><span>✤</span>Lotofácil</button><button class="btn lot ms" aria-pressed="false" data-v="60,6" data-k="megasena"><span>♣</span>Mega-Sena</button><button class="btn lot qu" aria-pressed="false" data-v="80,5" data-k="quina"><span>✤</span>Quina</button><button class="btn lot lm" aria-pressed="false" data-v="100,20" data-k="lotomania"><span>✤</span>Lotomania</button><button class="btn lot ds" aria-pressed="false" data-v="50,6" data-k="duplasena"><span>✤</span>Dupla Sena</button><button class="btn lot di" aria-pressed="false" data-v="31,7" data-k="diadesorte"><span>✤</span>Dia de Sorte</button></nav><input id="lot" type="hidden" value="25,15">
 <div class="controls"><section class="panel"><div class="title">🏆 CONCURSO <i id="status" class="status">AGUARDANDO</i></div><div class="step"><button class="btn" id="contestPrev" onclick="move(-1)">‹</button><input id="contest" type="number" value="" placeholder="Último"><button class="btn" id="contestNext" onclick="move(1)">›</button></div><div id="date" class="date">📅 concurso escolhido</div></section><section class="panel"><div class="title">▮▮ QUANTIDADE DE CONCURSOS</div><div class="step"><button class="btn" onclick="stepW(-1)">−</button><input id="window" type="number" min="5" value="20"><button class="btn" onclick="stepW(1)">+</button></div><div class="date">▣ BUSCA AUTOMÁTICA</div></section><button id="calc" class="btn primary" onclick="loadCalc(0,false,true)">⚙ ATUALIZAR<br>E CALCULAR</button></div><div class="analysis-tools"><section class="panel failure-picker"><div class="title">🎯 QUANTIDADE DE FALHAS PARA ESCOLHER</div><div class="step"><button class="btn" onclick="stepQ(-1)">−</button><input id="qty" type="number" min="1" max="30" value="10"><button class="btn" onclick="stepQ(1)">+</button></div></section><section class="panel estimate-panel"><div class="title" title="Taxa histórica suavizada; estimativa limitada a 95%.">📊 ESTIMATIVA DE FALHAS</div><div id="estimateActual" class="note" role="status" hidden></div><div id="estimates" class="estimate-grid"></div></section></div>
 <div class="results"><section class="panel result"><div class="title">🏆 RESULTADO <b id="resultNo">—</b></div><div id="firstDrawLabel" class="thor-draw-label" hidden>1º sorteio</div><div id="current" class="balls"></div><div id="secondDraw" hidden><div class="thor-draw-label">2º sorteio</div><div id="secondDrawNums" class="balls"></div></div><div id="loadText" class="note">Toque em atualizar e calcular.</div></section><div class="arrow">❯</div><section class="panel result"><div class="title">🗓 PREVISÃO PARA <b id="nextNo">—</b></div><div id="prediction" class="balls"></div><div id="check" class="note">A previsão aparece após o cálculo.</div></section></div>
@@ -666,7 +666,7 @@ function thorFalhasTest(){if(!last.bt){toast('Atualize e calcule primeiro');retu
 /* Botões planos e resposta imediata ao toque na navegação e nos ajustes. */
  .lots{
  display:flex!important;justify-content:flex-start!important;align-items:center;gap:8px!important;
- overflow-x:auto;padding:7px 9px 9px!important;scrollbar-width:none;
+ overflow-x:auto;padding:5px 8px 7px!important;scrollbar-width:none;
  background:#101e32;border-radius:0 0 15px 15px;
  }
  .lots::-webkit-scrollbar{display:none}
@@ -675,13 +675,13 @@ function thorFalhasTest(){if(!last.bt){toast('Atualize e calcule primeiro');retu
  transform:none!important;box-shadow:none!important;border-bottom-width:1px!important;
  }
  .lots .lot{
- flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;
- min-height:40px;height:40px!important;padding:0 13px!important;white-space:nowrap;
+ flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+ min-height:32px;height:32px!important;padding:0 10px!important;white-space:nowrap;
  border:1px solid #d79a62!important;border-radius:999px!important;
  background:linear-gradient(110deg,#14243a,#213851 55%,#132338)!important;
- color:#fff!important;font-size:12px!important;text-transform:none;
+ color:#fff!important;font-size:11px!important;text-transform:none;
  }
- .lots .lot span{color:var(--lot-light);font-size:17px!important;line-height:1!important}
+ .lots .lot span{color:var(--lot-light);font-size:14px!important;line-height:1!important}
  .lots .lot.active{background:linear-gradient(110deg,var(--lot-dark),var(--lot-accent))!important;outline:none!important}
  .lots .lot.active span{color:#fff}
  .lots .lot:focus-visible{outline:2px solid #fff!important;outline-offset:2px}
