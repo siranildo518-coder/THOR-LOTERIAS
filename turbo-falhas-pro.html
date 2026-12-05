@@ -115,9 +115,9 @@ document.addEventListener('contextmenu', function (event) {
 .card.dark{box-shadow:inset 0 0 12px #fff,0 0 8px rgba(223,137,20,.72),0 4px 9px rgba(78,43,0,.3)}
 .card .ball{border:1px solid rgba(255,255,255,.96);box-shadow:inset 0 4px 5px rgba(255,255,255,.82),inset 0 -4px 6px rgba(0,0,0,.48),0 3px 5px rgba(0,20,55,.42),0 0 5px currentColor}
 .card .prob{padding:2px 5px;border-radius:7px;background:linear-gradient(rgba(255,255,255,.18),rgba(0,0,0,.18));box-shadow:inset 0 1px 2px rgba(255,255,255,.35)}
-</style><meta name="thor-falhas-build" content="469"></head><body><div class="app"><div class="falhas-topo-fixo"><header class="hero exact-hero"><img src="./turbo-imagens/d9d40c502a73.jpg" alt="THOR FALHAS PRO — Análise avançada das loterias"></header>
+</style><meta name="thor-falhas-build" content="470"></head><body><div class="app"><div class="falhas-topo-fixo"><header class="hero exact-hero"><img src="./turbo-imagens/d9d40c502a73.jpg" alt="THOR FALHAS PRO — Análise avançada das loterias"></header>
 <nav class="lots" aria-label="Loterias Turbo"><button class="btn lot lf active" aria-pressed="true" data-v="25,15" data-k="lotofacil"><span>✤</span>Lotofácil</button><button class="btn lot ms" aria-pressed="false" data-v="60,6" data-k="megasena"><span>♣</span>Mega-Sena</button><button class="btn lot qu" aria-pressed="false" data-v="80,5" data-k="quina"><span>✤</span>Quina</button><button class="btn lot lm" aria-pressed="false" data-v="100,20" data-k="lotomania"><span>✤</span>Lotomania</button><button class="btn lot ds" aria-pressed="false" data-v="50,6" data-k="duplasena"><span>✤</span>Dupla Sena</button><button class="btn lot di" aria-pressed="false" data-v="31,7" data-k="diadesorte"><span>✤</span>Dia de Sorte</button></nav></div><main class="wrap"><input id="lot" type="hidden" value="25,15">
-<div class="controls"><section class="panel"><div class="title">🏆 CONCURSO <i id="status" class="status">AGUARDANDO</i></div><div class="step"><button class="btn" id="contestPrev" onclick="move(-1)">‹</button><input id="contest" type="number" value="" placeholder="Último"><button class="btn" id="contestNext" onclick="move(1)">›</button></div><div id="date" class="date">📅 concurso escolhido</div></section><section class="panel"><div class="title">▮▮ QUANTIDADE DE CONCURSOS</div><div class="step"><button class="btn" onclick="stepW(-1)">−</button><input id="window" type="number" min="5" value="20"><button class="btn" onclick="stepW(1)">+</button></div><div class="date">▣ BUSCA AUTOMÁTICA</div></section><button id="calc" class="btn primary" onclick="loadCalc(0,false,true)">⚙ ATUALIZAR<br>E CALCULAR</button></div><div class="analysis-tools"><section class="panel failure-picker"><div class="title">🎯 QUANTIDADE DE FALHAS PARA ESCOLHER</div><div class="step"><button class="btn" onclick="stepQ(-1)">−</button><input id="qty" type="number" min="1" max="30" value="10"><button class="btn" onclick="stepQ(1)">+</button></div></section><section class="panel estimate-panel"><div class="title" title="Taxa histórica suavizada; estimativa limitada a 95%.">📊 ESTIMATIVA DE FALHAS</div><div id="estimateActual" class="note" role="status" hidden></div><div id="estimates" class="estimate-grid"></div></section></div>
+<div class="controls"><section class="panel"><div class="title">🏆 CONCURSO <i id="status" class="status">AGUARDANDO</i></div><div class="step"><button class="btn" id="contestPrev" onclick="move(-1)">‹</button><input id="contest" type="number" value="" placeholder="Último"><button class="btn" id="contestNext" onclick="move(1)">›</button></div><div id="date" class="date">📅 concurso escolhido</div></section><section class="panel"><div class="title">▮▮ QUANTIDADE DE CONCURSOS</div><div class="step"><button class="btn" onclick="stepW(-1)">−</button><input id="window" type="number" min="5" value="20"><button class="btn" onclick="stepW(1)">+</button></div><div class="date">▣ BUSCA AUTOMÁTICA</div></section><button id="calc" class="btn primary" onclick="loadCalc(0,false,true)">Calcular</button></div><div class="analysis-tools"><section class="panel failure-picker"><div class="title">🎯 QUANTIDADE DE FALHAS PARA ESCOLHER</div><div class="step"><button class="btn" onclick="stepQ(-1)">−</button><input id="qty" type="number" min="1" max="30" value="10"><button class="btn" onclick="stepQ(1)">+</button></div></section><section class="panel estimate-panel"><div class="title" title="Taxa histórica suavizada; estimativa limitada a 95%.">📊 ESTIMATIVA DE FALHAS</div><div id="estimateActual" class="note" role="status" hidden></div><div id="estimates" class="estimate-grid"></div></section></div>
 <div class="results"><section class="panel result"><div class="title">🏆 RESULTADO <b id="resultNo">—</b></div><div id="firstDrawLabel" class="thor-draw-label" hidden>1º sorteio</div><div id="current" class="balls"></div><div id="secondDraw" hidden><div class="thor-draw-label">2º sorteio</div><div id="secondDrawNums" class="balls"></div></div><div id="loadText" class="note">Toque em atualizar e calcular.</div></section><div class="arrow">❯</div><section class="panel result"><div class="title">🗓 PREVISÃO PARA <b id="nextNo">—</b></div><div id="prediction" class="balls"></div><div id="check" class="note">A previsão aparece após o cálculo.</div></section></div>
 <nav class="tabs"><button class="btn tab on" data-view="overview"><span>⌂</span>VISÃO GERAL</button><button class="btn tab" data-view="failures"><span>◎</span>FALHAS</button><button class="btn tab" data-view="trends"><span>▮▮</span>TENDÊNCIAS</button><button class="btn tab" data-view="temp"><span>♨</span>QUENTES/FRIAS</button><button class="btn tab" data-view="fixing"><span>✓</span>FIXAR/EXCLUIR</button><button class="btn tab" data-view="back"><span>▟</span>BACKTEST</button><button class="btn tab" data-view="checking"><span>▣</span>CONFERIR</button></nav>
 <section id="overview" class="view on"><div class="cards"><article class="panel card red"><div class="head">🔥 FALHAS ALTA <i class="prob">MÉDIA<b id="ph">—</b></i></div><div id="fh" class="body balls"></div></article><article class="panel card gold"><div class="head">🔥 FALHAS MÉDIA <i class="prob">MÉDIA<b id="pm">—</b></i></div><div id="fm" class="body balls"></div></article><article class="panel card blue"><div class="head">❄ FALHAS BAIXA <i class="prob">MÉDIA<b id="pl">—</b></i></div><div id="fl" class="body balls"></div></article><article class="panel card green"><div class="head">▮▮ QUENTES <i class="prob">MÉDIA<b id="mhot">—</b></i></div><div id="hot" class="body balls"></div></article><article class="panel card purple"><div class="head">❄ FRIAS <i class="prob">MÉDIA<b id="mcold">—</b></i></div><div id="cold" class="body balls"></div></article><article class="panel card dark"><div class="head">⌛ MAIS ATRASADAS <i class="prob">MÉDIA<b id="mlate">—</b></i></div><div id="late" class="body balls"></div></article><article class="panel card cyan"><div class="head">↗ TENDÊNCIA DE ALTA <i class="prob">MÉDIA<b id="mup">—</b></i></div><div id="up" class="body balls"></div></article><article class="panel card red"><div class="head">↘ TENDÊNCIA DE QUEDA <i class="prob">MÉDIA<b id="mdown">—</b></i></div><div id="down" class="body balls"></div></article><article class="panel card green"><div class="head">✓ BOAS PARA FIXAR <i class="prob">MÉDIA<b id="mfix">—</b></i></div><div id="fix" class="body balls"></div></article><article class="panel card purple cross-card"><div class="head"><span class="card-title"><b class="ico">✣</b><strong>CRUZAMENTO</strong></span><i class="prob">MÉDIA<b id="mcross">—</b></i></div><div id="cross80" class="body balls"></div></article><article class="panel card wide"><div class="head" style="background:#0b4e89">▮▮ BACKTEST WALK-FORWARD</div><div class="body metrics"><div class="metric"><b id="ba">—</b>TODOS OS TESTES</div><div class="metric"><b id="bl">—</b>ÚLTIMOS 20</div></div></article><article class="panel card wide"><div class="head" style="background:#e6f1f8;color:#15376a">MÉTODOS UTILIZADOS</div><div class="body">✓ Frequência e atraso<br>✓ Tendência alta/queda<br>✓ Cálculo de Wilson<br>✓ Linhas e colunas<br>✓ Pares e ímpares<br>✓ Duques / Ternos / Quadras<br>✓ Ciclos e cruzamento geral</div></article></div></section>
@@ -693,7 +693,7 @@ function thorFalhasTest(){if(!last.bt){toast('Atualize e calcule primeiro');retu
 /* Botões planos e resposta imediata ao toque na navegação e nos ajustes. */
  .lots{
  display:flex!important;justify-content:flex-start!important;align-items:center;gap:8px!important;
- overflow-x:auto;padding:5px 8px 7px!important;scrollbar-width:none;
+ overflow-x:auto;padding:3px 9px 4px!important;scrollbar-width:none;
  background:#e8f6fc;
  }
  .falhas-topo-fixo{position:sticky;top:0;z-index:100;background:#e8f6fc}
@@ -705,13 +705,13 @@ function thorFalhasTest(){if(!last.bt){toast('Atualize e calcule primeiro');retu
  transform:none!important;box-shadow:none!important;border-bottom-width:1px!important;
  }
  .lots .lot{
- flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;
- min-height:32px;height:32px!important;padding:0 10px!important;white-space:nowrap;
+ flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ min-height:29px;height:29px!important;padding:0 13px!important;white-space:nowrap;
  border:1px solid #d79a62!important;border-radius:999px!important;
  background:linear-gradient(110deg,#14243a,#213851 55%,#132338)!important;
- color:#fff!important;font-size:11px!important;text-transform:none;
+ color:#fff!important;font-size:12px!important;text-transform:none;
  }
- .lots .lot span{color:var(--lot-light);font-size:14px!important;line-height:1!important}
+ .lots .lot span{color:var(--lot-light);font-size:17px!important;line-height:1!important}
  .lots .lot.active{background:linear-gradient(110deg,var(--lot-dark),var(--lot-accent))!important;outline:none!important}
  .lots .lot.active span{color:#fff}
  .lots .lot:focus-visible{outline:2px solid #fff!important;outline-offset:2px}
@@ -727,6 +727,14 @@ function thorFalhasTest(){if(!last.bt){toast('Atualize e calcule primeiro');retu
  transform:none!important;box-shadow:none!important;filter:brightness(.91);
 }
 .controls #calc,.failure-picker .play-btn{border-radius:13px!important;box-shadow:none!important}
+.controls #calc{
+ justify-self:center;
+ width:min(100%,115px);
+ min-height:30px!important;
+ height:30px!important;
+ padding:0 8px;
+ font-size:12px!important;
+}
 .estimate-choice{background:#f5fbff}
 .estimate-num{background:#167dbb}
 .estimate-choice.selected .estimate-num{background:#bd2033}

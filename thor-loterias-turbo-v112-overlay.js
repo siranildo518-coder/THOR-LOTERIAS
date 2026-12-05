@@ -1,5 +1,5 @@
 (function(){
-  const src='./Thor-Turbo.html?v=469';
+  const src='./Thor-Turbo.html?v=470';
   let layer,frame,opened=false,loaded=false;
 
   function show(){
