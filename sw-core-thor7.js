@@ -1,11 +1,12 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v459-acesso-navegador';
-const HOME_BUILD='Versão V459 ·';
-const TURBO_TELAS=['Thor-Turbo.html','turbo-rastreador.html','turbo-palpites.html','turbo-linhas-colunas.html','turbo-desdobrador.html','turbo-falhas-pro.html','turbo-falhas-intervalo.html','turbo-falhas-unidades.html'];
+const CACHE_NAME='thor-loterias-v460-offline';
+const HOME_BUILD='Versão V460 ·';
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
-const CORE=['./Thor-Turbo.html','./turbo-imagens/8895c8a36c92.webp','./turbo-imagens/80d7d4f4f64e.webp','./quentes-falhas-topo-v324.png','./falhas-banner-20261027.png','./combinacoes-topo-v229.png','./','./index.html','./index-core-thor7.html','./app-main.html','./tendencia-alta-queda-v389.css','./manifest.json','./icon-192.png','./thor-home-topo-v408.webp','./thor-home-topo-v409-mobile.webp','./cadastros-liberados.json'];
+const RESULTADOS=new Set(['historico-loterias.json','resultados-atualizados.json']);
+const ARQUIVOS_ONLINE=new Set(['app-version.json','cadastros-liberados.json','usuarios-gerenciador.json','offline-assets.json','sw.js','sw-core-thor7.js']);
+const scope=new URL(self.registration.scope);
 const PALPITES_CARD='<button class="home-feature-card" style="--fc:#d41948" data-home-target="btnTendenciaAtalho"><span class="hfc-icon">◎</span><span><strong>Palpites</strong><small>Sugestões inteligentes</small></span></button>';
 const CALC_CARD='<button class="home-feature-card" style="--fc:#e98a00" data-home-target="btnSimularAtalho"><span class="hfc-icon">▤</span><span><strong>Calculadora</strong><small>Probabilidades e estimativas</small></span></button>';
 const ESCOLHA_CARD='<button class="home-feature-card" id="btnEscolhaPraMim" style="--fc:#18a96b" type="button"><span class="hfc-icon">★</span><span><strong>Escolha pra mim</strong><small>Sugestão automática</small></span></button>';
@@ -19,215 +20,91 @@ const HOME_TOPO_IMG_CSS=`<style id="thorHomeTopoImagemCss">#overlayListaResultad
 function prepararHome(html){if(html.includes('name="thor-home-build"'))return html;if(!html.includes("calculadora-probabilidade-v336.css"))html=html.replace("</head>","<link rel=\"stylesheet\" href=\"./calculadora-probabilidade-v336.css?v=thor7-v3-84\"></head>");if(!html.includes("calculadora-probabilidade-v336.js"))html=html.replace("</body>","<script src=\"./calculadora-probabilidade-v336.js?v=thor7-v3-84\"><\/script></body>");if(!html.includes('fechamento-visual-v327.css'))html=html.replace('</head>','<link rel="stylesheet" href="./fechamento-visual-v327.css?v=thor7-v3-84"><link rel="stylesheet" href="./fechamento-detalhe-v328.css?v=thor7-v3-84"><link rel="stylesheet" href="./fechamento-resultados-v330.css?v=thor7-v3-84"><link rel="stylesheet" href="./fechamento-ajustes-v337.css?v=thor7-v3-84"></head>');if(!html.includes('fechamento-visual-v327.js'))html=html.replace('</body>','<script src="./fechamento-visual-v327.js?v=thor7-v3-84"><\/script><script src="./fechamento-detalhe-v328.js?v=thor7-v3-84"><\/script><script src="./fechamento-resultados-v330.js?v=thor-v417"><\/script></body>');html=html.replace(PALPITES_CARD,'');if(!html.includes('id="btnEscolhaPraMim"'))html=html.replace(CALC_CARD,CALC_CARD+'\n'+ESCOLHA_CARD);if(!html.includes('src="./gerador-palpites.js'))html=html.replace('</body>','<script src="./gerador-palpites.js?v=thor7-v3-84"><\/script></body>');if(!html.includes('resultados-auto-thor4.js'))html=html.replace('</body>','<script src="./resultados-auto-thor4.js?v=thor-v315-coletor-visivel-1810"><\/script></body>');if(!html.includes('remover-conferidor-c3.js'))html=html.replace('</body>','<script src="./remover-conferidor-c3.js?v=thor7-oficial-c8"><\/script><script src="./exportar-jogos-oficial-c8.js?v=thor-v414-lotes"><\/script></body>');html=html.replace('</head>',MENU_CSS+FECHAMENTO_CSS+FEATURE_CSS+TOP_CSS+JOGOS_CSS+JOGOS_TOPO_IMG_CSS+'</head>');const pronto=`<script>(function(){function montarTopoHome(){var h=document.querySelector('#overlayListaResultados .home-header');if(!h||document.getElementById('thorHomeTopoImg'))return;h.innerHTML='<img id="thorHomeTopoImg" src="./thor-home-topo-v408.webp" alt="THOR LOTERIAS">'}function ligarEscolha(){var b=document.getElementById('btnEscolhaPraMim');if(!b)return;b.removeAttribute('data-home-target');b.onclick=function(e){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();location.href='./gerador.html?v=thor7-v3-84'}}function montarJogos(){if(document.getElementById('thorJogosBranco'))return;var tela=document.createElement('div');tela.id='thorJogosBranco';tela.innerHTML='<div id="thorJogosTopo"><img id="thorJogosTopoImg" src="./thor-jogos-oficiais-topo.jpg" alt="THOR LOTERIAS"></div><div id="thorJogosConteudo"><div id="thorJogosLoterias"><button class="thorJogoLoteria ativa" type="button">Mega-Sena</button><button class="thorJogoLoteria" type="button">Lotofácil</button><button class="thorJogoLoteria" type="button">Quina</button><button class="thorJogoLoteria" type="button">Dia de Sorte</button><button class="thorJogoLoteria" type="button">Lotomania</button><button class="thorJogoLoteria" type="button">Super Sete</button><button class="thorJogoLoteria" type="button">Timemania</button><button class="thorJogoLoteria" type="button">Dupla Sena</button></div></div>';document.body.appendChild(tela);window.addEventListener('popstate',function(){tela.classList.remove('ativo')});tela.querySelectorAll('.thorJogoLoteria').forEach(function(b){b.onclick=function(){tela.querySelectorAll('.thorJogoLoteria').forEach(function(x){x.classList.remove('ativa')});b.classList.add('ativa')}});document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('button,a,[role="button"],.hs-item,.home-feature-card'):null;if(!a||tela.contains(a))return;var txt=(a.textContent||'').replace(/\\s+/g,' ').trim();var side=a.matches&&a.matches('#homeSideNav .hs-item:last-child');if(txt==='Jogos'||/^Jogos\\s/i.test(txt)||txt==='JOGOS OFICIAIS'||side){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();tela.classList.add('ativo');try{history.pushState({thorJogos:true},'',location.href)}catch(_){}}},true)}function revelar(){var h=document.getElementById('homeHero');if(!h)return false;document.documentElement.classList.add('thor-home-pronta');return true}function iniciar(){ligarEscolha();montarJogos()}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar,{once:true});else iniciar();if(!revelar()){var o=new MutationObserver(function(){ligarEscolha();montarJogos();if(revelar())o.disconnect()});o.observe(document.documentElement,{childList:true,subtree:true,characterData:true});setTimeout(function(){document.documentElement.classList.add('thor-home-pronta');o.disconnect()},8000)}})();<\/script>`;return html.replace('</body>',pronto+'</body>')}
 function prepararGerador(html){if(html.includes('name="thor-gerador-build"'))return html;if(!html.includes('gerador-visual-v318.css'))html=html.replace('</head>','<link rel="stylesheet" href="./gerador-visual-v318.css?v=thor7-v3-84"><link rel="stylesheet" href="./gerador-ajustes-v324.css?v=thor7-v3-84"></head>');html=html.replace(/<script src="\.\/gerador-(?:padroes-avancados|minimo-87|quantidade)\.js[^>]*><\/script>/g,'');return html.replace('</body>','<script src="./gerador-visual-v318.js?v=thor-v315-coletor-visivel-1810"></script><script src="./gerador-padroes-avancados.js?v=thor7-v3-84"><\/script><script src="./gerador-minimo-87.js?v=thor7-v3-84"><\/script></body>')}
 async function respostaAtualizada(req){const fresh=await fetch(req,{cache:'no-store'});if(!fresh||!fresh.ok)return fresh;const url=new URL(req.url);if(url.pathname.endsWith('/app-main.html')){const html=prepararHome(await fresh.text()),headers=new Headers(fresh.headers);headers.set('content-type','text/html; charset=utf-8');headers.set('cache-control','no-store, no-cache, must-revalidate');return new Response(html,{status:fresh.status,statusText:fresh.statusText,headers})}if(url.pathname.endsWith('/gerador.html')){const html=prepararGerador(await fresh.text()),headers=new Headers(fresh.headers);headers.set('content-type','text/html; charset=utf-8');headers.set('cache-control','no-store, no-cache, must-revalidate');return new Response(html,{status:fresh.status,statusText:fresh.statusText,headers})}return fresh}
-async function offlineFallback(req){
-  const u=new URL(req.url);
-  let path=u.pathname.split('/').pop();
-  if(!path||path==='') path='index.html';
-  return (await caches.match('./'+path)) ||
-    (path==='app-direct.html' ? await caches.match(HOME_CACHE_KEY) : null) ||
-    (req.mode==='navigate' ? await caches.match('./index.html') : null);
+
+function chaveCache(url){
+  return new URL(url.pathname, scope).href;
 }
 
-function chaveCache(req){
-  const u=new URL(req.url);
-  let path=u.pathname.split('/').pop();
-  if(!path||path==='') return './index.html';
-  return './'+path;
-}
-
-const atualizacoesEstaticas=new Map();
-async function atualizarEmSegundoPlano(req,chave){
-  // Evita renovar o mesmo arquivo a cada uso ou imagem repetida.
-  const ultima=atualizacoesEstaticas.get(chave)||0;
-  if(Date.now()-ultima<60000) return;
-  atualizacoesEstaticas.set(chave,Date.now());
-  try{
-    const fresh=await respostaAtualizada(new Request(req.url,{cache:'no-store',credentials:req.credentials,headers:req.headers}));
-    if(fresh&&fresh.ok){
-      const cache=await caches.open(CACHE_NAME);
-      await cache.put(chave,fresh.clone());
-    }
-  }catch(_){}
+async function baixarPacote(){
+  const cache=await caches.open(CACHE_NAME);
+  const manifest=await fetch('./offline-assets.json?_refresh='+CACHE_NAME,{cache:'no-store'});
+  if(!manifest.ok)throw new Error('Lista do pacote offline indisponível');
+  const files=await manifest.json();
+  // Limita o número de downloads simultâneos em conexões móveis.
+  for(let pos=0;pos<files.length;pos+=8){
+    await Promise.all(files.slice(pos,pos+8).map(async file=>{
+      const url=new URL(file,scope);
+      const response=await fetch(url,{cache:'reload'});
+      if(!response.ok)throw new Error('Arquivo offline indisponível: '+file);
+      if(file==='app-direct.html'){
+        if(!(await response.clone().text()).includes(HOME_BUILD))throw new Error('Home ainda não publicada');
+        await cache.put(HOME_CACHE_KEY,response.clone());
+      }
+      await cache.put(chaveCache(url),response);
+    }));
+  }
 }
 
 self.addEventListener('install',event=>{
-  event.waitUntil((async()=>{
-    const cache=await caches.open(CACHE_NAME);
-    // Só ativa o pacote depois de receber a Home correspondente a este worker.
-    const home=await fetch(HOME_FILE+'?_refresh='+CACHE_NAME,{cache:'no-store'});
-    if(!home.ok||!(await home.clone().text()).includes(HOME_BUILD)) throw new Error('Home ainda não publicada');
-    await cache.put(HOME_CACHE_KEY,home);
-    await Promise.allSettled(CORE.map(async url=>{
-      try{
-        const req=new Request(url+(url.includes('?')?'&':'?')+'_refresh=thor7-v149-auto',{cache:'no-store'});
-        const res=await respostaAtualizada(req);
-        if(res&&res.ok) await cache.put(url.startsWith('./turbo-imagens/')?'./'+url.split('/').pop():url,res.clone());
-      }catch(_){}
-    }));
-  })());
-  self.skipWaiting();
+  event.waitUntil(baixarPacote().then(()=>self.skipWaiting()));
 });
 
-self.addEventListener('message',e=>{
-  if(e.data&&e.data.type==='SKIP_WAITING') self.skipWaiting();
+self.addEventListener('message',event=>{
+  if(event.data?.type==='SKIP_WAITING')self.skipWaiting();
 });
 
 self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{
     const keys=await caches.keys();
-    await Promise.all(keys.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)));
+    await Promise.all(keys.filter(key=>key.startsWith('thor-loterias-')&&key!==CACHE_NAME).map(key=>caches.delete(key)));
     await self.clients.claim();
-    const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
-    clients.forEach(c=>c.postMessage({type:'THOR_UPDATED',version:'THOR V372',refresh:'thor-v372-resultados-integrados'}));
   })());
 });
+
+async function buscarESalvar(req,cache,key,saved){
+  try{
+    const response=await respostaAtualizada(req);
+    if(response?.ok){
+      await cache.put(key,response.clone()).catch(()=>{});
+      return response;
+    }
+    return saved||response||Response.error();
+  }catch(_){
+    return saved||Response.error();
+  }
+}
 
 self.addEventListener('fetch',event=>{
   const req=event.request;
-  if(req.method!=='GET') return;
+  if(req.method!=='GET')return;
+  const url=new URL(req.url);
+  if(url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return;
+  const file=url.pathname.slice(scope.pathname.length);
+  if(ARQUIVOS_ONLINE.has(file))return;
 
-  const u=new URL(req.url);
-
-  // Não interfere em APIs/arquivos externos.
-  if(u.origin!==self.location.origin) return;
-  // Atualização explícita de versão: usa a rede, sem retornar o shell antigo.
-  if(u.searchParams.has('thor_force_update')){event.respondWith(respostaAtualizada(new Request(req.url,{cache:'no-store'})));return;}
-
-
-  // Entrega a Home compilada na própria navegação do APK/PWA.
-  const scope=new URL(self.registration.scope);
-  if(req.mode==='navigate'&&(u.pathname===scope.pathname||u.pathname===scope.pathname+'index.html')){
-    event.respondWith((async()=>{
-      const cache=await caches.open(CACHE_NAME);
-      const home=await cache.match(HOME_CACHE_KEY);
-      return home||fetch(req);
-    })());
+  const home=req.mode==='navigate'&&(file===''||file==='index.html');
+  const force=url.searchParams.has('thor_force_update');
+  const cache=caches.open(CACHE_NAME);
+  const key=chaveCache(url);
+  const saved=cache.then(store=>home?store.match(HOME_CACHE_KEY):store.match(key));
+  if(force){
+    // Uma falha de atualização mantém a última versão disponível.
+    event.respondWith(respostaAtualizada(req).then(async response=>
+      response?.ok?response:(await saved)||response||Response.error()
+    ).catch(async()=>await saved||Response.error()));
+    return;
+  }
+  if(home){
+    event.respondWith(saved.then(response=>response||fetch(req)));
+    return;
+  }
+  if(RESULTADOS.has(file)){
+    event.respondWith(Promise.all([cache,saved]).then(([store,response])=>
+      buscarESalvar(req,store,key,response)));
     return;
   }
 
-  // Resultados oficiais: sempre tenta a rede primeiro para não prender concurso antigo no APK.
-  if(u.pathname.endsWith('/historico-loterias.json')||u.pathname.endsWith('/resultados-atualizados.json')){
-    event.respondWith((async()=>{
-      try{
-        const fresh=await fetch(req,{cache:'no-store'});
-        if(fresh&&fresh.ok){
-          const cache=await caches.open(CACHE_NAME);
-          await cache.put(chaveCache(req),fresh.clone());
-        }
-        return fresh;
-      }catch(_){
-        return await offlineFallback(req) || Response.error();
-      }
-    })());
-    return;
-  }
-
-  // Liberações de cadastro precisam ser sempre atuais.
-  if(u.pathname.endsWith('/cadastros-liberados.json')){
-    event.respondWith(fetch(req,{cache:'no-store'}).catch(()=>offlineFallback(req)));
-    return;
-  }
-
-
-  // Falhas Pro: entrega o HTML em cache imediatamente e renova em segundo plano.
-  if(u.pathname.endsWith('/falhas-pro.html')||TURBO_TELAS.includes(u.pathname.split('/').pop())){
-    const fpKey=chaveCache(req),fpCache=caches.open(CACHE_NAME),fpSaved=fpCache.then(cache=>cache.match(fpKey));
-    event.waitUntil(fpSaved.then(saved=>saved?atualizarEmSegundoPlano(req,fpKey):null).catch(()=>{}));
-    event.respondWith((async()=>{const saved=await fpSaved;if(saved)return saved;try{const fresh=await respostaAtualizada(new Request(req.url,{cache:'no-store',credentials:req.credentials,headers:req.headers}));if(fresh&&fresh.ok)await (await fpCache).put(fpKey,fresh.clone());return fresh}catch(_){return await offlineFallback(req)||Response.error()}})());
-    return;
-  }
-
-  // HTML e navegação: rede primeiro para entregar correções a todos os clientes.
-  // Cache somente em falha de conexão, sem apagar dados pessoais/localStorage.
-  const documento=u.pathname.split('/').pop()||'index.html';
-  if(req.mode==='navigate'||['index.html','index-core-thor7.html','app-main.html','app-direct.html','linhas-colunas-pro-v315.html','thor-historico-loterias.js','falhas-por-intervalo.html','rastreador-tendencia-v270.html','desdobrador-pro-v283.html','desdobrador-pro-v388.html'].includes(documento)){
-    event.respondWith((async()=>{
-      const chave=chaveCache(req);
-      try{
-        const fresh=await fetch(req,{cache:'no-store'});
-        if(!fresh||!fresh.ok)throw Error('HTTP '+(fresh&&fresh.status));
-        await (await caches.open(CACHE_NAME)).put(chave,fresh.clone());
-        return fresh;
-      }catch(_){return await offlineFallback(req)||Response.error();}
-    })());
-    return;
-  }
-
-  // Interface salva abre imediatamente; resultados e permissões continuam na rede.
-  const shellRapido=['index.html','index-core-thor7.html','app-main.html','app-direct.html','falhas-pro.html','resultados-auto-thor4.js'];
-  const nomeArquivo=u.pathname.split('/').pop()||'index.html';
-  if(shellRapido.includes(nomeArquivo)){
-    const cachePromise=caches.open(CACHE_NAME);
-    const savedPromise=cachePromise.then(cache=>cache.match(chaveCache(req)));
-    // Registrar a renovação durante o evento mantém o worker vivo em segundo plano.
-    const refreshPromise=savedPromise.then(saved=>saved?atualizarEmSegundoPlano(req,chaveCache(req)):null);
-    event.waitUntil(refreshPromise.catch(()=>{}));
-    event.respondWith((async()=>{
-      const saved=await savedPromise;
-      if(saved)return saved;
-      try{
-        const fresh=await respostaAtualizada(req);
-        if(fresh&&fresh.ok)await (await cachePromise).put(chaveCache(req),fresh.clone());
-        return fresh;
-      }catch(_){return await offlineFallback(req)||Response.error()}
-    })());
-    return;
-  }
-  const chave=chaveCache(req);
-  // V233: HTML do app usa rede primeiro, com cache apenas quando estiver offline.
-  // Evita que o APK fique preso mostrando versões antigas.
-
-
-  // Arquivos centrais: rede primeiro. Assim PWA e APK recebem correções
-  // automaticamente ao abrir, sem depender de reinstalação.
-  if(u.pathname.endsWith('/index.html')||u.pathname.endsWith('/index-core-thor7.html')||u.pathname.endsWith('/app-main.html')||u.pathname.endsWith('/app-direct.html')||u.pathname.endsWith('/gerador.html')||u.pathname.endsWith('/gerador-palpite-100.html')||req.mode==='navigate'){
-    event.respondWith((async()=>{
-      try{
-        const fresh=await respostaAtualizada(new Request(req.url,{cache:'no-store',credentials:req.credentials,headers:req.headers}));
-        if(fresh&&fresh.ok){
-          const cache=await caches.open(CACHE_NAME);
-          await cache.put(chave,fresh.clone());
-        }
-        return fresh;
-      }catch(_){
-        return await offlineFallback(req) || Response.error();
-      }
-    })());
-    return;
-  }
-
-  // O Gerador busca primeiro a versão atual para receber novas funções imediatamente.
-  if(u.pathname.endsWith('/gerador.html')){
-    event.respondWith((async()=>{
-      try{
-        const fresh=await respostaAtualizada(req);
-        if(fresh&&fresh.ok){
-          const cache=await caches.open(CACHE_NAME);
-          await cache.put(chave,fresh.clone());
-        }
-        return fresh;
-      }catch(_){
-        return await offlineFallback(req) || Response.error();
-      }
-    })());
-    return;
-  }
-
-  // Abertura e arquivos estáticos: cache imediato, atualização silenciosa em segundo plano.
-  event.respondWith((async()=>{
-    const cache=await caches.open(CACHE_NAME);
-    const cached=await cache.match(chave);
-    if(cached){
-      event.waitUntil(atualizarEmSegundoPlano(req,chave));
-      return cached;
-    }
-    try{
-      const fresh=await respostaAtualizada(req);
-      if(fresh&&fresh.ok) await cache.put(chave,fresh.clone());
-      return fresh;
-    }catch(_){
-      return await offlineFallback(req) || Response.error();
-    }
-  })());
+  // O pacote é trocado junto com o worker. Nunca misturar telas de versões diferentes.
+  event.respondWith(Promise.all([cache,saved]).then(([store,response])=>
+    response||buscarESalvar(req,store,key)));
 });
-

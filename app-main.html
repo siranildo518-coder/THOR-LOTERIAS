@@ -357,7 +357,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v459-acesso-navegador'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v460-offline'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -1030,7 +1030,7 @@ async function thorPresenceRequest(url,body,token){
  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body),signal:controller.signal});const data=await r.json();if(!r.ok)throw Error(data.error?.message||r.status);return data}finally{clearTimeout(timer)}
 }
 async function atualizarPresencaOnline(){
- if(_thorPresenceBusy||!loginJaValidado()||document.visibilityState==='hidden')return;
+ if(navigator.onLine===false||_thorPresenceBusy||!loginJaValidado()||document.visibilityState==='hidden')return;
  const hash=localStorage.getItem('tl_hash_atual');if(!hash)return;
  _thorPresenceBusy=true;
  try{
@@ -4582,7 +4582,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V459 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V460 · Base V240</span></footer>
 </div>
 
   <div class="contatos-conteudo">
@@ -7146,7 +7146,7 @@ async function thorResultadosRapidos(){
     './resultados-atualizados.json?_thor='+Date.now(),
     'https://raw.githubusercontent.com/siranildo518-coder/THOR-LOTERIAS/main/resultados-atualizados.json?_thor='+Date.now()
    ];
-   const fontes=await Promise.allSettled(urls.map(async url=>{
+   const fontes=await Promise.allSettled((navigator.onLine===false?urls.slice(0,1):urls).map(async url=>{
     const r=await fetch(url,{cache:'no-store',signal:controller.signal});
     if(!r.ok)throw new Error('Base indisponível');
     const j=await r.json(),age=Date.now()-Date.parse(j.atualizadoEm);
@@ -7174,6 +7174,12 @@ async function fetchConcursoLoteria(game,concurso){
   if(!concurso){
    const data=await thorHomeResultadoAtual(game);
    if(data)return data;
+  }
+  if(concurso&&navigator.onLine===false){
+   if(!window.ThorHistorico)await import('./thor-historico-loterias.js?v=453');
+   const salvo=thorNormalizarHome(game,await window.ThorHistorico.obter(game.altSlug,concurso));
+   if(salvo)return salvo;
+   throw Error('Concurso indisponível no aparelho.');
   }
   return fetchConcursoLoteriaRemoto(game,concurso);
  })();
@@ -11673,6 +11679,7 @@ function thorSalvarResultadoCompartilhado(g,data){
  return data;
 }
 async function thorRenovarResultado(g,base){
+ if(navigator.onLine===false)return THOR_RESULTADOS_ATUAIS.get(g.code)||base;
  if(THOR_REDE_ATUAIS.has(g.code))return THOR_REDE_ATUAIS.get(g.code);
  if(Date.now()-(THOR_REDE_HORA.get(g.code)||0)<45000)return THOR_RESULTADOS_ATUAIS.get(g.code)||base;
  THOR_REDE_HORA.set(g.code,Date.now());

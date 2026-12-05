@@ -11,6 +11,8 @@ on:
       - '*.js'
       - '*.css'
       - 'manifest.json'
+      - 'offline-assets.json'
+      - 'turbo-historico-inicial.json'
       - 'thor_icon.jpg'
       - '.github/workflows/build-apk.yml'
 
@@ -44,6 +46,10 @@ jobs:
           mkdir -p android-apk/app/src/main/res/values-v31
           mkdir -p android-apk/app/src/main/res/drawable
           cp thor_icon.jpg android-apk/app/src/main/res/drawable/thor_icon.jpg
+          node .github/scripts/generate-app-direct.cjs
+          git ls-files -z | node .github/scripts/generate-offline-assets.cjs android-apk/app/src/main/assets/thor
+          version=$(node -p "require('./app-version.json').version")
+          echo "THOR_VERSION=$version" >> "$GITHUB_ENV"
           cat > android-apk/app/src/main/res/drawable/splash_transparent.xml <<'EOF'
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="@android:color/transparent"/>
@@ -79,8 +85,8 @@ jobs:
                   applicationId 'com.thorloterias.app'
                   minSdk 23
                   targetSdk 35
-                  versionCode 182
-                  versionName 'THOR 7 V182'
+                  versionCode Integer.parseInt(System.getenv('THOR_VERSION') ?: '460')
+                  versionName "THOR 7 V${versionCode}"
               }
           }
           EOF
@@ -88,6 +94,7 @@ jobs:
           cat > android-apk/app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
               <application android:theme="@style/AppTheme" android:label="THOR LOTERIAS" android:icon="@drawable/thor_icon" android:roundIcon="@drawable/thor_icon" android:usesCleartextTraffic="true">
                   <activity android:name=".MainActivity" android:screenOrientation="portrait" android:exported="true">
                       <intent-filter>
@@ -143,14 +150,63 @@ jobs:
 
           import android.app.Activity;
           import android.os.Bundle;
-          import android.webkit.WebStorage;
+          import android.net.ConnectivityManager;
+          import android.net.NetworkCapabilities;
+          import android.net.Uri;
+          import android.webkit.ServiceWorkerClient;
+          import android.webkit.ServiceWorkerController;
+          import android.webkit.WebResourceError;
+          import android.webkit.WebResourceResponse;
+          import java.io.IOException;
+          import java.io.InputStream;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
           import android.webkit.WebResourceRequest;
 
           public class MainActivity extends Activity {
+              private static final String HOST = "siranildo518-coder.github.io";
+              private static final String ROOT = "/THOR-LOTERIAS/";
+              private static final String HOME = "https://" + HOST + ROOT + "index.html";
               private WebView webView;
+              private volatile boolean fallback;
+
+              private boolean online() {
+                  ConnectivityManager manager = getSystemService(ConnectivityManager.class);
+                  NetworkCapabilities network = manager.getNetworkCapabilities(manager.getActiveNetwork());
+                  return network != null && network.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+              }
+
+              // Usa o mesmo endereço do site para preservar sessão, trava e jogos salvos.
+              private WebResourceResponse recursoOffline(WebResourceRequest request) {
+                  Uri uri = request.getUrl();
+                  String route = uri.getPath();
+                  if (!"GET".equals(request.getMethod()) || !"https".equals(uri.getScheme())
+                          || !HOST.equals(uri.getHost()) || route == null || !route.startsWith(ROOT)
+                          || (online() && (!fallback || uri.getQueryParameter("thor_force_update") != null))) {
+                      return null;
+                  }
+                  String file = route.substring(ROOT.length());
+                  if (file.isEmpty() || file.equals("index.html")) file = "app-direct.html";
+                  if (!file.matches("[A-Za-z0-9_./-]+") || file.contains("..")) return null;
+                  String mime;
+                  if (file.endsWith(".html")) mime = "text/html";
+                  else if (file.endsWith(".js")) mime = "application/javascript";
+                  else if (file.endsWith(".css")) mime = "text/css";
+                  else if (file.endsWith(".json")) mime = "application/json";
+                  else if (file.endsWith(".webp")) mime = "image/webp";
+                  else if (file.endsWith(".png")) mime = "image/png";
+                  else if (file.endsWith(".jpg") || file.endsWith(".jpeg")) mime = "image/jpeg";
+                  else return null;
+                  try {
+                      InputStream input = getAssets().open("thor/" + file);
+                      return new WebResourceResponse(mime, mime.startsWith("image/") ? null : "UTF-8",
+                          200, "OK", java.util.Collections.singletonMap("Cache-Control", "no-store"), input);
+                  } catch (IOException error) {
+                      return null;
+                  }
+              }
+
               @Override public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF07101F));
@@ -175,18 +231,27 @@ jobs:
                   s.setUseWideViewPort(true);
                   webView.setWebViewClient(new WebViewClient() {
                       @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                          // Mantem localStorage/cookies, mas força os arquivos web a serem revalidados.
-                          return super.shouldInterceptRequest(view, request);
+                          return recursoOffline(request);
+                      }
+                      @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                          if (request.isForMainFrame() && !fallback && request.getUrl().toString().startsWith(HOME)) {
+                              fallback = true;
+                              view.loadUrl(HOME + "?apk_offline=1");
+                          }
                       }
                       @Override public void onPageFinished(WebView view, String url) {
                           super.onPageFinished(view, url);
                           android.webkit.CookieManager.getInstance().flush();
                       }
                   });
-                  // APK cliente: preserva localStorage/cookies (inclusive a trava), mas limpa SOMENTE cache web.
-                  // Isso evita precisar usar "Limpar dados" quando o gerenciador publica um novo cliente.
-                  webView.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
-                  webView.loadUrl("https://siranildo518-coder.github.io/THOR-LOTERIAS/index.html?apk=182");
+                  if (android.os.Build.VERSION.SDK_INT >= 24) {
+                      ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
+                          @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {
+                              return recursoOffline(request);
+                          }
+                      });
+                  }
+                  webView.loadUrl(HOME);
               }
               @Override protected void onPause() {
                   android.webkit.CookieManager.getInstance().flush();
@@ -269,11 +334,11 @@ jobs:
         run: gradle :app:assembleDebug --stacktrace
 
       - name: Preparar APK
-        run: cp android-apk/app/build/outputs/apk/debug/app-debug.apk THOR-7-V182.apk
+        run: cp android-apk/app/build/outputs/apk/debug/app-debug.apk THOR-7-V${THOR_VERSION}.apk
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: THOR-7-V182-APK
-          path: THOR-7-V182.apk
+          name: THOR-7-V${{ env.THOR_VERSION }}-APK
+          path: THOR-7-V${{ env.THOR_VERSION }}.apk
           retention-days: 30
