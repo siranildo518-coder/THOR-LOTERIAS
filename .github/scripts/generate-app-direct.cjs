@@ -39,6 +39,11 @@ if (!version) throw new Error('Versão ausente');
 const falhas = JSON.stringify(fs.readFileSync('falhas-pro.html', 'utf8')).replace(/</g, '\\u003c');
 html = html.replace('<body', () => '<script type="application/json" id="thorFalhasProEmbutida">' + falhas + '</script><body');
 
+const historico = JSON.stringify(JSON.parse(fs.readFileSync('historico-loterias.json', 'utf8'))).replace(/</g, '\\u003c');
+const leitorHistorico = fs.readFileSync('thor-historico-loterias.js', 'utf8');
+html = html.replace('<body', () => '<script type="application/json" id="thorHistoricoEmbutido">' + historico +
+  '</script><script>' + leitorHistorico + '</script><body');
+
 fs.writeFileSync('app-direct.html', html);
 fs.writeFileSync('app-version.json', JSON.stringify({version: Number(version)}) + '\n');
 console.log('app-direct.html gerado:', Buffer.byteLength(html), 'bytes');

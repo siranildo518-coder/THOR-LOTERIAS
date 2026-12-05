@@ -1,5 +1,71 @@
 (function () {
   'use strict';
+  if(window.ThorHistorico?.guardar)return;
+  var storage;
+  function abrirArquivo() {
+    if(!storage)storage=new Promise(resolve=>{
+      try{
+        var request=indexedDB.open('thor-historico-oficial',1);
+        request.onupgradeneeded=()=>request.result.createObjectStore('concursos',{keyPath:['loteria','concurso']});
+        request.onsuccess=()=>resolve(request.result);
+        request.onerror=request.onblocked=()=>resolve(null);
+      }catch(_){resolve(null);}
+    });
+    return storage;
+  }
+  async function lerArquivo(slug,numero) {
+    var db=await abrirArquivo();
+    if(!db)return numero?null:[];
+    return new Promise(resolve=>{
+      var found=[];
+      try{
+        var store=db.transaction('concursos').objectStore('concursos');
+        var request=numero?store.get([slug,numero]):store.openCursor(IDBKeyRange.bound([slug,1],[slug,Number.MAX_SAFE_INTEGER]),'prev');
+        request.onsuccess=()=>{
+          if(numero){resolve(request.result||null);return;}
+          var row=request.result;
+          if(!row||found.length>=100){resolve(found);return;}
+          found.push(row.value);row.continue();
+        };
+        request.onerror=()=>resolve(numero?null:found);
+      }catch(_){resolve(numero?null:found);}
+    });
+  }
+  async function guardar(slug,bruto) {
+    var row=normalizarUltimo(slug,bruto);
+    if(!row)return false;
+    var db=await abrirArquivo();
+    if(!db)return false;
+    return new Promise(resolve=>{
+      try{
+        var tx=db.transaction('concursos','readwrite'), store=tx.objectStore('concursos');
+        var key=[slug,row.concurso], request=store.get(key);
+        request.onsuccess=()=>{
+          var anterior=request.result||{};
+          var preenchido=Object.fromEntries(Object.entries(row).filter(([,value])=>
+            value!=null&&value!==''&&(!Array.isArray(value)||value.length>0)));
+          store.put({...anterior,...preenchido,loteria:slug,concurso:row.concurso});
+        };
+        tx.oncomplete=()=>resolve(true);
+        tx.onerror=tx.onabort=()=>resolve(false);
+      }catch(_){resolve(false);}
+    });
+  }
+  var embutido;
+  function baseEmbutida(){
+    if(embutido===undefined){
+      try{embutido=JSON.parse(document.getElementById('thorHistoricoEmbutido')?.textContent||'null');}
+      catch(_){embutido=null;}
+    }
+    return embutido;
+  }
+  function lerBaseSalva(){
+    try{return JSON.parse(localStorage.getItem('thor_historico_oficial_v179')||'null');}
+    catch(_){return null;}
+  }
+  function procurar(data,slug,numero){
+    return data?.loterias?.[slug]?.find(row=>Number(row.concurso)===numero)||null;
+  }
   var pending = null;
   var memory = null;
   var loadedAt = 0;
@@ -37,7 +103,7 @@
         }
         var data = {loterias:{}};
         Object.keys(sizes).forEach(function(slug) {
-          data.loterias[slug] = valid(slug, [latest?.[slug], ...(history?.[slug] || []), ...(saved?.loterias?.[slug] || [])]).slice(0,100);
+          data.loterias[slug] = valid(slug, [latest?.[slug], ...(history?.[slug] || []), ...(saved?.loterias?.[slug] || []), ...(baseEmbutida()?.loterias?.[slug] || [])]).slice(0,100);
         });
         memory = data;
         loadedAt = Date.now();
@@ -49,6 +115,7 @@
           var saved = JSON.parse(localStorage.getItem('thor_historico_oficial_v179') || 'null');
           if (saved && saved.loterias) return saved;
         } catch (_) {}
+        if(baseEmbutida())return baseEmbutida();
         throw error;
       } finally {
         clearTimeout(timeout);
@@ -90,29 +157,40 @@
     var fontes=['servicebus3','servicebus2'];
     var promise=(async()=>{
       var base=database().then(data=>normalizarUltimo(slug,data.loterias[slug]?.[0])).catch(()=>null);
-      if(navigator.onLine===false)return maisNovo([local,await base]);
+      if(navigator.onLine===false)return maisNovo([local,...(await lerArquivo(slug)).slice(0,1),await base]);
       var leituras=await Promise.all([base,...fontes.map(host=>consultarCaixa(host,slug))]);
       var atual=maisNovo([...leituras,lerUltimoLocal(slug),local]);
       if(atual&&(!leituras[0]||atual.concurso<=leituras[0].concurso)){
         var proximos=await Promise.all(fontes.map(host=>consultarCaixa(host,slug,atual.concurso+1)));
         atual=maisNovo([...proximos,atual]);
       }
+      if(atual)await guardar(slug,atual);
       return atual;
     })();
     consultas.set(slug,{hora:Date.now(),promise});
     return promise;
   }
   window.ThorHistorico = {
+    guardar,
+    listarSalvos: slug=>sizes[slug]?lerArquivo(slug):Promise.resolve([]),
     obter: async function(slug, numero) {
       if (!sizes[slug]) return null;
       if(!numero)return ultimoResultado(slug);
-      var data = await database();
-      return valid(slug, data.loterias[slug]).find(r => r.concurso === Number(numero));
+      numero=Number(numero);
+      if(!Number.isSafeInteger(numero)||numero<1)return null;
+      var arquivo=await lerArquivo(slug,numero);
+      if(arquivo)return arquivo;
+      var ultimo=lerUltimoLocal(slug);
+      if(ultimo?.concurso===numero)return ultimo;
+      var salvo=procurar(memory,slug,numero)||procurar(lerBaseSalva(),slug,numero)||procurar(baseEmbutida(),slug,numero);
+      if(salvo)return normalizarUltimo(slug,salvo,numero);
+      try{return normalizarUltimo(slug,procurar(await database(),slug,numero),numero);}
+      catch(_){return null;}
     },
     carregar: async function (slug, quantity) {
       if (!sizes[slug]) throw Error('Loteria inválida');
-      var data = await database();
-      var rows = valid(slug, data.loterias[slug]);
+      var [arquivo,data]=await Promise.all([lerArquivo(slug),database().catch(()=>null)]);
+      var rows=valid(slug,[...arquivo,...(data?.loterias?.[slug]||[]),...(baseEmbutida()?.loterias?.[slug]||[])]);
       var wanted = Math.max(3, Math.min(100, Number(quantity)||10));
       if (rows.length < wanted) throw Error('Histórico insuficiente');
       var selected = rows.slice(0,wanted);

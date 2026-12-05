@@ -6,6 +6,8 @@ on:
     paths:
       - 'app-main.html'
       - 'falhas-pro.html'
+      - 'thor-historico-loterias.js'
+      - 'historico-loterias.json'
       - 'index-core-thor7.html'
       - 'index.html'
       - '*.css'

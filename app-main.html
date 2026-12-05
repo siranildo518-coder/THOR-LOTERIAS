@@ -357,7 +357,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v462-falhas-offline'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v463-historico-offline'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4582,7 +4582,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V462 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V463 · Base V240</span></footer>
 </div>
 
   <div class="contatos-conteudo">
@@ -7132,6 +7132,21 @@ function obterConcursoCache(game, concurso){
   return CONCURSO_CACHE_LOTERIA.get(chaveCacheConcurso(game, concurso)) || null;
 }
 
+let thorHistoricoImportando;
+function thorArquivoOficial(){
+ return window.ThorHistorico?.guardar ? Promise.resolve(window.ThorHistorico)
+   : (thorHistoricoImportando ||= import('./thor-historico-loterias.js?v=463').then(()=>window.ThorHistorico)
+      .catch(()=>{thorHistoricoImportando=null;return null;}));
+}
+
+async function thorGuardarConcurso(g,bruto){
+ const row=thorNormalizarHome(g,bruto);
+ if(!row)return;
+ CONCURSO_CACHE_LOTERIA.set(chaveCacheConcurso(g,row.concurso),row);
+ const historico=await thorArquivoOficial();
+ await historico?.guardar?.(g.altSlug,row);
+}
+
 const RESULTADO_LOTOFACIL_3789={concurso:3789,data:'25/09/2026',dezenas:[6,7,8,9,11,12,13,14,15,16,17,18,19,23,25]};
 
 const THOR_CONSULTAS_PENDENTES=new Map();
@@ -7175,13 +7190,18 @@ async function fetchConcursoLoteria(game,concurso){
    const data=await thorHomeResultadoAtual(game);
    if(data)return data;
   }
-  if(concurso&&navigator.onLine===false){
-   if(!window.ThorHistorico)await import('./thor-historico-loterias.js?v=453');
-   const salvo=thorNormalizarHome(game,await window.ThorHistorico.obter(game.altSlug,concurso));
-   if(salvo)return salvo;
-   throw Error('Concurso indisponível no aparelho.');
+  if(concurso){
+   const historico=await thorArquivoOficial();
+   const salvo=thorNormalizarHome(game,await historico?.obter(game.altSlug,concurso));
+   if(salvo?.concurso===Number(concurso)){
+    CONCURSO_CACHE_LOTERIA.set(chaveCacheConcurso(game,salvo.concurso),salvo);
+    return salvo;
+   }
   }
-  return fetchConcursoLoteriaRemoto(game,concurso);
+  if(navigator.onLine===false)throw Error('Concurso ainda não salvo no aparelho.');
+  const remoto=await fetchConcursoLoteriaRemoto(game,concurso);
+  await thorGuardarConcurso(game,remoto);
+  return remoto;
  })();
  THOR_CONSULTAS_PENDENTES.set(id,task);
  try{return await task}finally{THOR_CONSULTAS_PENDENTES.delete(id)}
@@ -8355,23 +8375,8 @@ async function gfcCalcularJogos(opcoes){
   return calcularFechamento(opcoes,true);
 }
 
-async function gfcBuscarHistorico(g,numeros){
-  const faltantes=numeros.filter(n=>!obterConcursoCache(g,n));
-  if(faltantes.length){
-    try{await import('./thor-historico-loterias.js?v=453')}catch(_){}
-  }
-  return Promise.all(numeros.map(async numero=>{
-    const cache=obterConcursoCache(g,numero);
-    if(cache)return cache;
-    try{
-      const local=thorNormalizarHome(g,await window.ThorHistorico?.obter(g.altSlug,numero));
-      if(local?.concurso===numero){
-        CONCURSO_CACHE_LOTERIA.set(chaveCacheConcurso(g,numero),local);
-        return local;
-      }
-    }catch(_){}
-    return fetchConcursoLoteria(g,numero).catch(()=>null);
-  }));
+function gfcBuscarHistorico(g,numeros){
+ return Promise.all(numeros.map(numero=>fetchConcursoLoteria(g,numero).catch(()=>null)));
 }
 
 function gfcCruzarFiltrosSelecionados(k, filtros){
@@ -8472,8 +8477,9 @@ function renderGeradorAnalise(g, ultimo, anterior, repMedia, faixaMin, faixaMax,
 
   const ballRep = n => `<span class="gfc-ball gfc-ball-rep">${n.toString().padStart(2,'0')}</span>`;
 
-  const gridRepetidas = repetidas.length
-    ? repetidas.map(ballRep).join('')
+  const gridRepetidas = !anterior
+    ? '<span style="font-size:12.5px;color:#6B7280;">O concurso anterior ainda não está salvo neste aparelho.</span>'
+    : repetidas.length ? repetidas.map(ballRep).join('')
     : `<span style="font-size:12.5px;color:#6B7280;">Nenhuma dezena repetida.</span>`;
 
   el.innerHTML = `
@@ -8611,28 +8617,13 @@ function abrirGeradorFiltro(code){
 
 // Fonte padrão única: reaproveita exatamente a leitura do último resultado usada em Combinações.
 async function buscarUltimoComoCombinacoes(g){
-  const pronto = obterConcursoCache(g);
-  // Consulta as fontes oficiais/espelhos sem bloquear a tela por uma base local indisponível.
-  try{
-    const data = await fetchConcursoLoteriaRemoto(g);
-    if(data && data.concurso) return data;
-  }catch(_){}
-  // Fallback: dados já conhecidos no aparelho ou base THOR, sem apagar o resultado visível.
-  try{
-    const data = await thorHomeResultadoAtual(g);
-    if(data && data.concurso) return data;
-  }catch(_){}
-  if(pronto && pronto.concurso) return pronto;
-  try{
-    const salvo=JSON.parse(localStorage.getItem('thor_home_resultado_'+g.slug)||'null');
-    const data=thorNormalizarHome(g,salvo);
-    if(data&&data.concurso)return data;
-  }catch(_){}
-  throw new Error('Nenhuma fonte de resultados disponível');
+  return fetchConcursoLoteria(g);
 }
 
 // ---------- card com o resultado oficial da loteria escolhida, logo abaixo do botão GERAR ----------
+let thorGeradorConsulta=0;
 async function carregarUltimoResultadoGerador(g, concurso){
+  const consulta=++thorGeradorConsulta;
   const box = document.getElementById('geradorFiltroUltimoResultado');
   if(!box) return;
   const cacheImediato = concurso
@@ -8642,7 +8633,7 @@ async function carregarUltimoResultadoGerador(g, concurso){
     renderUltimoResultadoGerador(g,cacheImediato);
     if(!concurso){
       thorHomeResultadoAtual(g).then(data=>{
-        if(geradorGameAtual!==g || geradorUltimoResultado?.concurso!==cacheImediato.concurso) return;
+        if(consulta!==thorGeradorConsulta||geradorGameAtual!==g || geradorUltimoResultado?.concurso!==cacheImediato.concurso) return;
         if(Number(data?.concurso)>cacheImediato.concurso && !document.getElementById('geradorFiltroGerarBtn').disabled){
           renderUltimoResultadoGerador(g,data);
         }
@@ -8650,24 +8641,26 @@ async function carregarUltimoResultadoGerador(g, concurso){
     }
     return;
   }
-  box.innerHTML = `<div class="res-loading">Buscando ${concurso ? 'concurso Nº '+concurso : 'o último resultado'} de ${g.nome}…</div>`;
+  if(!concurso||geradorUltimoResultado?.gameCode!==g.code)box.innerHTML = `<div class="res-loading">Buscando ${concurso ? 'concurso Nº '+concurso : 'o último resultado'} de ${g.nome}…</div>`;
   try{
     const data = concurso ? await fetchConcursoLoteria(g, concurso) : await buscarUltimoComoCombinacoes(g);
-    if(!geradorGameAtual || geradorGameAtual.code !== g.code) return; // usuário já trocou de loteria enquanto buscava
+    if(consulta!==thorGeradorConsulta||!geradorGameAtual||geradorGameAtual.code!==g.code)return; // usuário já trocou de loteria enquanto buscava
     if(!data || !data.concurso) throw new Error('sem dados');
     if(!concursoMaisRecentePorJogo[g.slug] || data.concurso > concursoMaisRecentePorJogo[g.slug]){
       concursoMaisRecentePorJogo[g.slug] = data.concurso;
     }
     renderUltimoResultadoGerador(g, data);
   }catch(e){
-    if(!geradorGameAtual || geradorGameAtual.code !== g.code) return;
+    if(consulta!==thorGeradorConsulta||!geradorGameAtual||geradorGameAtual.code!==g.code)return;
     console.error('carregarUltimoResultadoGerador falhou:', e);
     const ultimoVisivel=geradorUltimoResultado?.gameCode===g.code ? obterConcursoCache(g,geradorUltimoResultado.concurso) : null;
     if(ultimoVisivel){
       renderUltimoResultadoGerador(g,ultimoVisivel);
       const aviso=document.createElement('div');aviso.className='res-error';
       aviso.style.cssText='font-size:11px;text-align:center;margin-top:5px';
-      aviso.textContent='Sem conexão com a fonte agora. Exibindo último resultado conhecido.';
+      aviso.textContent=navigator.onLine===false
+        ? 'O concurso solicitado ainda não está salvo. Conecte-se para baixar novos resultados.'
+        : 'O concurso solicitado ainda não está disponível.';
       box.appendChild(aviso);
     }else{
       box.innerHTML = `<div class="res-error">Não foi possível buscar o resultado agora.<br><button class="res-nav-btn" id="geradorResTentar" style="margin-top:8px;padding:8px 18px;min-width:155px;width:auto;white-space:nowrap;font-size:13px;line-height:1.2;">Tentar novamente</button></div>`;
@@ -8701,14 +8694,14 @@ function renderUltimoResultadoGerador(g, data){
 
   const abrirConcursoRapido = (numero)=>{
     const pronto = obterConcursoCache(g, numero);
-    if(pronto) renderUltimoResultadoGerador(g, pronto);
-    else carregarUltimoResultadoGerador(g, numero);
+    if(pronto){++thorGeradorConsulta;renderUltimoResultadoGerador(g,pronto);}
+    else carregarUltimoResultadoGerador(g,numero);
   };
   document.getElementById('geradorResAnterior').addEventListener('click', ()=> abrirConcursoRapido(data.concurso-1));
   const btnProx = document.getElementById('geradorResProximo');
   if(btnProx) btnProx.addEventListener('click', ()=> abrirConcursoRapido(Number(data.concurso)+1));
 
-  fetchConcursoLoteria(g, data.concurso+1).then(prox=>{
+  if(navigator.onLine!==false&&data.concurso>=Number(maisRecente||0))fetchConcursoLoteria(g, data.concurso+1).then(prox=>{
     if(prox && prox.concurso){
       const n=Number(prox.concurso);
       if(!concursoMaisRecentePorJogo[g.slug] || n>concursoMaisRecentePorJogo[g.slug]) concursoMaisRecentePorJogo[g.slug]=n;
@@ -11652,8 +11645,13 @@ async function thorHomeFonte(url){
 const THOR_RESULTADOS_CHANNEL=typeof BroadcastChannel==='function'?new BroadcastChannel('thor-resultados-atualizados'):null;
 const THOR_RESULTADOS_ATUAIS=new Map(),THOR_REDE_ATUAIS=new Map(),THOR_REDE_HORA=new Map();
 function thorSalvarResultadoCompartilhado(g,data){
- const prev=THOR_RESULTADOS_ATUAIS.get(g.code)||homeCache[g.slug];
+ const memoria=THOR_RESULTADOS_ATUAIS.get(g.code)||homeCache[g.slug];
+ let prev=memoria;
+ if(!prev){
+  try{prev=thorNormalizarHome(g,JSON.parse(localStorage.getItem('thor_home_resultado_'+g.slug)||'null'))}catch(_){}
+ }
  if(!data||prev&&prev.concurso>data.concurso)return prev;
+ if(prev&&prev.concurso<data.concurso)void thorGuardarConcurso(g,prev).catch(()=>{});
  if(prev?.concurso===data.concurso){
   data={...data,
    acumuladaProxConcurso:Number(data.acumuladaProxConcurso)>0||!prev.acumuladaProxConcurso?data.acumuladaProxConcurso:prev.acumuladaProxConcurso,
@@ -11662,6 +11660,9 @@ function thorSalvarResultadoCompartilhado(g,data){
  }
  THOR_RESULTADOS_ATUAIS.set(g.code,data);
  CONCURSO_CACHE_LOTERIA.set(chaveCacheConcurso(g,data.concurso),data);
+ if(!memoria||memoria.concurso!==data.concurso||JSON.stringify(memoria)!==JSON.stringify(data)){
+  void thorGuardarConcurso(g,data).catch(()=>{});
+ }
  const anterior=concursoMaisRecentePorJogo[g.slug]||prev?.concurso;
  concursoMaisRecentePorJogo[g.slug]=data.concurso;
  try{localStorage.setItem('thor_home_resultado_'+g.slug,JSON.stringify(data))}catch(_){}
@@ -11701,6 +11702,16 @@ async function thorRenovarResultado(g,base){
 }
 /* V315: sincronização automática de TODAS as loterias, desde a abertura.
    Preserva o resultado em cache enquanto a rede consulta fontes mais recentes. */
+const thorHistoricoSincronizado=new Map();
+async function thorCompletarHistoricoRecente(g,ultimo){
+ if(navigator.onLine===false||!ultimo?.concurso)return;
+ const numero=ultimo.concurso, anterior=thorHistoricoSincronizado.get(g.code);
+ if(anterior?.numero===numero&&Date.now()-anterior.hora<300000)return;
+ thorHistoricoSincronizado.set(g.code,{numero,hora:Date.now()});
+ for(let atual=numero-1;atual>=Math.max(1,numero-19)&&navigator.onLine!==false;atual--){
+  try{await fetchConcursoLoteria(g,atual)}catch(_){break;}
+ }
+}
 let thorAutoTodasEmCurso=false,thorAutoTodasHora=0;
 async function thorAutoAtualizarTodas(force=false){
  if(thorAutoTodasEmCurso||navigator.onLine===false)return;
@@ -11713,7 +11724,8 @@ async function thorAutoAtualizarTodas(force=false){
    if(dado)thorSalvarResultadoCompartilhado(g,dado);
    let salvo=null;
    try{salvo=thorNormalizarHome(g,JSON.parse(localStorage.getItem('thor_home_resultado_'+g.slug)||'null'))}catch(_){}
-   await thorRenovarResultado(g,THOR_RESULTADOS_ATUAIS.get(g.code)||dado||salvo);
+   const atual=await thorRenovarResultado(g,THOR_RESULTADOS_ATUAIS.get(g.code)||dado||salvo);
+   void thorCompletarHistoricoRecente(g,atual).catch(()=>{});
   }));
   if(typeof homeGameAtual!=='undefined'&&homeGameAtual)carregarHomeHero(homeGameAtual,true);
  }finally{thorAutoTodasEmCurso=false}
@@ -11724,7 +11736,15 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)thorAutoAt
 window.addEventListener('online',()=>thorAutoAtualizarTodas(true));
 window.addEventListener('pageshow',()=>thorAutoAtualizarTodas());
 async function thorHomeResultadoAtual(g){
- let data=THOR_RESULTADOS_ATUAIS.get(g.code);
+ let data=THOR_RESULTADOS_ATUAIS.get(g.code)||homeCache[g.slug];
+ if(!data){
+  try{data=thorNormalizarHome(g,JSON.parse(localStorage.getItem('thor_home_resultado_'+g.slug)||'null'))}catch(_){}
+ }
+ if(navigator.onLine===false){
+  const historico=await thorArquivoOficial();
+  const salvo=thorNormalizarHome(g,await historico?.obter(g.altSlug));
+  return [data,salvo].filter(Boolean).sort((a,b)=>b.concurso-a.concurso)[0]||null;
+ }
  try{
   const banco=await thorResultadosRapidos(),x=thorNormalizarHome(g,banco[g.altSlug]);
   if(x&&(!data||x.concurso>=data.concurso))data=thorSalvarResultadoCompartilhado(g,x);
