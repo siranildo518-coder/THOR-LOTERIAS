@@ -357,7 +357,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v463-historico-offline'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v464-cadastro-unico'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -653,95 +653,70 @@ async function criarCadastroTesteLiberado(codigo, usuario, senha){
   if(contextoCadastro==='app'&&liberacao.item.canal==='navegador')return {ok:false,motivo:'somente_navegador'};
 
   const hash=hashLogin(`${usuario}|${senha}`);
-  let cadastroRemotoSalvo=false;
-  let diagnosticoFirestore='';
-
-  // Grava cada fonte independentemente: a coleção da trava é a principal
-  // para identificar um login em outro aparelho; usuarios_login é um espelho.
   try{
     await carregarFirebase();
     const contaRef=dbFirestore.collection('contas_ativadas').doc(hash);
     const usuarioRef=dbFirestore.collection('usuarios_login').doc(hash);
     const usoRef=dbFirestore.collection('contas_ativadas').doc('cadastro_teste_'+liberacao.codigoHash);
+    const deviceId=obterDeviceId();
+    const clientId=obterClientId();
 
-    let contaJaExiste=false;
-    let usuarioJaExiste=false;
+    // O acesso anônimo pode não ter leitura do espelho. A trava é a fonte primária.
     try{
-      contaJaExiste=(await contaRef.get()).exists;
+      const espelho=await usuarioRef.get({source:'server'});
+      if(espelho.exists)return {ok:false,motivo:'usuario_existente'};
     }catch(e){
-      console.warn('Não foi possível conferir contas_ativadas:',e);
+      if(e.code!=='permission-denied')throw e;
     }
+    // A trava da conta e o consumo são confirmados na mesma transação.
+    // O Firestore repete a leitura se outro aparelho usar o código em paralelo.
+    const resultado=await dbFirestore.runTransaction(async transacao=>{
+      const uso=await transacao.get(usoRef);
+      if(uso.exists)return {ok:false,motivo:'codigo_usado'};
+      const conta=await transacao.get(contaRef);
+      if(conta.exists)return {ok:false,motivo:'usuario_existente'};
+      if(liberacao.item.expiraEm&&Date.now()>Date.parse(liberacao.item.expiraEm)){
+        return {ok:false,motivo:'codigo_expirado'};
+      }
+
+      transacao.set(contaRef,{
+        usuario,deviceId,clientId,ativo:true,bloqueado:false,redefinirAparelho:false,
+        criadoVia:'cadastro_teste',ativadoEm:firebase.firestore.FieldValue.serverTimestamp()
+      });
+      transacao.set(usoRef,{
+        consumido:true,contaHash:hash,consumidoEm:firebase.firestore.FieldValue.serverTimestamp()
+      });
+      return {ok:true};
+    });
+    if(!resultado.ok)return resultado;
+
+    // O login também consulta contas_ativadas. O espelho pode ser gravado
+    // depois da confirmação sem afetar o uso único ou a trava do aparelho.
     try{
-      usuarioJaExiste=(await usuarioRef.get()).exists;
-    }catch(e){
-      console.warn('Não foi possível conferir usuarios_login:',e);
-    }
-    if(contaJaExiste&&usuarioJaExiste)return {ok:false,motivo:'usuario_existente'};
-    // Se uma tentativa anterior deixou só um registro remoto, complete o outro
-    // sem trocar a vinculação do aparelho que já foi salva.
-    if(contaJaExiste||usuarioJaExiste)cadastroRemotoSalvo=true;
-
-    if(!contaJaExiste)try{
-      await contaRef.set({
-        usuario,
-        deviceId:obterDeviceId(),
-        clientId:obterClientId(),
-        ativo:true,
-        bloqueado:false,
-        redefinirAparelho:false,
-        criadoVia:'cadastro_teste',
-        ativadoEm:firebase.firestore.FieldValue.serverTimestamp()
-      },{merge:true});
-      cadastroRemotoSalvo=true;
-    }catch(e){
-      diagnosticoFirestore='contas_ativadas ('+(e.code||'erro')+')';
-      console.warn('Falha ao salvar a trava da conta:',e);
-    }
-
-    if(!usuarioJaExiste)try{
       await usuarioRef.set({
-        usuario,
-        ativo:true,
-        bloqueado:false,
-        criadoVia:'cadastro_teste',
+        usuario,ativo:true,bloqueado:false,criadoVia:'cadastro_teste',
         criadoEm:firebase.firestore.FieldValue.serverTimestamp()
       },{merge:true});
-      cadastroRemotoSalvo=true;
     }catch(e){
-      if(!diagnosticoFirestore)diagnosticoFirestore='usuarios_login ('+(e.code||'erro')+')';
-      console.warn('Falha ao salvar o espelho de login:',e);
+      console.warn('Não foi possível sincronizar o espelho do cadastro:',e);
     }
-
-    if(cadastroRemotoSalvo){
+    if(contextoCadastro==='navegador'){
       try{
-        await usoRef.set({
-          consumido:true,
-          contaHash:hash,
-          consumidoEm:firebase.firestore.FieldValue.serverTimestamp()
-        },{merge:true});
+        await dbFirestore.collection('acesso_navegador').doc(hash).set(
+          {liberado:true,criadoVia:'cadastro_navegador'},{merge:true}
+        );
       }catch(e){
-        console.warn('Conta salva, mas não foi possível marcar o código como consumido:',e);
-      }
-      if(contextoCadastro==='navegador'){
-        try{
-          await dbFirestore.collection('acesso_navegador').doc(hash).set(
-            {liberado:true,criadoVia:'cadastro_navegador'},
-            {merge:true}
-          );
-        }catch(e){
-          console.warn('Conta salva, mas não foi possível registrar o acesso pelo navegador:',e);
-        }
+        console.warn('Conta salva, mas não foi possível registrar o acesso pelo navegador:',e);
       }
     }
   }catch(e){
-    diagnosticoFirestore='conexão Firebase ('+(e.code||'erro')+')';
-    console.warn('Firebase não carregou durante o cadastro:',e);
+    console.warn('Não foi possível confirmar o cadastro e o consumo do código:',e);
+    return {ok:false,motivo:'falha_persistencia',detalhe:'confirmação do cadastro ('+(e.code||'erro')+')'};
   }
 
-  if(!cadastroRemotoSalvo)return {ok:false,motivo:'falha_persistencia',detalhe:diagnosticoFirestore||'erro sem código'};
   // Mantém uma cópia local para este aparelho, mas só depois de confirmar a gravação remota.
   persistirCadastroPorCodigo(hash,usuario);
-  // Garante login imediato neste aparelho mesmo quando o Firestore bloqueia escrita.
+  // Restaura o cadastro confirmado neste aparelho em próximas aberturas.
   try{
     const extras=carregarContasExtras();
     if(!extras.some(item=>contaExtraHash(item)===hash)){
@@ -977,7 +952,6 @@ function montarTelaLogin(){
       usuario_curto:'O usuário precisa ter pelo menos 2 caracteres.',
       senha_curta:'A senha precisa ter pelo menos 4 caracteres.',
       falha_verificacao:'Não foi possível verificar o código. Atualize o app e tente novamente.',
-      falha_persistencia:'Não foi possível salvar sua conta. Verifique o espaço do aparelho e a internet e tente novamente.',
       falha_servidor:'Não foi possível criar o cadastro. Verifique a internet e tente novamente.',
       falha_persistencia:'Não foi possível salvar a conta no servidor. Confira a internet e tente novamente.'
     };
@@ -4582,7 +4556,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V463 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V464 · Base V240</span></footer>
 </div>
 
   <div class="contatos-conteudo">
