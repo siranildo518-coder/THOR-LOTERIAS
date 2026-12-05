@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'app-main.html'
+      - 'falhas-pro.html'
       - 'index-core-thor7.html'
       - 'index.html'
       - '*.css'

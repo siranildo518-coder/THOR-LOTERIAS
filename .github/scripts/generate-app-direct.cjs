@@ -35,6 +35,10 @@ html = html.replace(/<link rel="stylesheet" href="\.\/([a-z0-9-]+\.css)(?:\?[^"]
 const version = (html.match(/Versão V(\d+)/) || [])[1];
 if (!version) throw new Error('Versão ausente');
 
+// Abre a Falhas Pro da própria versão da Home, mesmo durante a troca do cache.
+const falhas = JSON.stringify(fs.readFileSync('falhas-pro.html', 'utf8')).replace(/</g, '\\u003c');
+html = html.replace('<body', () => '<script type="application/json" id="thorFalhasProEmbutida">' + falhas + '</script><body');
+
 fs.writeFileSync('app-direct.html', html);
 fs.writeFileSync('app-version.json', JSON.stringify({version: Number(version)}) + '\n');
 console.log('app-direct.html gerado:', Buffer.byteLength(html), 'bytes');
