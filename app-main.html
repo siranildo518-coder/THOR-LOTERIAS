@@ -201,6 +201,7 @@ async function verificarTravaAparelho(hash){
   const deviceId = obterDeviceId();
   const contexto = obterContextoAcesso();
   const clientId = obterClientId();
+  let etapaVinculo='autenticação';
 
   // Estas contas seguem a trava inclusive quando possuem liberação para usar o navegador.
   const travaObrigatoria = new Set(['1165s8q','9vcvyb','l6qegv','k12ace','gpi1n5','10n4xkg','nigvs2','nigvs3','oybgb0','pav4w8','11584uc','b9vs78','1nuy5v1','1tj19id','1j6mnaf']).has(hash);
@@ -218,35 +219,41 @@ async function verificarTravaAparelho(hash){
       }
       // Navegador: aceitar retorno no mesmo computador, sem liberar outro dispositivo.
       const ref = dbFirestore.collection('contas_ativadas').doc(hash);
+      etapaVinculo='leitura';
       const snap = await ref.get({source:'server'});
       if(!snap.exists){
+        etapaVinculo='gravação';
         await ref.set({deviceId,clientId,ativo:true,bloqueado:false,redefinirAparelho:false,ativadoEm:firebase.firestore.FieldValue.serverTimestamp()});
         return {ok:true};
       }
       const dados=snap.data()||{};
       if(dados.ativo===false||dados.bloqueado===true)return {ok:false,motivo:'conta_bloqueada'};
       if(dados.redefinirAparelho===true){
+        etapaVinculo='gravação';
         await ref.set({deviceId,clientId,redefinirAparelho:false,ativo:true,bloqueado:false,ativadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
         return {ok:true};
       }
       if(!dados.clientId&&!dados.deviceId){
+        etapaVinculo='gravação';
         await ref.set({deviceId,clientId,ativadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
         return {ok:true};
       }
       if(dados.clientId===clientId || (!dados.clientId&&dados.deviceId===deviceId))return {ok:true};
       return {ok:false,motivo:'outro_aparelho'};
-    }catch(e){console.error('Falha ao validar computador:',e);return {ok:false,motivo:e?.code==='permission-denied'?'vinculo_negado':'servico_login'};}
+    }catch(e){console.error('Falha ao validar computador:',e);return {ok:false,motivo:e?.code==='permission-denied'?'vinculo_negado':'servico_login',etapaVinculo};}
   }
 
   try{
     await carregarFirebase();
     const ref = dbFirestore.collection('contas_ativadas').doc(hash);
+    etapaVinculo='leitura';
     const snap = await ref.get({source:'server'});
 
     // REGRA GERAL: usuário recém-criado nasce sem aparelho vinculado.
     // No primeiro login válido pelo APK, este aparelho é gravado automaticamente
     // e, a partir daí, a trava passa a valer para qualquer outro aparelho.
     if(!snap.exists){
+      etapaVinculo='gravação';
       await ref.set({
         deviceId,
         clientId,
@@ -266,6 +273,7 @@ async function verificarTravaAparelho(hash){
     // Liberação feita pelo gerenciador: o próximo aparelho que entrar assume a conta
     // e a liberação é consumida, reativando a trava imediatamente.
     if(dados.redefinirAparelho === true){
+      etapaVinculo='gravação';
       await ref.set({
         deviceId,
         clientId,
@@ -279,6 +287,7 @@ async function verificarTravaAparelho(hash){
 
     // Registro criado sem vínculo: primeiro login válido define o aparelho.
     if(!dados.clientId && !dados.deviceId){
+      etapaVinculo='gravação';
       await ref.set({
         deviceId,
         clientId,
@@ -298,7 +307,7 @@ async function verificarTravaAparelho(hash){
       : {ok:false, motivo:'outro_aparelho'};
   }catch(e){
     console.error('Falha ao verificar a trava:', e);
-    return {ok:false, motivo:e?.code==='permission-denied'?'vinculo_negado':'servico_login'};
+    return {ok:false, motivo:e?.code==='permission-denied'?'vinculo_negado':'servico_login',etapaVinculo};
   }
 }
 
@@ -342,7 +351,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v457-vinculo-navegador'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v458-diagnostico-vinculo'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -875,7 +884,7 @@ function montarTelaLogin(){
         erroEl.textContent = resultado.motivo==='conta_bloqueada'
           ? 'Esta conta está bloqueada.'
           : resultado.motivo==='vinculo_negado'
-            ? 'O serviço recusou a verificação do aparelho. Fale com o suporte.'
+            ? 'O Firebase recusou a '+resultado.etapaVinculo+' do vínculo. Informe essa etapa ao suporte.'
             : navigator.onLine===false
               ? 'Sem conexão com a internet. Conecte-se para entrar.'
               : 'Não foi possível confirmar o aparelho agora. Toque em Entrar para tentar novamente.';
@@ -4567,7 +4576,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V457 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V458 · Base V240</span></footer>
 </div>
 
   <div class="contatos-conteudo">
