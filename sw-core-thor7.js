@@ -1,9 +1,12 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v472-visual-falhas';
-const HOME_BUILD='Versão V472 ·';
+const CACHE_NAME='thor-loterias-v473-turbo-atualizado';
+const HOME_BUILD='Versão V473 ·';
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
+const TURBO_ATUALIZADO=new Set([
+  'Thor-Turbo.html','turbo-falhas-pro.html','thor-loterias-turbo-v112-overlay.js'
+]);
 const RESULTADOS=new Set(['historico-loterias.json','resultados-atualizados.json']);
 const ARQUIVOS_ONLINE=new Set(['app-version.json','cadastros-liberados.json','usuarios-gerenciador.json','offline-assets.json','sw.js','sw-core-thor7.js']);
 const scope=new URL(self.registration.scope);
@@ -42,11 +45,11 @@ async function baixarPacote(){
         if(!(await response.clone().text()).includes(HOME_BUILD))throw new Error('Home ainda não publicada');
         await cache.put(HOME_CACHE_KEY,response.clone());
       }
-      const falhasBuild=file==='turbo-falhas-pro.html'?'472':file==='falhas-pro.html'?'462':null;
+      const falhasBuild=file==='turbo-falhas-pro.html'?'473':file==='falhas-pro.html'?'462':null;
       if(falhasBuild&&!(await response.clone().text()).includes('name="thor-falhas-build" content="'+falhasBuild+'"')){
         throw new Error('Falhas Pro ainda não publicada: '+file);
       }
-      if(file==='Thor-Turbo.html'&&!(await response.clone().text()).includes('name="thor-turbo-build" content="472"')){
+      if(file==='Thor-Turbo.html'&&!(await response.clone().text()).includes('name="thor-turbo-build" content="473"')){
         throw new Error('Tela inicial do Turbo ainda não publicada');
       }
       await cache.put(chaveCache(url),response);
@@ -96,6 +99,12 @@ self.addEventListener('fetch',event=>{
   const cache=caches.open(CACHE_NAME);
   const key=chaveCache(url);
   const saved=cache.then(store=>home?store.match(HOME_CACHE_KEY):store.match(key));
+  if(TURBO_ATUALIZADO.has(file)&&url.searchParams.get('thor_force_update')==='473'){
+    // Um worker antigo consulta a rede para esta URL. O worker atual já tem a cópia conferida.
+    event.respondWith(Promise.all([cache,saved]).then(([store,response])=>
+      response||buscarESalvar(req,store,key)));
+    return;
+  }
   if(force){
     // Uma falha de atualização mantém a última versão disponível.
     event.respondWith(respostaAtualizada(req).then(async response=>
