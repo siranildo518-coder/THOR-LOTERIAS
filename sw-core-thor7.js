@@ -1,7 +1,7 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v471-selecao-turbo';
-const HOME_BUILD='Versão V471 ·';
+const CACHE_NAME='thor-loterias-v472-visual-falhas';
+const HOME_BUILD='Versão V472 ·';
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
 const RESULTADOS=new Set(['historico-loterias.json','resultados-atualizados.json']);
@@ -42,11 +42,11 @@ async function baixarPacote(){
         if(!(await response.clone().text()).includes(HOME_BUILD))throw new Error('Home ainda não publicada');
         await cache.put(HOME_CACHE_KEY,response.clone());
       }
-      const falhasBuild=file==='turbo-falhas-pro.html'?'471':file==='falhas-pro.html'?'462':null;
+      const falhasBuild=file==='turbo-falhas-pro.html'?'472':file==='falhas-pro.html'?'462':null;
       if(falhasBuild&&!(await response.clone().text()).includes('name="thor-falhas-build" content="'+falhasBuild+'"')){
         throw new Error('Falhas Pro ainda não publicada: '+file);
       }
-      if(file==='Thor-Turbo.html'&&!(await response.clone().text()).includes('name="thor-turbo-build" content="471"')){
+      if(file==='Thor-Turbo.html'&&!(await response.clone().text()).includes('name="thor-turbo-build" content="472"')){
         throw new Error('Tela inicial do Turbo ainda não publicada');
       }
       await cache.put(chaveCache(url),response);
