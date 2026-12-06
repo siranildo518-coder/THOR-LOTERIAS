@@ -3,7 +3,7 @@ const path = require('node:path');
 
 const tracked = fs.readFileSync(0, 'utf8').split('\0');
 const candidates = tracked.filter(file =>
-  /^[a-z0-9/_.-]+\.(?:html|css|js|json|png|jpe?g|webp)$/i.test(file) &&
+  /^[a-z0-9/_.-]+\.(?:html|css|js|json|png|jpe?g|webp|mp3)$/i.test(file) &&
   !/^(?:gerenciador-|usuarios-gerenciador\.json$|cadastros-liberados\.json$|THOR_TURBO_V)/.test(file));
 const existing = new Set(candidates);
 const assets = new Set([
@@ -12,7 +12,7 @@ const assets = new Set([
 ]);
 
 // Inclui nomes completos referenciados em HTML, CSS e JS, inclusive links montados em scripts.
-const localReference = /(?:^|[^\w./-])(?:\.\/)?([\w-]+(?:\/[\w-]+)*\.(?:html|css|js|json|png|jpe?g|webp))(?=$|[^\w.-])/gim;
+const localReference = /(?:^|[^\w./-])(?:\.\/)?([\w-]+(?:\/[\w-]+)*\.(?:html|css|js|json|png|jpe?g|webp|mp3))(?=$|[^\w.-])/gim;
 for (const file of assets) {
   if (!/\.(html|css|js|json)$/.test(file) || /(?:historico|resultados).*\.json$/.test(file)) continue;
   const source = fs.readFileSync(file, 'utf8');

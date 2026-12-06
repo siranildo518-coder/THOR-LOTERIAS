@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'app-main.html'
+      - 'thor-alerta-sair.mp3'
       - 'falhas-pro.html'
       - 'thor-historico-loterias.js'
       - 'historico-loterias.json'

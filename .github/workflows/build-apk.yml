@@ -7,6 +7,7 @@ on:
     paths:
       - 'index.html'
       - 'app-main.html'
+      - 'thor-alerta-sair.mp3'
       - 'THOR-LOTERIAS.html'
       - '*.js'
       - '*.css'
@@ -195,12 +196,13 @@ jobs:
                   else if (file.endsWith(".css")) mime = "text/css";
                   else if (file.endsWith(".json")) mime = "application/json";
                   else if (file.endsWith(".webp")) mime = "image/webp";
+                  else if (file.endsWith(".mp3")) mime = "audio/mpeg";
                   else if (file.endsWith(".png")) mime = "image/png";
                   else if (file.endsWith(".jpg") || file.endsWith(".jpeg")) mime = "image/jpeg";
                   else return null;
                   try {
                       InputStream input = getAssets().open("thor/" + file);
-                      return new WebResourceResponse(mime, mime.startsWith("image/") ? null : "UTF-8",
+                      return new WebResourceResponse(mime, (mime.startsWith("image/") || mime.startsWith("audio/")) ? null : "UTF-8",
                           200, "OK", java.util.Collections.singletonMap("Cache-Control", "no-store"), input);
                   } catch (IOException error) {
                       return null;

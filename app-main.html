@@ -357,7 +357,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v475-confirmar-saida'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v476-alerta-saida'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4556,13 +4556,17 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <div class="drawer-hr"></div>
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
-  <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
-    <strong>⚠️ Alerta</strong><span>Você quer sair da sua conta?</span>
-  </div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V475 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V476 · Base V240</span></footer>
 </div>
 
+<div id="thorAvisoSair" role="status" aria-live="polite" hidden>
+  <div class="thor-aviso-sair-texto">
+    <strong>⚠️ Alerta</strong>
+    <span>Você quer sair da sua conta?</span>
+  </div>
+</div>
+<audio id="thorSomSair" src="./thor-alerta-sair.mp3" preload="none" hidden></audio>
 <dialog id="thorConfirmarSair" aria-labelledby="thorConfirmarSairTitulo">
   <form method="dialog">
     <h2 id="thorConfirmarSairTitulo">Você tem certeza que quer sair?</h2>
@@ -4574,14 +4578,16 @@ body:has(#overlayListaResultados.show) #resultsSection{
 </dialog>
 <style>
 #thorAvisoSair:not([hidden]){
- display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 9px;
- margin:0 10px 8px;padding:9px;border:1px solid #ffac73;border-radius:10px;
- background:#531a2b;color:#fff3dc;font:700 13px/1.25 system-ui;text-align:center;
- animation:thorPiscarAvisoSair .38s ease-in-out 2;
+ position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:20px;
+ background:#170e2fe8;color:#fff4e8;text-align:center;
+ animation:thorPiscarAvisoSair .85s ease-in-out 2;
 }
-@keyframes thorPiscarAvisoSair{
- 50%{background:#8b2332;box-shadow:0 0 13px #ff866b}
+.thor-aviso-sair-texto{
+ display:grid;gap:8px;max-width:360px;padding:16px 22px;border:1px solid #ed987a;
+ border-radius:16px;background:#2b163c;font:700 17px/1.35 system-ui;
 }
+.thor-aviso-sair-texto strong{color:#ffd497;font-size:22px}
+@keyframes thorPiscarAvisoSair{50%{background:#482b64ee}}
 #thorConfirmarSair{
  box-sizing:border-box;width:min(350px,calc(100% - 32px));margin:auto;padding:20px;
  border:1px solid #8a60c9;border-radius:16px;background:#17132f;color:#fff;
@@ -13126,24 +13132,44 @@ document.getElementById('menuMinhasSequencias')?.addEventListener('click', ()=>{
   const botao=document.getElementById('menuSairLogin');
   const aviso=document.getElementById('thorAvisoSair');
   const dialogo=document.getElementById('thorConfirmarSair');
-  let aguardando=false,saindo=false;
+  const som=document.getElementById('thorSomSair');
+  let aguardando=false,saindo=false,limiteAviso;
 
+  function fecharAviso(){
+    aguardando=false;
+    aviso.hidden=true;
+    clearTimeout(limiteAviso);
+    som.pause();
+  }
+
+  function confirmarSaida(){
+    if(!aguardando)return;
+    fecharAviso();
+    if(!drawer.classList.contains('show'))return;
+    if(typeof dialogo.showModal==='function'){
+      dialogo.returnValue='';
+      dialogo.showModal();
+    }else if(window.confirm('Você tem certeza que quer sair?')){
+      saindo=true;
+      void sairDoLogin();
+    }
+  }
+
+  som.addEventListener('ended',confirmarSaida);
+  document.addEventListener('keydown',e=>{
+    if(aguardando&&e.key==='Escape')fecharAviso();
+  });
   botao.addEventListener('click', ()=>{
     if(aguardando||dialogo.open||saindo)return;
     aguardando=true;
     aviso.hidden=false;
-    setTimeout(()=>{
-      aviso.hidden=true;
-      aguardando=false;
-      if(!drawer.classList.contains('show'))return;
-      if(typeof dialogo.showModal==='function'){
-        dialogo.returnValue='';
-        dialogo.showModal();
-      }else if(window.confirm('Você tem certeza que quer sair?')){
-        saindo=true;
-        void sairDoLogin();
-      }
-    }, 760);
+    limiteAviso=setTimeout(confirmarSaida,3900);
+    som.currentTime=0;
+    som.play().catch(()=>{
+      if(!aguardando)return;
+      clearTimeout(limiteAviso);
+      limiteAviso=setTimeout(confirmarSaida,1150);
+    });
   });
 
   dialogo.addEventListener('close',()=>{

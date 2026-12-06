@@ -44,6 +44,9 @@ const leitorHistorico = fs.readFileSync('thor-historico-loterias.js', 'utf8');
 html = html.replace('<body', () => '<script type="application/json" id="thorHistoricoEmbutido">' + historico +
   '</script><script>' + leitorHistorico + '</script><body');
 
+const alertaSaida = fs.readFileSync('thor-alerta-sair.mp3').toString('base64');
+html = html.replace('src="./thor-alerta-sair.mp3"', () => 'src="data:audio/mpeg;base64,' + alertaSaida + '"');
+
 fs.writeFileSync('app-direct.html', html);
 fs.writeFileSync('app-version.json', JSON.stringify({version: Number(version)}) + '\n');
 console.log('app-direct.html gerado:', Buffer.byteLength(html), 'bytes');
