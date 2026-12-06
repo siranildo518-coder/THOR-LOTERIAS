@@ -1,3 +1,3 @@
 // THOR V402 — cadastro: mostrar senha e copiar credenciais
-importScripts('./sw-core-thor7.js?v=thor-v481-tres-batidas');
+importScripts('./sw-core-thor7.js?v=thor-v482-toque-gravado');
 
