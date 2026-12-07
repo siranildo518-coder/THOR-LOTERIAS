@@ -829,7 +829,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v483-analise-metalica'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v484-analise-compacta'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -5543,7 +5543,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V483 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V484 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -5895,7 +5895,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
     <button id="tendenciaVoltar" type="button" aria-label="Voltar">←</button>
     <div class="analise-cabecalho">
       <span class="analise-grafico" aria-hidden="true"><i></i><i></i><i></i></span>
-      <div><h1 id="tendenciaTitulo">Estatísticas</h1><small>NÚMEROS REVELAM TENDÊNCIAS</small></div>
+      <div><h1 id="tendenciaTitulo">Thor Loterias</h1><small>Estatísticas</small></div>
       <span class="analise-grafico" aria-hidden="true"><i></i><i></i><i></i></span>
     </div>
   </header>
@@ -12611,14 +12611,20 @@ function renderUltimoResultadoTend(g, data){
   const podeAvancar = maisRecente && data.concurso < maisRecente;
   tendVendoUltimo = !podeAvancar; // só true quando o concurso mostrado é de fato o mais recente conhecido
   box.innerHTML = `
-    <div class="res-card-title" style="margin-bottom:4px;font-size:11px;">Último resultado</div>
-    <div class="res-nav-row" style="margin-bottom:4px;">
-      <button class="res-nav-btn" id="tendResAnterior" style="padding:4px 7px;font-size:9px;">← Anterior</button>
-      <div class="res-concurso-num" style="font-size:13px;">Nº ${data.concurso}</div>
-      <button class="res-nav-btn" id="tendResProximo" style="padding:4px 7px;font-size:9px;" ${podeAvancar ? '' : 'disabled'}>Próximo →</button>
+    <div class="analise-globo" aria-hidden="true">
+      <div class="analise-globo-gaiola"><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="analise-globo-base"></span><span class="analise-trevo">🍀</span>
     </div>
+    <div class="analise-resultado-dados">
+      <div class="res-nav-row">
+        <div class="res-card-title">Último resultado</div>
+        <button class="res-nav-btn" id="tendResAnterior">← Anterior</button>
+        <button class="res-nav-btn" id="tendResProximo" ${podeAvancar ? '' : 'disabled'}>Próximo →</button>
+      </div>
+      <div class="res-concurso-num">Nº ${data.concurso}</div>
     ${ballsHtml}
-    <div class="res-local" style="font-size:9px;">${data.local ? `Sorteio em ${data.local} • ` : ''}${data.data || '—'}</div>`;
+    <div class="res-local" style="font-size:9px;">${data.local ? `Sorteio em ${data.local} • ` : ''}${data.data || '—'}</div>
+    </div>`;
 
   document.getElementById('tendResAnterior').addEventListener('click', ()=> atualizarUltimoResultadoTend(g, data.concurso-1));
   const btnProx = document.getElementById('tendResProximo');
@@ -18702,6 +18708,131 @@ html body #overlayTendencia :is(#falhaConteudo,#molduraConteudo) .centro-num {
 }
 html body #overlayTendencia #frequenciaConteudo .freq-dez-head {
   background:var(--analise-azul)!important;
+}
+
+/* Cabeçalho compacto e cartão do sorteio. */
+html body #overlayTendencia > .top {
+  height:60px!important;
+  background:radial-gradient(ellipse at 58% 110%,#006ab5,#082347 62%,#04152a)!important;
+}
+html body #overlayTendencia > .top #tendenciaTitulo {
+  font-size:clamp(23px,6.8vw,44px)!important;
+}
+#overlayTendencia .analise-cabecalho small {
+  font-size:clamp(11px,3.1vw,19px);
+  font-style:italic;
+  margin-top:2px;
+}
+html body #overlayTendencia #tendGameTabs {
+  top:60px!important;
+  gap:4px!important;
+  padding:5px 7px!important;
+}
+html body #overlayTendencia #tendGameTabs .home-tab {
+  min-height:34px!important;
+  background:linear-gradient(color-mix(in srgb,var(--cor-loteria) 76%,#102244),color-mix(in srgb,var(--cor-loteria) 37%,#031127))!important;
+}
+html body #overlayTendencia #tendGameTabs .home-tab[data-game="MS"] {--cor-loteria:#861dcc}
+html body #overlayTendencia #tendGameTabs .home-tab[data-game="S7"] {--cor-loteria:#0878bd}
+html body #overlayTendencia #tendUltimoResultado:has(.analise-globo) {
+  display:grid;
+  grid-template-columns:clamp(54px,18%,102px) minmax(0,1fr);
+  align-items:center;
+  gap:7px;
+  padding:6px 7px!important;
+  background:radial-gradient(ellipse at 75% 150%,#0079ba,transparent 55%),linear-gradient(112deg,#042a56,#031326 70%,#07477a)!important;
+}
+#overlayTendencia .analise-resultado-dados{min-width:0;text-align:center}
+#overlayTendencia .analise-globo {
+  position:relative;
+  width:100%;
+  max-width:99px;
+  aspect-ratio:1 / 1.12;
+  border-right:1px solid #3bbcff;
+  filter:drop-shadow(0 0 4px #31aaff85);
+}
+#overlayTendencia .analise-globo-gaiola {
+  position:absolute;inset:4% 13% 17% 3%;overflow:hidden;
+  border-radius:50%;border:1px solid #d9eeff;
+  box-shadow:inset 0 0 3px #cce7ff,0 0 3px #81bbec;
+  background:linear-gradient(145deg,#5390ba55,#0a214145);
+}
+#overlayTendencia .analise-globo-gaiola::before,
+#overlayTendencia .analise-globo-gaiola::after {
+  content:"";position:absolute;inset:-1px 19%;border:1px solid #dbedff;border-radius:50%;
+}
+#overlayTendencia .analise-globo-gaiola::after {inset:-1px 36%}
+#overlayTendencia .analise-globo-gaiola i {
+  position:absolute;left:var(--x,12%);bottom:var(--y,14%);width:23%;aspect-ratio:1;
+  border-radius:50%;background:radial-gradient(circle at 30% 28%,#fff,#becad9 52%,#345371 86%);
+}
+#overlayTendencia .analise-globo-gaiola i:nth-child(2){--x:30%;--y:7%}
+#overlayTendencia .analise-globo-gaiola i:nth-child(3){--x:48%;--y:9%}
+#overlayTendencia .analise-globo-gaiola i:nth-child(4){--x:27%;--y:29%}
+#overlayTendencia .analise-globo-gaiola i:nth-child(5){--x:44%;--y:24%}
+#overlayTendencia .analise-globo-base {
+  position:absolute;left:16%;bottom:8%;width:53%;height:13%;border-radius:50%;
+  background:linear-gradient(#75889e,#eaf4ff 46%,#8398b3 66%,#162335);
+}
+#overlayTendencia .analise-trevo {
+  position:absolute;right:1%;bottom:6%;font-size:clamp(21px,8vw,45px);
+  line-height:1;filter:drop-shadow(1px 2px 2px #000);
+}
+html body #overlayTendencia #tendUltimoResultado .res-nav-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  gap:3px;
+  align-items:center;
+  margin:0!important;
+}
+html body #overlayTendencia #tendUltimoResultado .res-card-title {
+  margin:0!important;padding:3px;border-radius:14px;
+  background:var(--analise-prata);color:#0a2345!important;
+  font-size:clamp(10px,2.7vw,14px)!important;
+  font-style:italic;text-shadow:none!important;
+}
+html body #overlayTendencia #tendUltimoResultado .res-nav-btn {
+  min-width:0!important;min-height:24px!important;padding:2px 4px!important;
+  font-size:clamp(10px,2.6vw,13px)!important;
+}
+html body #overlayTendencia #tendUltimoResultado .res-concurso-num {
+  font-size:clamp(16px,4.7vw,25px)!important;line-height:1.25;
+}
+html body #overlayTendencia #tendUltimoResultado .result-balls {gap:3px!important}
+html body #overlayTendencia #tendUltimoResultado .res-local {font-size:11px!important;padding-top:2px}
+html body #overlayTendencia #tendSubtabRow {gap:4px!important;margin-bottom:8px!important}
+html body #overlayTendencia #tendSubtabRow .subtab-btn {
+  min-height:34px!important;
+  font-size:clamp(10px,2.8vw,16px)!important;
+  flex-direction:row;
+}
+html body #overlayTendencia #tendPanel > .card {padding:8px!important;margin-bottom:7px!important}
+html body #overlayTendencia #tendPanel #tendQtdSelect {
+  background:var(--analise-azul)!important;color:#fff!important;
+  text-shadow:0 1px 2px #00182f!important;
+}
+html body #overlayTendencia #tendPanel #tendAtualizarBtn {
+  background:linear-gradient(#178638,#056527 50%,#034820)!important;
+  min-height:35px;
+  padding:4px!important;
+  margin-top:6px!important;
+  text-shadow:0 1px 2px #003319!important;
+  box-shadow:inset 0 1px 3px #abffbf,0 2px 5px #04172c!important;
+}
+html body #overlayTendencia #tendPanel .stat-note-dark {margin-bottom:7px}
+html body #overlayTendencia #tendConteudo .thor-rep-titulo {padding:8px 10px;font-size:clamp(16px,4.4vw,23px)}
+#overlayTendencia .thor-rep-resumo {padding:6px;gap:6px}
+#overlayTendencia .thor-rep-box {min-height:62px!important}
+#overlayTendencia .thor-rep-dado strong {font-size:clamp(27px,7.8vw,43px)}
+html body #overlayTendencia #tendConteudo .thor-repeticao .thor-rep-dist-titulo {
+  background:var(--analise-aco);color:#fff!important;padding:5px 9px;font-size:15px;
+}
+html body #overlayTendencia #tendConteudo .thor-rep-linha {
+  min-height:32px!important;
+  font-size:clamp(11px,2.9vw,14px)!important;
+}
+html body #overlayTendencia #tendConteudo .thor-rep-linha > span:not(.thor-rep-pct) {
+  color:#0b2141!important;text-shadow:none!important;
 }
 
 </style>

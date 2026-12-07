@@ -357,7 +357,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v483-analise-metalica'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v484-analise-compacta'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4557,7 +4557,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V483 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V484 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -4926,7 +4926,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
     <button id="tendenciaVoltar" type="button" aria-label="Voltar">←</button>
     <div class="analise-cabecalho">
       <span class="analise-grafico" aria-hidden="true"><i></i><i></i><i></i></span>
-      <div><h1 id="tendenciaTitulo">Estatísticas</h1><small>NÚMEROS REVELAM TENDÊNCIAS</small></div>
+      <div><h1 id="tendenciaTitulo">Thor Loterias</h1><small>Estatísticas</small></div>
       <span class="analise-grafico" aria-hidden="true"><i></i><i></i><i></i></span>
     </div>
   </header>
@@ -11642,14 +11642,20 @@ function renderUltimoResultadoTend(g, data){
   const podeAvancar = maisRecente && data.concurso < maisRecente;
   tendVendoUltimo = !podeAvancar; // só true quando o concurso mostrado é de fato o mais recente conhecido
   box.innerHTML = `
-    <div class="res-card-title" style="margin-bottom:4px;font-size:11px;">Último resultado</div>
-    <div class="res-nav-row" style="margin-bottom:4px;">
-      <button class="res-nav-btn" id="tendResAnterior" style="padding:4px 7px;font-size:9px;">← Anterior</button>
-      <div class="res-concurso-num" style="font-size:13px;">Nº ${data.concurso}</div>
-      <button class="res-nav-btn" id="tendResProximo" style="padding:4px 7px;font-size:9px;" ${podeAvancar ? '' : 'disabled'}>Próximo →</button>
+    <div class="analise-globo" aria-hidden="true">
+      <div class="analise-globo-gaiola"><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="analise-globo-base"></span><span class="analise-trevo">🍀</span>
     </div>
+    <div class="analise-resultado-dados">
+      <div class="res-nav-row">
+        <div class="res-card-title">Último resultado</div>
+        <button class="res-nav-btn" id="tendResAnterior">← Anterior</button>
+        <button class="res-nav-btn" id="tendResProximo" ${podeAvancar ? '' : 'disabled'}>Próximo →</button>
+      </div>
+      <div class="res-concurso-num">Nº ${data.concurso}</div>
     ${ballsHtml}
-    <div class="res-local" style="font-size:9px;">${data.local ? `Sorteio em ${data.local} • ` : ''}${data.data || '—'}</div>`;
+    <div class="res-local" style="font-size:9px;">${data.local ? `Sorteio em ${data.local} • ` : ''}${data.data || '—'}</div>
+    </div>`;
 
   document.getElementById('tendResAnterior').addEventListener('click', ()=> atualizarUltimoResultadoTend(g, data.concurso-1));
   const btnProx = document.getElementById('tendResProximo');
