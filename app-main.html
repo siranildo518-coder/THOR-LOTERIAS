@@ -357,7 +357,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v482-toque-gravado'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v483-analise-metalica'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4557,7 +4557,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V482 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V483 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -4923,8 +4923,12 @@ body:has(#overlayListaResultados.show) #resultsSection{
 
 <div class="overlay-full" id="overlayTendencia" style="z-index:76;">
   <header class="top" style="border-radius:0;display:flex;align-items:center;gap:10px;padding:12px 16px 14px;">
-    <button id="tendenciaVoltar" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;padding:0;">←</button>
-    <h1 style="font-size:15px;" id="tendenciaTitulo">Estatísticas</h1>
+    <button id="tendenciaVoltar" type="button" aria-label="Voltar">←</button>
+    <div class="analise-cabecalho">
+      <span class="analise-grafico" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div><h1 id="tendenciaTitulo">Estatísticas</h1><small>NÚMEROS REVELAM TENDÊNCIAS</small></div>
+      <span class="analise-grafico" aria-hidden="true"><i></i><i></i><i></i></span>
+    </div>
   </header>
   <div class="home-tabs" id="tendGameTabs" style="padding:14px 16px 4px;"></div>
   <div style="padding:0 16px;">
@@ -11498,6 +11502,8 @@ GAMES.forEach(g=>{
   const isAtual = g.code === tendGameAtual.code;
   const tab = document.createElement('button');
   tab.className = 'home-tab' + (isAtual ? ' active':'');
+  tab.dataset.game = g.code;
+  tab.setAttribute('aria-pressed', String(isAtual));
   tab.style.setProperty('--tab-accent', g.color);
   tab.innerHTML = `<span class="clover-wrap">${isAtual ? g.iconActive : g.iconInactive}</span>${g.nome}`;
   tab.addEventListener('click', ()=> mudarJogoTendencia(g));
@@ -11534,12 +11540,13 @@ function mudarJogoTendencia(g){
   tendGameRefs.forEach(ref=>{
     const ativo = ref.g.code === g.code;
     ref.tab.classList.toggle('active', ativo);
+    ref.tab.setAttribute('aria-pressed', String(ativo));
     const wrap = ref.tab.querySelector('.clover-wrap');
     if(wrap) wrap.innerHTML = ativo ? ref.g.iconActive : ref.g.iconInactive;
   });
 
   const titulo = document.getElementById('tendenciaTitulo');
-  if(titulo) titulo.textContent = g.code === LOTOFACIL_GAME.code ? 'Estatísticas' : `Estatísticas · ${g.nome}`;
+  if(titulo) titulo.setAttribute('aria-label', `Estatísticas de ${g.nome}`);
 
   atualizarUltimoResultadoTend(g);
 
@@ -17501,7 +17508,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #overlayListaResultados button,#homeSideNav button,#overlayListaResultados .home-feature-card,#overlayListaResultados .home-tab{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;transition:none!important;animation:none!important}
 #overlayListaResultados button:active,#homeSideNav button:active,#overlayListaResultados .home-feature-card:active,#overlayListaResultados .home-tab:active{transform:none!important;filter:none!important;transition:none!important;animation:none!important}
 #homeSideNav .hs-item:active,#homeSideNav .hs-menu:active{transform:none!important;box-shadow:none!important}
-</style></body>
+</style><link rel="stylesheet" href="./analise-metalica.css">
+</body>
 </html>
 
 <style id="frequencia-dezena-barra-fina-quadrada-final">

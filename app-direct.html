@@ -829,7 +829,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v482-toque-gravado'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v483-analise-metalica'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -5543,7 +5543,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V482 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V483 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -5892,8 +5892,12 @@ body:has(#overlayListaResultados.show) #resultsSection{
 
 <div class="overlay-full" id="overlayTendencia" style="z-index:76;">
   <header class="top" style="border-radius:0;display:flex;align-items:center;gap:10px;padding:12px 16px 14px;">
-    <button id="tendenciaVoltar" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;padding:0;">←</button>
-    <h1 style="font-size:15px;" id="tendenciaTitulo">Estatísticas</h1>
+    <button id="tendenciaVoltar" type="button" aria-label="Voltar">←</button>
+    <div class="analise-cabecalho">
+      <span class="analise-grafico" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div><h1 id="tendenciaTitulo">Estatísticas</h1><small>NÚMEROS REVELAM TENDÊNCIAS</small></div>
+      <span class="analise-grafico" aria-hidden="true"><i></i><i></i><i></i></span>
+    </div>
   </header>
   <div class="home-tabs" id="tendGameTabs" style="padding:14px 16px 4px;"></div>
   <div style="padding:0 16px;">
@@ -12467,6 +12471,8 @@ GAMES.forEach(g=>{
   const isAtual = g.code === tendGameAtual.code;
   const tab = document.createElement('button');
   tab.className = 'home-tab' + (isAtual ? ' active':'');
+  tab.dataset.game = g.code;
+  tab.setAttribute('aria-pressed', String(isAtual));
   tab.style.setProperty('--tab-accent', g.color);
   tab.innerHTML = `<span class="clover-wrap">${isAtual ? g.iconActive : g.iconInactive}</span>${g.nome}`;
   tab.addEventListener('click', ()=> mudarJogoTendencia(g));
@@ -12503,12 +12509,13 @@ function mudarJogoTendencia(g){
   tendGameRefs.forEach(ref=>{
     const ativo = ref.g.code === g.code;
     ref.tab.classList.toggle('active', ativo);
+    ref.tab.setAttribute('aria-pressed', String(ativo));
     const wrap = ref.tab.querySelector('.clover-wrap');
     if(wrap) wrap.innerHTML = ativo ? ref.g.iconActive : ref.g.iconInactive;
   });
 
   const titulo = document.getElementById('tendenciaTitulo');
-  if(titulo) titulo.textContent = g.code === LOTOFACIL_GAME.code ? 'Estatísticas' : `Estatísticas · ${g.nome}`;
+  if(titulo) titulo.setAttribute('aria-label', `Estatísticas de ${g.nome}`);
 
   atualizarUltimoResultadoTend(g);
 
@@ -18475,7 +18482,230 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #overlayListaResultados button,#homeSideNav button,#overlayListaResultados .home-feature-card,#overlayListaResultados .home-tab{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;transition:none!important;animation:none!important}
 #overlayListaResultados button:active,#homeSideNav button:active,#overlayListaResultados .home-feature-card:active,#overlayListaResultados .home-tab:active{transform:none!important;filter:none!important;transition:none!important;animation:none!important}
 #homeSideNav .hs-item:active,#homeSideNav .hs-menu:active{transform:none!important;box-shadow:none!important}
-</style><style id="thorGeradorPalpitesCss">#thorGeradorPalpites{display:none;position:fixed;inset:0;z-index:99995;background:#07101f;color:#fff;overflow:auto;font-family:Arial,sans-serif}#thorGeradorPalpites .tg-head{height:54px;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid #28496c;position:sticky;top:0;background:#07101f;z-index:2}.tg-back{width:40px;height:34px;border:1px solid #597895;border-radius:7px;background:#263c52;color:#fff;font-size:20px}.tg-body{padding:16px;max-width:600px;margin:auto}.tg-card{background:#101d2d;border:1px solid #38536d;border-radius:12px;padding:14px;margin-bottom:12px}.tg-label{display:block;font-size:12px;font-weight:700;margin:0 0 6px;color:#cfe5f7}.tg-select,.tg-input{width:100%;height:42px;box-sizing:border-box;border:1px solid #58738d;border-radius:8px;background:#071522;color:#fff;padding:0 10px;font-size:15px;margin-bottom:12px}.tg-btn{width:100%;height:44px;border:1px solid #76ffb7;border-radius:8px;background:linear-gradient(#29bd78,#087f4c);color:#fff;font-weight:900;font-size:15px;box-shadow:inset 0 2px 2px rgba(255,255,255,.35),0 3px 0 #045c36}.tg-status{text-align:center;font-size:12px;color:#bcd1e4;margin:10px 0}.tg-game{border:1px solid #38536d;background:#0b1725;border-radius:9px;padding:10px;margin:8px 0}.tg-line{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;font-weight:800}.tg-pct{color:#7dffb8;font-size:15px}.tg-balls{display:flex;flex-wrap:wrap;gap:5px}.tg-ball{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(#9b48df,#5d168f);border:1px solid #d9a8ff;color:#fff;font-size:11px;font-weight:900}</style><div id="thorGeradorPalpites"><div class="tg-head"><button class="tg-back" id="thorGeradorVoltar" type="button">←</button><strong>Gerador de Palpites</strong></div><div class="tg-body"><div class="tg-card"><label class="tg-label">Loteria</label><select class="tg-select" id="tgLoteria"><option value="lotofacil">Lotofácil</option><option value="megasena">Mega-Sena</option><option value="quina">Quina</option><option value="lotomania">Lotomania</option><option value="diadesorte">Dia de Sorte</option><option value="timemania">Timemania</option><option value="duplasena">Dupla Sena</option><option value="supersete">Super Sete</option></select><label class="tg-label">Concursos para analisar (10 a 500)</label><input class="tg-input" id="tgConcursos" type="number" min="10" max="500" value="50" inputmode="numeric"><button class="tg-btn" id="tgGerar" type="button">GERAR 30 JOGOS</button><div class="tg-status" id="tgStatus">A porcentagem usa frequência, recência e atraso dos concursos analisados.</div></div><div id="tgResultados"></div></div></div><script>(function(){var cfg={lotofacil:{nome:'Lotofácil',max:25,qtd:15},megasena:{nome:'Mega-Sena',max:60,qtd:6},quina:{nome:'Quina',max:80,qtd:5},lotomania:{nome:'Lotomania',max:100,qtd:50},diadesorte:{nome:'Dia de Sorte',max:31,qtd:7},timemania:{nome:'Timemania',max:80,qtd:10},duplasena:{nome:'Dupla Sena',max:50,qtd:6},supersete:{nome:'Super Sete',max:10,qtd:7}};function $(x){return document.getElementById(x)}function abrir(){var t=$('thorGeradorPalpites');if(t){t.style.display='block';try{history.pushState({thorGerador:true},'',location.href)}catch(_){}}}function fechar(){var t=$('thorGeradorPalpites');if(t)t.style.display='none'}function instalar(){if($('menuGeradorPalpites'))return;var alvos=['menuPadroes','menuAtualizar'];var ref=null;for(var i=0;i<alvos.length;i++){ref=$(alvos[i]);if(ref)break}if(!ref)return;var b=document.createElement('button');b.id='menuGeradorPalpites';b.className=ref.className||'';b.type='button';b.textContent='Gerador de Palpites';b.onclick=function(e){e.preventDefault();if(typeof closeDrawer==='function')closeDrawer();abrir()};ref.parentNode.insertBefore(b,ref)}async function obterUltimo(chave){var c=cfg[chave],g=null,cacheKey='thorGeradorHist:'+chave;if(typeof GAMES!=='undefined'&&Array.isArray(GAMES))g=GAMES.find(function(x){var slug=String(x.slug||x.altSlug||'').toLowerCase();var nome=String(x.nome||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');var alvo=c.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');return slug===chave||nome===alvo||nome.includes(alvo)||alvo.includes(nome)});for(var tent=0;tent<3;tent++){if(g&&typeof fetchConcursoLoteria==='function'){try{var d=await fetchConcursoLoteria(g);if(d&&(d.concurso||d.numero)&&dezenas(d).length){try{localStorage.setItem(cacheKey,JSON.stringify(d))}catch(_){ }return {g:g,d:d}}}catch(_){}}var slug=(g&&(g.slug||g.altSlug))||chave;var urls=['https://servicebus2.caixa.gov.br/portaldeloterias/api/'+slug+'?t='+Date.now(),'https://loteriascaixa-api.herokuapp.com/api/'+slug+'/latest?t='+Date.now()];for(var i=0;i<urls.length;i++){try{var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},7000),r=await fetch(urls[i],{cache:'no-store',signal:ctl.signal,headers:{Accept:'application/json','Cache-Control':'no-cache'}});clearTimeout(tm);if(!r.ok)continue;var d=await r.json();if((d.concurso||d.numero)&&dezenas(d).length){try{localStorage.setItem(cacheKey,JSON.stringify(d))}catch(_){ }return {g:g||{slug:slug,altSlug:slug,nome:c.nome},d:d}}}catch(_){}}if(tent<2)await new Promise(function(ok){setTimeout(ok,500*(tent+1))})}try{var saved=JSON.parse(localStorage.getItem(cacheKey)||'null');if(saved&&(saved.concurso||saved.numero)&&dezenas(saved).length)return {g:g||{slug:chave,altSlug:chave,nome:c.nome},d:saved}}catch(_){ }throw new Error('Histórico indisponível')}function dezenas(d){var a=d&&(d.listaDezenas||d.dezenas||d.numeros||d.listaDezenasSegundoSorteio);return Array.isArray(a)?a.map(Number).filter(Number.isFinite):[]}async function gerar(){var chave=$('tgLoteria').value,c=cfg[chave],n=Math.max(10,Math.min(500,parseInt($('tgConcursos').value)||50)),st=$('tgStatus'),out=$('tgResultados');st.textContent='Analisando '+n+' concursos...';out.innerHTML='';try{var ult=await obterUltimo(chave),numero=Number(ult.d.concurso||ult.d.numero||0),hist=[];for(var k=0;k<n&&numero-k>0;k++){try{var d;if(k===0)d=ult.d;else if(typeof fetchConcursoLoteria==='function'){for(var tt=0;tt<3;tt++){try{d=await fetchConcursoLoteria(ult.g,numero-k);if(dezenas(d).length)break}catch(_){if(tt<2)await new Promise(function(ok){setTimeout(ok,300*(tt+1))})}}}var dz=dezenas(d);if(dz.length)hist.push(dz)}catch(_){}}if(!hist.length){var dz0=dezenas(ult.d);if(dz0.length)hist.push(dz0)}if(!hist.length)throw new Error('Sem concursos');var freq=Array(c.max+1).fill(0),ultimo=Array(c.max+1).fill(hist.length);hist.forEach(function(j,idx){j.forEach(function(x){if(x>=1&&x<=c.max){freq[x]++;if(ultimo[x]===hist.length)ultimo[x]=idx}})});var score=[];for(var x=1;x<=c.max;x++){var f=freq[x]/hist.length,r=1-(Math.min(ultimo[x],hist.length)/hist.length),a=Math.min(ultimo[x]/Math.max(1,hist.length*.25),1);score[x]=.55*f+.25*r+.20*a+.03}function um(){var pool=[];for(var x=1;x<=c.max;x++)pool.push(x);var jogo=[];while(jogo.length<c.qtd&&pool.length){var total=pool.reduce(function(s,x){return s+score[x]},0),r=Math.random()*total,sel=pool[0];for(var i=0;i<pool.length;i++){r-=score[pool[i]];if(r<=0){sel=pool[i];break}}jogo.push(sel);pool.splice(pool.indexOf(sel),1)}return jogo.sort(function(a,b){return a-b})}var jogos=[],seen=new Set;while(jogos.length<30){var j=um(),key=j.join('-');if(!seen.has(key)){seen.add(key);var raw=j.reduce(function(s,x){return s+score[x]},0)/j.length;var maxScore=Math.max.apply(null,score.slice(1)),pct=Math.round(Math.max(1,Math.min(99,raw/maxScore*100)));jogos.push({j:j,p:pct})}}jogos.sort(function(a,b){return b.p-a.p});out.innerHTML=jogos.map(function(o,i){return '<div class="tg-game"><div class="tg-line"><span>Jogo '+String(i+1).padStart(2,'0')+'</span><span class="tg-pct">'+o.p+'%</span></div><div class="tg-balls">'+o.j.map(function(x){return '<span class="tg-ball">'+String(x).padStart(2,'0')+'</span>'}).join('')+'</div></div>'}).join('');st.textContent='30 jogos gerados com base em '+hist.length+' concursos analisados.'}catch(e){st.textContent='Não foi possível carregar o histórico agora. Tente novamente.'}}document.addEventListener('click',function(e){if(e.target&&e.target.id==='tgGerar')gerar();if(e.target&&e.target.id==='thorGeradorVoltar'){fechar();if(history.state&&history.state.thorGerador)history.back()}});window.addEventListener('popstate',fechar);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',instalar);else instalar();new MutationObserver(instalar).observe(document.documentElement,{childList:true,subtree:true})})();</script><script id="thorHomeTopo118Js">(function(){function montar(){var h=document.querySelector('#overlayListaResultados .home-header');if(!h)return;if(!document.getElementById('thorHomeTopoImg'))h.innerHTML='<img id="thorHomeTopoImg" src="./thor-home-topo-v408.webp" alt="THOR LOTERIAS">'}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',montar,{once:true});else montar();new MutationObserver(montar).observe(document.documentElement,{childList:true,subtree:true})})();</script><script defer src="./thor-loterias-turbo-v112-overlay.js?thor_force_update=473"><\/script><script defer src="./frequencia-concorrencia-thor7.js?v=thor7-v117-teste"></script><script defer src="./posicionamento-dezenas-thor7.js?v=thor7-v117-teste"></script><script defer src="./posicionamento-auto-thor7.js?v=thor7-v117-teste"></script><script defer src="./remover-botoes-loterias-pos-thor7.js?v=thor7-v117-teste"></script><script defer src="./gerar-topo-input-thor7.js?v=thor7-v117-teste"></script><script defer src="./thor-voltar-celular.js?v=thor7-v117-teste"></script><script defer src="./remover-jogos-home-thor7.js?v=thor7-v117-teste"></script><script defer src="./jogos-salvos-home-v144.js?v=thor7-v396-scroll-defer"></script><script defer src="./salvar-jogos-desdobrados-thor7.js?v=thor7-v117-teste"></script><script defer src="./dupla-sena-dois-sorteios-thor7.js?v=thor7-v117-teste"></script><script defer src="./frequencia-concorrencia-thor7.js?v=thor7-v117-teste"></script><script defer src="./colar-dezenas-thor7.js?v=thor7-v117-teste"></script><script defer src="./copiar-dezenas-falha-thor7.js?v=thor7-v117-teste"></script></body>
+</style><style data-thor-css="analise-metalica.css">
+/* Tema exclusivo da aba Análise. */
+html body #overlayTendencia {
+  --analise-prata: linear-gradient(155deg,#fafcff,#c8d0d9 43%,#a9b5c3 76%,#edf3fa);
+  --analise-aco: repeating-linear-gradient(0deg,#ffffff0b 0 1px,transparent 1px 3px),
+    linear-gradient(110deg,#142638,#3b5066 50%,#162638);
+  --analise-azul: linear-gradient(#1472c3,#06427c 48%,#062b56 85%,#0877b9);
+  --analise-borda: 1px solid #ecf6ff;
+  --analise-relevo: inset 0 1px 2px #fff,0 3px 4px #172335a6;
+  --analise-luz: inset 0 0 0 2px #7895ae,inset 0 -3px 6px #16a9f6,0 3px 5px #15283d99;
+  --bg:#435469;
+  --muted:#dce9f8;
+  font-family:Arial,sans-serif;
+  color:#fff!important;
+  background: linear-gradient(120deg,#66788b,#344659 65%,#5c6d80)!important;
+}
+html body #overlayTendencia > .top {
+  display:flex!important;
+  align-items:center;
+  gap:10px;
+  height:70px!important;
+  aspect-ratio:auto!important;
+  padding:7px 10px!important;
+  background:radial-gradient(ellipse at 55% 100%,#14598d,#07182c 72%)!important;
+  border-bottom:2px solid #8ddfff!important;
+  box-shadow:0 3px 8px #101b2c!important;
+}
+html body #overlayTendencia > .top #tendenciaVoltar {
+  position:static!important;
+  width:42px!important;
+  height:42px!important;
+  flex:0 0 42px;
+  opacity:1!important;
+  border-radius:50%;
+  border:var(--analise-borda)!important;
+  background:var(--analise-aco)!important;
+  color:#fff!important;
+  font:700 24px Arial!important;
+  box-shadow:var(--analise-relevo);
+}
+html body #overlayTendencia > .top #tendenciaTitulo {
+  display:block!important;
+  margin:0;
+  color:#fff;
+  font:900 italic clamp(26px,7.2vw,49px)/1 Arial!important;
+  text-shadow:0 3px 3px #000;
+}
+#overlayTendencia .analise-cabecalho {
+  display:flex;flex:1;align-items:center;justify-content:center;gap:8px;min-width:0;
+}
+#overlayTendencia .analise-cabecalho small {
+  display:block;margin-top:4px;color:#e7f6ff;font-size:clamp(8px,2.2vw,13px);
+  font-weight:800;letter-spacing:.045em;white-space:nowrap;text-align:center;
+}
+#overlayTendencia .analise-grafico {
+  display:flex;align-items:end;gap:3px;height:26px;flex-shrink:0;
+}
+#overlayTendencia .analise-grafico i {
+  width:5px;background:linear-gradient(#8df9ff,#0485df);border:1px solid #84dcff;border-radius:2px;
+}
+#overlayTendencia .analise-grafico i:nth-child(1){height:35%}
+#overlayTendencia .analise-grafico i:nth-child(2){height:65%}
+#overlayTendencia .analise-grafico i:nth-child(3){height:100%}
+html body #overlayTendencia #tendGameTabs {
+  top:70px!important;
+  background:var(--analise-prata)!important;
+  padding:8px!important;
+  gap:6px!important;
+  border-bottom:1px solid #fff;
+}
+html body #overlayTendencia #tendGameTabs .home-tab {
+  --cor-loteria:var(--tab-accent,#0876ba);
+  height:auto!important;
+  min-height:42px!important;
+  padding:4px 2px!important;
+  gap:3px!important;
+  border:var(--analise-borda)!important;
+  background:linear-gradient(color-mix(in srgb,var(--cor-loteria) 67%,#23364b),#101b27)!important;
+  color:white!important;
+  font:800 clamp(10px,2.8vw,15px)/1.12 Arial!important;
+  white-space:normal!important;
+  box-shadow:var(--analise-relevo)!important;
+  text-shadow:0 1px 2px #000;
+}
+html body #overlayTendencia #tendGameTabs .home-tab.active {
+  background:linear-gradient(color-mix(in srgb,var(--cor-loteria) 76%,#162236),color-mix(in srgb,var(--cor-loteria) 49%,#07172b))!important;
+  box-shadow:inset 0 0 0 1px white,inset 0 -3px 6px var(--cor-loteria),0 0 6px var(--cor-loteria)!important;
+}
+html body #overlayTendencia #tendGameTabs .home-tab[data-game="LF"] {--cor-loteria:#05a132}
+html body #overlayTendencia #tendGameTabs .home-tab[data-game="DIA"] {--cor-loteria:#b57a00}
+html body #overlayTendencia #tendGameTabs .clover-wrap {width:14px!important;height:14px!important;flex:0 0 14px}
+html body #overlayTendencia #tendUltimoResultado,
+html body #overlayTendencia .card,
+html body #overlayTendencia .stat-dark-wrap .card,
+html body #overlayTendencia :is(.tend-row,.atraso-card,.freq-card,.stat-card,.tf-box,.tf-info section) {
+  background:var(--analise-aco)!important;
+  border:var(--analise-borda)!important;
+  border-radius:15px!important;
+  color:#fff!important;
+  box-shadow:var(--analise-luz)!important;
+}
+html body #overlayTendencia #tendUltimoResultado {padding:8px 10px!important}
+html body #overlayTendencia #tendUltimoResultado :is(.res-card-title,.res-local) {
+  line-height:1.24!important;font-size:13px!important;
+}
+html body #overlayTendencia #tendUltimoResultado .res-concurso-num {font-size:17px!important}
+html body #overlayTendencia #tendUltimoResultado .res-nav-btn {
+  background:var(--analise-prata)!important;color:#0b2442!important;
+  border:var(--analise-borda)!important;font-size:11px!important;
+  min-height:29px!important;text-shadow:none!important;
+}
+html body #overlayTendencia #tendUltimoResultado .result-ball-sm {
+  width:clamp(21px,5.45vw,32px)!important;height:clamp(21px,5.45vw,32px)!important;
+  font-size:clamp(10px,2.7vw,14px)!important;
+  border-color:#caffd4!important;box-shadow:inset 0 1px 2px #ddffe4,0 2px 3px #111!important;
+}
+html body #overlayTendencia #tendSubtabRow {
+  gap:5px!important;
+  margin-bottom:13px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  border:0!important;
+  padding:0!important;
+}
+html body #overlayTendencia :is(#tendSubtabRow,#cicloTipoRow) .subtab-btn,
+html body #overlayTendencia #frequenciaTipoRow .freq-tipo-btn {
+  color:#091e40!important;
+  background:var(--analise-prata)!important;
+  border:var(--analise-borda)!important;
+  box-shadow:var(--analise-relevo)!important;
+  text-shadow:none!important;
+  font:800 clamp(11px,2.8vw,16px)/1.1 Arial!important;
+  white-space:normal!important;
+  min-height:44px!important;
+  height:auto!important;
+}
+html body #overlayTendencia #tendSubtabRow .subtab-btn {gap:3px!important;padding:4px 2px!important}
+html body #overlayTendencia #tendSubtabRow .subtab-btn::before {
+  min-width:0!important;font-size:clamp(13px,3.3vw,20px)!important;
+}
+html body #overlayTendencia :is(#tendSubtabRow,#cicloTipoRow) .subtab-btn.active,
+html body #overlayTendencia #frequenciaTipoRow .freq-tipo-btn.active,
+html body #overlayTendencia :is(.btn-confirm,[id$="AtualizarBtn"],#gerarBtn) {
+  color:#fff!important;background:var(--analise-azul)!important;
+  border:var(--analise-borda)!important;box-shadow:var(--analise-luz)!important;
+  text-shadow:0 1px 2px #071c3a!important;
+}
+html body #overlayTendencia #tendSubtabRow .subtab-btn.active::before {color:#a7e6ff;text-shadow:none}
+html body #overlayTendencia [id$="AtualizarBtn"] {min-height:39px;font-size:12px!important}
+html body #overlayTendencia #tendAtualizarBtn {min-height:43px;font-size:17px!important}
+html body #overlayTendencia :is(input,select,.qtd-pill) {
+  color:#0a2342!important;background:var(--analise-prata)!important;
+  border:var(--analise-borda)!important;box-shadow:var(--analise-relevo)!important;
+  font-weight:750!important;
+}
+html body #overlayTendencia select {
+  appearance:auto!important;padding-inline:10px!important;max-width:100%;text-shadow:none!important;
+}
+#overlayTendencia select option {background:#f4f8fc;color:#102a49}
+#overlayTendencia button:focus-visible,#overlayTendencia input:focus-visible,#overlayTendencia select:focus-visible {
+  outline:2px solid #50ccff;outline-offset:2px;
+}
+html body #overlayTendencia :is(.stat-note-dark,.stat-note-dark strong,.res-loading,.res-error) {
+  color:#fff!important;text-shadow:0 1px 2px #102037;
+}
+html body #overlayTendencia #tendPanel.stat-dark-wrap {
+  background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;
+}
+html body #overlayTendencia #tendPanel > .card {margin:0 0 12px!important;padding:14px!important}
+html body #overlayTendencia #tendPanel .thor-repeticao {
+  color:#0b2141!important;background:var(--analise-prata)!important;
+  border:var(--analise-borda)!important;box-shadow:var(--analise-relevo)!important;
+}
+html body #overlayTendencia #tendConteudo .thor-repeticao :is(.thor-rep-titulo,.thor-rep-dist-titulo,.thor-rep-linha) {
+  color:#0b2141!important;border-color:#76889b!important;text-shadow:none!important;
+}
+#overlayTendencia .thor-rep-linha {
+  grid-template-columns:minmax(64px,1fr) minmax(55px,.9fr) minmax(20px,1.2fr) minmax(44px,.6fr)!important;
+  font-size:clamp(11px,2.75vw,14px)!important;
+}
+#overlayTendencia .thor-rep-box {
+  grid-template-columns:minmax(24px,28%) 1fr!important;
+  background:var(--analise-azul)!important;border:var(--analise-borda)!important;
+  box-shadow:var(--analise-luz)!important;
+}
+#overlayTendencia .thor-rep-dado {
+  text-align:center;padding:3px;font-size:clamp(11px,2.8vw,15px);
+}
+html body #overlayTendencia .thor-rep-dado strong {color:#fff!important;text-shadow:0 2px 3px #071323!important}
+#overlayTendencia .thor-rep-icone {font-size:clamp(19px,5vw,32px)}
+html body #overlayTendencia .thor-rep-linha .thor-rep-pct {background:#123d68;color:#fff!important}
+html body #overlayTendencia .thor-rep-linha:nth-child(2) .thor-rep-pct {background:#08692e}
+html body #overlayTendencia :is(.thor-centro-titulo,.thor-moldura-titulo,.freq-dez-head) {
+  color:#fff!important;background:var(--analise-azul)!important;border-color:#c7dff4!important;
+}
+html body #overlayTendencia :is(.tf-intro,.tf-info h3,.tf-info li,.tf-info p) {color:#fff!important}
+@media(max-width:370px){
+  html body #overlayTendencia #tendSubtabRow .subtab-btn {flex-direction:column;gap:2px!important}
+  html body #overlayTendencia #tendGameTabs .clover-wrap {width:11px!important;height:11px!important;flex-basis:11px}
+}
+
+html body #overlayTendencia #tendUltimoResultado .res-nav-btn:disabled {
+  opacity:.74!important;color:#142b45!important;
+}
+html body #overlayTendencia #manualPanel #manualLimparBtn,
+html body #overlayTendencia #falhasPanel select,
+html body #overlayTendencia #quentePanel #quenteQtdSelect {
+  color:#0a2342!important;
+  background:var(--analise-prata)!important;
+  border:var(--analise-borda)!important;
+  text-shadow:none!important;
+}
+html body #overlayTendencia :is(#falhaConteudo,#molduraConteudo) .centro-cel {
+  filter:none!important;
+}
+html body #overlayTendencia :is(#falhaConteudo,#molduraConteudo) .centro-num {
+  font-size:12px!important;text-shadow:0 1px 2px #101e30!important;
+}
+html body #overlayTendencia #frequenciaConteudo .freq-dez-head {
+  background:var(--analise-azul)!important;
+}
+
+</style>
+<style id="thorGeradorPalpitesCss">#thorGeradorPalpites{display:none;position:fixed;inset:0;z-index:99995;background:#07101f;color:#fff;overflow:auto;font-family:Arial,sans-serif}#thorGeradorPalpites .tg-head{height:54px;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid #28496c;position:sticky;top:0;background:#07101f;z-index:2}.tg-back{width:40px;height:34px;border:1px solid #597895;border-radius:7px;background:#263c52;color:#fff;font-size:20px}.tg-body{padding:16px;max-width:600px;margin:auto}.tg-card{background:#101d2d;border:1px solid #38536d;border-radius:12px;padding:14px;margin-bottom:12px}.tg-label{display:block;font-size:12px;font-weight:700;margin:0 0 6px;color:#cfe5f7}.tg-select,.tg-input{width:100%;height:42px;box-sizing:border-box;border:1px solid #58738d;border-radius:8px;background:#071522;color:#fff;padding:0 10px;font-size:15px;margin-bottom:12px}.tg-btn{width:100%;height:44px;border:1px solid #76ffb7;border-radius:8px;background:linear-gradient(#29bd78,#087f4c);color:#fff;font-weight:900;font-size:15px;box-shadow:inset 0 2px 2px rgba(255,255,255,.35),0 3px 0 #045c36}.tg-status{text-align:center;font-size:12px;color:#bcd1e4;margin:10px 0}.tg-game{border:1px solid #38536d;background:#0b1725;border-radius:9px;padding:10px;margin:8px 0}.tg-line{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;font-weight:800}.tg-pct{color:#7dffb8;font-size:15px}.tg-balls{display:flex;flex-wrap:wrap;gap:5px}.tg-ball{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(#9b48df,#5d168f);border:1px solid #d9a8ff;color:#fff;font-size:11px;font-weight:900}</style><div id="thorGeradorPalpites"><div class="tg-head"><button class="tg-back" id="thorGeradorVoltar" type="button">←</button><strong>Gerador de Palpites</strong></div><div class="tg-body"><div class="tg-card"><label class="tg-label">Loteria</label><select class="tg-select" id="tgLoteria"><option value="lotofacil">Lotofácil</option><option value="megasena">Mega-Sena</option><option value="quina">Quina</option><option value="lotomania">Lotomania</option><option value="diadesorte">Dia de Sorte</option><option value="timemania">Timemania</option><option value="duplasena">Dupla Sena</option><option value="supersete">Super Sete</option></select><label class="tg-label">Concursos para analisar (10 a 500)</label><input class="tg-input" id="tgConcursos" type="number" min="10" max="500" value="50" inputmode="numeric"><button class="tg-btn" id="tgGerar" type="button">GERAR 30 JOGOS</button><div class="tg-status" id="tgStatus">A porcentagem usa frequência, recência e atraso dos concursos analisados.</div></div><div id="tgResultados"></div></div></div><script>(function(){var cfg={lotofacil:{nome:'Lotofácil',max:25,qtd:15},megasena:{nome:'Mega-Sena',max:60,qtd:6},quina:{nome:'Quina',max:80,qtd:5},lotomania:{nome:'Lotomania',max:100,qtd:50},diadesorte:{nome:'Dia de Sorte',max:31,qtd:7},timemania:{nome:'Timemania',max:80,qtd:10},duplasena:{nome:'Dupla Sena',max:50,qtd:6},supersete:{nome:'Super Sete',max:10,qtd:7}};function $(x){return document.getElementById(x)}function abrir(){var t=$('thorGeradorPalpites');if(t){t.style.display='block';try{history.pushState({thorGerador:true},'',location.href)}catch(_){}}}function fechar(){var t=$('thorGeradorPalpites');if(t)t.style.display='none'}function instalar(){if($('menuGeradorPalpites'))return;var alvos=['menuPadroes','menuAtualizar'];var ref=null;for(var i=0;i<alvos.length;i++){ref=$(alvos[i]);if(ref)break}if(!ref)return;var b=document.createElement('button');b.id='menuGeradorPalpites';b.className=ref.className||'';b.type='button';b.textContent='Gerador de Palpites';b.onclick=function(e){e.preventDefault();if(typeof closeDrawer==='function')closeDrawer();abrir()};ref.parentNode.insertBefore(b,ref)}async function obterUltimo(chave){var c=cfg[chave],g=null,cacheKey='thorGeradorHist:'+chave;if(typeof GAMES!=='undefined'&&Array.isArray(GAMES))g=GAMES.find(function(x){var slug=String(x.slug||x.altSlug||'').toLowerCase();var nome=String(x.nome||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');var alvo=c.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');return slug===chave||nome===alvo||nome.includes(alvo)||alvo.includes(nome)});for(var tent=0;tent<3;tent++){if(g&&typeof fetchConcursoLoteria==='function'){try{var d=await fetchConcursoLoteria(g);if(d&&(d.concurso||d.numero)&&dezenas(d).length){try{localStorage.setItem(cacheKey,JSON.stringify(d))}catch(_){ }return {g:g,d:d}}}catch(_){}}var slug=(g&&(g.slug||g.altSlug))||chave;var urls=['https://servicebus2.caixa.gov.br/portaldeloterias/api/'+slug+'?t='+Date.now(),'https://loteriascaixa-api.herokuapp.com/api/'+slug+'/latest?t='+Date.now()];for(var i=0;i<urls.length;i++){try{var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},7000),r=await fetch(urls[i],{cache:'no-store',signal:ctl.signal,headers:{Accept:'application/json','Cache-Control':'no-cache'}});clearTimeout(tm);if(!r.ok)continue;var d=await r.json();if((d.concurso||d.numero)&&dezenas(d).length){try{localStorage.setItem(cacheKey,JSON.stringify(d))}catch(_){ }return {g:g||{slug:slug,altSlug:slug,nome:c.nome},d:d}}}catch(_){}}if(tent<2)await new Promise(function(ok){setTimeout(ok,500*(tent+1))})}try{var saved=JSON.parse(localStorage.getItem(cacheKey)||'null');if(saved&&(saved.concurso||saved.numero)&&dezenas(saved).length)return {g:g||{slug:chave,altSlug:chave,nome:c.nome},d:saved}}catch(_){ }throw new Error('Histórico indisponível')}function dezenas(d){var a=d&&(d.listaDezenas||d.dezenas||d.numeros||d.listaDezenasSegundoSorteio);return Array.isArray(a)?a.map(Number).filter(Number.isFinite):[]}async function gerar(){var chave=$('tgLoteria').value,c=cfg[chave],n=Math.max(10,Math.min(500,parseInt($('tgConcursos').value)||50)),st=$('tgStatus'),out=$('tgResultados');st.textContent='Analisando '+n+' concursos...';out.innerHTML='';try{var ult=await obterUltimo(chave),numero=Number(ult.d.concurso||ult.d.numero||0),hist=[];for(var k=0;k<n&&numero-k>0;k++){try{var d;if(k===0)d=ult.d;else if(typeof fetchConcursoLoteria==='function'){for(var tt=0;tt<3;tt++){try{d=await fetchConcursoLoteria(ult.g,numero-k);if(dezenas(d).length)break}catch(_){if(tt<2)await new Promise(function(ok){setTimeout(ok,300*(tt+1))})}}}var dz=dezenas(d);if(dz.length)hist.push(dz)}catch(_){}}if(!hist.length){var dz0=dezenas(ult.d);if(dz0.length)hist.push(dz0)}if(!hist.length)throw new Error('Sem concursos');var freq=Array(c.max+1).fill(0),ultimo=Array(c.max+1).fill(hist.length);hist.forEach(function(j,idx){j.forEach(function(x){if(x>=1&&x<=c.max){freq[x]++;if(ultimo[x]===hist.length)ultimo[x]=idx}})});var score=[];for(var x=1;x<=c.max;x++){var f=freq[x]/hist.length,r=1-(Math.min(ultimo[x],hist.length)/hist.length),a=Math.min(ultimo[x]/Math.max(1,hist.length*.25),1);score[x]=.55*f+.25*r+.20*a+.03}function um(){var pool=[];for(var x=1;x<=c.max;x++)pool.push(x);var jogo=[];while(jogo.length<c.qtd&&pool.length){var total=pool.reduce(function(s,x){return s+score[x]},0),r=Math.random()*total,sel=pool[0];for(var i=0;i<pool.length;i++){r-=score[pool[i]];if(r<=0){sel=pool[i];break}}jogo.push(sel);pool.splice(pool.indexOf(sel),1)}return jogo.sort(function(a,b){return a-b})}var jogos=[],seen=new Set;while(jogos.length<30){var j=um(),key=j.join('-');if(!seen.has(key)){seen.add(key);var raw=j.reduce(function(s,x){return s+score[x]},0)/j.length;var maxScore=Math.max.apply(null,score.slice(1)),pct=Math.round(Math.max(1,Math.min(99,raw/maxScore*100)));jogos.push({j:j,p:pct})}}jogos.sort(function(a,b){return b.p-a.p});out.innerHTML=jogos.map(function(o,i){return '<div class="tg-game"><div class="tg-line"><span>Jogo '+String(i+1).padStart(2,'0')+'</span><span class="tg-pct">'+o.p+'%</span></div><div class="tg-balls">'+o.j.map(function(x){return '<span class="tg-ball">'+String(x).padStart(2,'0')+'</span>'}).join('')+'</div></div>'}).join('');st.textContent='30 jogos gerados com base em '+hist.length+' concursos analisados.'}catch(e){st.textContent='Não foi possível carregar o histórico agora. Tente novamente.'}}document.addEventListener('click',function(e){if(e.target&&e.target.id==='tgGerar')gerar();if(e.target&&e.target.id==='thorGeradorVoltar'){fechar();if(history.state&&history.state.thorGerador)history.back()}});window.addEventListener('popstate',fechar);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',instalar);else instalar();new MutationObserver(instalar).observe(document.documentElement,{childList:true,subtree:true})})();</script><script id="thorHomeTopo118Js">(function(){function montar(){var h=document.querySelector('#overlayListaResultados .home-header');if(!h)return;if(!document.getElementById('thorHomeTopoImg'))h.innerHTML='<img id="thorHomeTopoImg" src="./thor-home-topo-v408.webp" alt="THOR LOTERIAS">'}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',montar,{once:true});else montar();new MutationObserver(montar).observe(document.documentElement,{childList:true,subtree:true})})();</script><script defer src="./thor-loterias-turbo-v112-overlay.js?thor_force_update=473"><\/script><script defer src="./frequencia-concorrencia-thor7.js?v=thor7-v117-teste"></script><script defer src="./posicionamento-dezenas-thor7.js?v=thor7-v117-teste"></script><script defer src="./posicionamento-auto-thor7.js?v=thor7-v117-teste"></script><script defer src="./remover-botoes-loterias-pos-thor7.js?v=thor7-v117-teste"></script><script defer src="./gerar-topo-input-thor7.js?v=thor7-v117-teste"></script><script defer src="./thor-voltar-celular.js?v=thor7-v117-teste"></script><script defer src="./remover-jogos-home-thor7.js?v=thor7-v117-teste"></script><script defer src="./jogos-salvos-home-v144.js?v=thor7-v396-scroll-defer"></script><script defer src="./salvar-jogos-desdobrados-thor7.js?v=thor7-v117-teste"></script><script defer src="./dupla-sena-dois-sorteios-thor7.js?v=thor7-v117-teste"></script><script defer src="./frequencia-concorrencia-thor7.js?v=thor7-v117-teste"></script><script defer src="./colar-dezenas-thor7.js?v=thor7-v117-teste"></script><script defer src="./copiar-dezenas-falha-thor7.js?v=thor7-v117-teste"></script></body>
 </html>
 
 <style id="frequencia-dezena-barra-fina-quadrada-final">
