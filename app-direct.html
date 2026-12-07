@@ -829,7 +829,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v485-analise-referencia'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v486-proporcoes-analise'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -5543,7 +5543,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V485 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V486 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -18929,6 +18929,83 @@ html body #overlayTendencia #tendUltimoResultado:has(.analise-globo) {
 #overlayTendencia .thor-rep-linha {
   grid-template-columns:minmax(66px,1fr) minmax(49px,.9fr) minmax(12px,1.2fr) minmax(43px,.7fr)!important;
 }
+
+/* Hierarquia e acabamentos do modelo de Estatísticas. */
+html body #overlayTendencia > .top {
+  height:64px!important;
+  gap:5px!important;
+  padding-inline:7px!important;
+  background:
+    radial-gradient(ellipse 50% 180% at 92% 18%,transparent 92%,#0d7ec4 96%,transparent 98%),
+    radial-gradient(ellipse at 60% 0,#0d64a5,transparent 48%),
+    linear-gradient(130deg,#04132d,#092e51 48%,#031229 77%)!important;
+}
+html body #overlayTendencia #tendGameTabs {top:64px!important}
+html body #overlayTendencia > .top #tendenciaVoltar {
+  flex-basis:37px;width:37px!important;
+  border:0!important;
+  border-right:1px solid #a7cced!important;
+  border-radius:0;
+  box-shadow:none;
+  background-size:85% auto!important;
+}
+#overlayTendencia .analise-cabecalho {justify-content:space-between;gap:4px}
+#overlayTendencia .analise-cabecalho > div {flex:1;text-align:center;min-width:0}
+html body #overlayTendencia > .top #tendenciaTitulo {
+  font-size:clamp(24px,7.7vw,58px)!important;
+  letter-spacing:-.045em;
+  text-shadow:0 1px #a7bbc9,0 2px #6687a6,0 4px 3px #000;
+}
+#overlayTendencia .analise-cabecalho small {
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  font-size:clamp(14px,3.8vw,28px);letter-spacing:.01em;
+}
+#overlayTendencia .analise-cabecalho small::before,
+#overlayTendencia .analise-cabecalho small::after {
+  content:"";height:1px;width:12%;background:#dcecff;
+}
+#overlayTendencia .analise-cabecalho .analise-grafico i {
+  background:linear-gradient(#ceff71,#26990b);border-color:#adf049;
+}
+#overlayTendencia .analise-lema {
+  max-width:10ch;justify-self:center;text-decoration:underline;
+  text-underline-offset:3px;text-decoration-thickness:2px;
+}
+html body #overlayTendencia #tendUltimoResultado:has(.analise-globo) {
+  grid-template-columns:clamp(77px,25%,177px) minmax(0,1fr);
+  min-height:117px;
+  background:
+    radial-gradient(ellipse 112% 160% at 2% -52%,transparent 92%,#0674e2 94%,#73e7ff 96%,#004d9b 97%,transparent 100%),
+    radial-gradient(ellipse 117% 172% at 4% -55%,transparent 95%,#1274c0 97%,transparent 99%),
+    linear-gradient(115deg,#03204b,#021224 66%,#003063)!important;
+}
+#overlayTendencia .analise-globo {
+  border-right:1px solid #199ae8;
+  padding-right:3px;
+}
+html body #overlayTendencia #tendUltimoResultado .res-concurso-num {
+  text-align:left;padding-left:clamp(10px,6vw,40px);
+  font-size:clamp(18px,5.1vw,30px)!important;
+}
+html body #overlayTendencia #tendUltimoResultado .res-card-title {font-weight:900!important}
+html body #overlayTendencia #tendSubtabRow .subtab-btn {box-shadow:var(--analise-relevo)!important}
+html body #overlayTendencia #tendSubtabRow .subtab-btn::before {
+  font-size:clamp(14px,3.75vw,24px)!important;
+}
+html body #overlayTendencia #tendPanel > .analise-acoes {grid-template-columns:minmax(0,2.15fr) minmax(0,1fr)}
+#overlayTendencia .analise-chamada {font-size:clamp(12px,3.8vw,25px);max-width:11ch;justify-self:center}
+html body #overlayTendencia #tendPanel #tendAtualizarBtn {font-style:italic}
+#overlayTendencia #tendAtualizarBtn::before {content:"⟳";margin-right:7px;font-weight:900}
+html body #overlayTendencia #tendPanel .thor-repeticao {
+  padding-right:clamp(53px,19%,152px)!important;
+  background:
+    url('./analise-trevo-v485.webp') right 2px top 119px / clamp(50px,18%,149px) auto no-repeat,
+    radial-gradient(ellipse at 97% 158px,#159b38,#03467c 22%,transparent 42%),
+    radial-gradient(ellipse 100% 300px at 0% -100px,transparent 93%,#0374d5 96%,#53dcff 97%,transparent 100%),
+    linear-gradient(150deg,#2e5973,#041a31 58%,#03558d)!important;
+}
+html body #overlayTendencia #tendConteudo .thor-rep-titulo {border-radius:0 12px 0 0}
+html body #overlayTendencia #tendConteudo .thor-rep-linha:nth-child(2) .thor-rep-pct {background:var(--analise-azul)!important}
 
 </style>
 <style id="thorGeradorPalpitesCss">#thorGeradorPalpites{display:none;position:fixed;inset:0;z-index:99995;background:#07101f;color:#fff;overflow:auto;font-family:Arial,sans-serif}#thorGeradorPalpites .tg-head{height:54px;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid #28496c;position:sticky;top:0;background:#07101f;z-index:2}.tg-back{width:40px;height:34px;border:1px solid #597895;border-radius:7px;background:#263c52;color:#fff;font-size:20px}.tg-body{padding:16px;max-width:600px;margin:auto}.tg-card{background:#101d2d;border:1px solid #38536d;border-radius:12px;padding:14px;margin-bottom:12px}.tg-label{display:block;font-size:12px;font-weight:700;margin:0 0 6px;color:#cfe5f7}.tg-select,.tg-input{width:100%;height:42px;box-sizing:border-box;border:1px solid #58738d;border-radius:8px;background:#071522;color:#fff;padding:0 10px;font-size:15px;margin-bottom:12px}.tg-btn{width:100%;height:44px;border:1px solid #76ffb7;border-radius:8px;background:linear-gradient(#29bd78,#087f4c);color:#fff;font-weight:900;font-size:15px;box-shadow:inset 0 2px 2px rgba(255,255,255,.35),0 3px 0 #045c36}.tg-status{text-align:center;font-size:12px;color:#bcd1e4;margin:10px 0}.tg-game{border:1px solid #38536d;background:#0b1725;border-radius:9px;padding:10px;margin:8px 0}.tg-line{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;font-weight:800}.tg-pct{color:#7dffb8;font-size:15px}.tg-balls{display:flex;flex-wrap:wrap;gap:5px}.tg-ball{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(#9b48df,#5d168f);border:1px solid #d9a8ff;color:#fff;font-size:11px;font-weight:900}</style><div id="thorGeradorPalpites"><div class="tg-head"><button class="tg-back" id="thorGeradorVoltar" type="button">←</button><strong>Gerador de Palpites</strong></div><div class="tg-body"><div class="tg-card"><label class="tg-label">Loteria</label><select class="tg-select" id="tgLoteria"><option value="lotofacil">Lotofácil</option><option value="megasena">Mega-Sena</option><option value="quina">Quina</option><option value="lotomania">Lotomania</option><option value="diadesorte">Dia de Sorte</option><option value="timemania">Timemania</option><option value="duplasena">Dupla Sena</option><option value="supersete">Super Sete</option></select><label class="tg-label">Concursos para analisar (10 a 500)</label><input class="tg-input" id="tgConcursos" type="number" min="10" max="500" value="50" inputmode="numeric"><button class="tg-btn" id="tgGerar" type="button">GERAR 30 JOGOS</button><div class="tg-status" id="tgStatus">A porcentagem usa frequência, recência e atraso dos concursos analisados.</div></div><div id="tgResultados"></div></div></div><script>(function(){var cfg={lotofacil:{nome:'Lotofácil',max:25,qtd:15},megasena:{nome:'Mega-Sena',max:60,qtd:6},quina:{nome:'Quina',max:80,qtd:5},lotomania:{nome:'Lotomania',max:100,qtd:50},diadesorte:{nome:'Dia de Sorte',max:31,qtd:7},timemania:{nome:'Timemania',max:80,qtd:10},duplasena:{nome:'Dupla Sena',max:50,qtd:6},supersete:{nome:'Super Sete',max:10,qtd:7}};function $(x){return document.getElementById(x)}function abrir(){var t=$('thorGeradorPalpites');if(t){t.style.display='block';try{history.pushState({thorGerador:true},'',location.href)}catch(_){}}}function fechar(){var t=$('thorGeradorPalpites');if(t)t.style.display='none'}function instalar(){if($('menuGeradorPalpites'))return;var alvos=['menuPadroes','menuAtualizar'];var ref=null;for(var i=0;i<alvos.length;i++){ref=$(alvos[i]);if(ref)break}if(!ref)return;var b=document.createElement('button');b.id='menuGeradorPalpites';b.className=ref.className||'';b.type='button';b.textContent='Gerador de Palpites';b.onclick=function(e){e.preventDefault();if(typeof closeDrawer==='function')closeDrawer();abrir()};ref.parentNode.insertBefore(b,ref)}async function obterUltimo(chave){var c=cfg[chave],g=null,cacheKey='thorGeradorHist:'+chave;if(typeof GAMES!=='undefined'&&Array.isArray(GAMES))g=GAMES.find(function(x){var slug=String(x.slug||x.altSlug||'').toLowerCase();var nome=String(x.nome||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');var alvo=c.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');return slug===chave||nome===alvo||nome.includes(alvo)||alvo.includes(nome)});for(var tent=0;tent<3;tent++){if(g&&typeof fetchConcursoLoteria==='function'){try{var d=await fetchConcursoLoteria(g);if(d&&(d.concurso||d.numero)&&dezenas(d).length){try{localStorage.setItem(cacheKey,JSON.stringify(d))}catch(_){ }return {g:g,d:d}}}catch(_){}}var slug=(g&&(g.slug||g.altSlug))||chave;var urls=['https://servicebus2.caixa.gov.br/portaldeloterias/api/'+slug+'?t='+Date.now(),'https://loteriascaixa-api.herokuapp.com/api/'+slug+'/latest?t='+Date.now()];for(var i=0;i<urls.length;i++){try{var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},7000),r=await fetch(urls[i],{cache:'no-store',signal:ctl.signal,headers:{Accept:'application/json','Cache-Control':'no-cache'}});clearTimeout(tm);if(!r.ok)continue;var d=await r.json();if((d.concurso||d.numero)&&dezenas(d).length){try{localStorage.setItem(cacheKey,JSON.stringify(d))}catch(_){ }return {g:g||{slug:slug,altSlug:slug,nome:c.nome},d:d}}}catch(_){}}if(tent<2)await new Promise(function(ok){setTimeout(ok,500*(tent+1))})}try{var saved=JSON.parse(localStorage.getItem(cacheKey)||'null');if(saved&&(saved.concurso||saved.numero)&&dezenas(saved).length)return {g:g||{slug:chave,altSlug:chave,nome:c.nome},d:saved}}catch(_){ }throw new Error('Histórico indisponível')}function dezenas(d){var a=d&&(d.listaDezenas||d.dezenas||d.numeros||d.listaDezenasSegundoSorteio);return Array.isArray(a)?a.map(Number).filter(Number.isFinite):[]}async function gerar(){var chave=$('tgLoteria').value,c=cfg[chave],n=Math.max(10,Math.min(500,parseInt($('tgConcursos').value)||50)),st=$('tgStatus'),out=$('tgResultados');st.textContent='Analisando '+n+' concursos...';out.innerHTML='';try{var ult=await obterUltimo(chave),numero=Number(ult.d.concurso||ult.d.numero||0),hist=[];for(var k=0;k<n&&numero-k>0;k++){try{var d;if(k===0)d=ult.d;else if(typeof fetchConcursoLoteria==='function'){for(var tt=0;tt<3;tt++){try{d=await fetchConcursoLoteria(ult.g,numero-k);if(dezenas(d).length)break}catch(_){if(tt<2)await new Promise(function(ok){setTimeout(ok,300*(tt+1))})}}}var dz=dezenas(d);if(dz.length)hist.push(dz)}catch(_){}}if(!hist.length){var dz0=dezenas(ult.d);if(dz0.length)hist.push(dz0)}if(!hist.length)throw new Error('Sem concursos');var freq=Array(c.max+1).fill(0),ultimo=Array(c.max+1).fill(hist.length);hist.forEach(function(j,idx){j.forEach(function(x){if(x>=1&&x<=c.max){freq[x]++;if(ultimo[x]===hist.length)ultimo[x]=idx}})});var score=[];for(var x=1;x<=c.max;x++){var f=freq[x]/hist.length,r=1-(Math.min(ultimo[x],hist.length)/hist.length),a=Math.min(ultimo[x]/Math.max(1,hist.length*.25),1);score[x]=.55*f+.25*r+.20*a+.03}function um(){var pool=[];for(var x=1;x<=c.max;x++)pool.push(x);var jogo=[];while(jogo.length<c.qtd&&pool.length){var total=pool.reduce(function(s,x){return s+score[x]},0),r=Math.random()*total,sel=pool[0];for(var i=0;i<pool.length;i++){r-=score[pool[i]];if(r<=0){sel=pool[i];break}}jogo.push(sel);pool.splice(pool.indexOf(sel),1)}return jogo.sort(function(a,b){return a-b})}var jogos=[],seen=new Set;while(jogos.length<30){var j=um(),key=j.join('-');if(!seen.has(key)){seen.add(key);var raw=j.reduce(function(s,x){return s+score[x]},0)/j.length;var maxScore=Math.max.apply(null,score.slice(1)),pct=Math.round(Math.max(1,Math.min(99,raw/maxScore*100)));jogos.push({j:j,p:pct})}}jogos.sort(function(a,b){return b.p-a.p});out.innerHTML=jogos.map(function(o,i){return '<div class="tg-game"><div class="tg-line"><span>Jogo '+String(i+1).padStart(2,'0')+'</span><span class="tg-pct">'+o.p+'%</span></div><div class="tg-balls">'+o.j.map(function(x){return '<span class="tg-ball">'+String(x).padStart(2,'0')+'</span>'}).join('')+'</div></div>'}).join('');st.textContent='30 jogos gerados com base em '+hist.length+' concursos analisados.'}catch(e){st.textContent='Não foi possível carregar o histórico agora. Tente novamente.'}}document.addEventListener('click',function(e){if(e.target&&e.target.id==='tgGerar')gerar();if(e.target&&e.target.id==='thorGeradorVoltar'){fechar();if(history.state&&history.state.thorGerador)history.back()}});window.addEventListener('popstate',fechar);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',instalar);else instalar();new MutationObserver(instalar).observe(document.documentElement,{childList:true,subtree:true})})();</script><script id="thorHomeTopo118Js">(function(){function montar(){var h=document.querySelector('#overlayListaResultados .home-header');if(!h)return;if(!document.getElementById('thorHomeTopoImg'))h.innerHTML='<img id="thorHomeTopoImg" src="./thor-home-topo-v408.webp" alt="THOR LOTERIAS">'}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',montar,{once:true});else montar();new MutationObserver(montar).observe(document.documentElement,{childList:true,subtree:true})})();</script><script defer src="./thor-loterias-turbo-v112-overlay.js?thor_force_update=473"><\/script><script defer src="./frequencia-concorrencia-thor7.js?v=thor7-v117-teste"></script><script defer src="./posicionamento-dezenas-thor7.js?v=thor7-v117-teste"></script><script defer src="./posicionamento-auto-thor7.js?v=thor7-v117-teste"></script><script defer src="./remover-botoes-loterias-pos-thor7.js?v=thor7-v117-teste"></script><script defer src="./gerar-topo-input-thor7.js?v=thor7-v117-teste"></script><script defer src="./thor-voltar-celular.js?v=thor7-v117-teste"></script><script defer src="./remover-jogos-home-thor7.js?v=thor7-v117-teste"></script><script defer src="./jogos-salvos-home-v144.js?v=thor7-v396-scroll-defer"></script><script defer src="./salvar-jogos-desdobrados-thor7.js?v=thor7-v117-teste"></script><script defer src="./dupla-sena-dois-sorteios-thor7.js?v=thor7-v117-teste"></script><script defer src="./frequencia-concorrencia-thor7.js?v=thor7-v117-teste"></script><script defer src="./colar-dezenas-thor7.js?v=thor7-v117-teste"></script><script defer src="./copiar-dezenas-falha-thor7.js?v=thor7-v117-teste"></script></body>

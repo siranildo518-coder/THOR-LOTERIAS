@@ -433,3 +433,80 @@ html body #overlayTendencia #tendUltimoResultado:has(.analise-globo) {
 #overlayTendencia .thor-rep-linha {
   grid-template-columns:minmax(66px,1fr) minmax(49px,.9fr) minmax(12px,1.2fr) minmax(43px,.7fr)!important;
 }
+
+/* Hierarquia e acabamentos do modelo de Estatísticas. */
+html body #overlayTendencia > .top {
+  height:64px!important;
+  gap:5px!important;
+  padding-inline:7px!important;
+  background:
+    radial-gradient(ellipse 50% 180% at 92% 18%,transparent 92%,#0d7ec4 96%,transparent 98%),
+    radial-gradient(ellipse at 60% 0,#0d64a5,transparent 48%),
+    linear-gradient(130deg,#04132d,#092e51 48%,#031229 77%)!important;
+}
+html body #overlayTendencia #tendGameTabs {top:64px!important}
+html body #overlayTendencia > .top #tendenciaVoltar {
+  flex-basis:37px;width:37px!important;
+  border:0!important;
+  border-right:1px solid #a7cced!important;
+  border-radius:0;
+  box-shadow:none;
+  background-size:85% auto!important;
+}
+#overlayTendencia .analise-cabecalho {justify-content:space-between;gap:4px}
+#overlayTendencia .analise-cabecalho > div {flex:1;text-align:center;min-width:0}
+html body #overlayTendencia > .top #tendenciaTitulo {
+  font-size:clamp(24px,7.7vw,58px)!important;
+  letter-spacing:-.045em;
+  text-shadow:0 1px #a7bbc9,0 2px #6687a6,0 4px 3px #000;
+}
+#overlayTendencia .analise-cabecalho small {
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  font-size:clamp(14px,3.8vw,28px);letter-spacing:.01em;
+}
+#overlayTendencia .analise-cabecalho small::before,
+#overlayTendencia .analise-cabecalho small::after {
+  content:"";height:1px;width:12%;background:#dcecff;
+}
+#overlayTendencia .analise-cabecalho .analise-grafico i {
+  background:linear-gradient(#ceff71,#26990b);border-color:#adf049;
+}
+#overlayTendencia .analise-lema {
+  max-width:10ch;justify-self:center;text-decoration:underline;
+  text-underline-offset:3px;text-decoration-thickness:2px;
+}
+html body #overlayTendencia #tendUltimoResultado:has(.analise-globo) {
+  grid-template-columns:clamp(77px,25%,177px) minmax(0,1fr);
+  min-height:117px;
+  background:
+    radial-gradient(ellipse 112% 160% at 2% -52%,transparent 92%,#0674e2 94%,#73e7ff 96%,#004d9b 97%,transparent 100%),
+    radial-gradient(ellipse 117% 172% at 4% -55%,transparent 95%,#1274c0 97%,transparent 99%),
+    linear-gradient(115deg,#03204b,#021224 66%,#003063)!important;
+}
+#overlayTendencia .analise-globo {
+  border-right:1px solid #199ae8;
+  padding-right:3px;
+}
+html body #overlayTendencia #tendUltimoResultado .res-concurso-num {
+  text-align:left;padding-left:clamp(10px,6vw,40px);
+  font-size:clamp(18px,5.1vw,30px)!important;
+}
+html body #overlayTendencia #tendUltimoResultado .res-card-title {font-weight:900!important}
+html body #overlayTendencia #tendSubtabRow .subtab-btn {box-shadow:var(--analise-relevo)!important}
+html body #overlayTendencia #tendSubtabRow .subtab-btn::before {
+  font-size:clamp(14px,3.75vw,24px)!important;
+}
+html body #overlayTendencia #tendPanel > .analise-acoes {grid-template-columns:minmax(0,2.15fr) minmax(0,1fr)}
+#overlayTendencia .analise-chamada {font-size:clamp(12px,3.8vw,25px);max-width:11ch;justify-self:center}
+html body #overlayTendencia #tendPanel #tendAtualizarBtn {font-style:italic}
+#overlayTendencia #tendAtualizarBtn::before {content:"⟳";margin-right:7px;font-weight:900}
+html body #overlayTendencia #tendPanel .thor-repeticao {
+  padding-right:clamp(53px,19%,152px)!important;
+  background:
+    url('./analise-trevo-v485.webp') right 2px top 119px / clamp(50px,18%,149px) auto no-repeat,
+    radial-gradient(ellipse at 97% 158px,#159b38,#03467c 22%,transparent 42%),
+    radial-gradient(ellipse 100% 300px at 0% -100px,transparent 93%,#0374d5 96%,#53dcff 97%,transparent 100%),
+    linear-gradient(150deg,#2e5973,#041a31 58%,#03558d)!important;
+}
+html body #overlayTendencia #tendConteudo .thor-rep-titulo {border-radius:0 12px 0 0}
+html body #overlayTendencia #tendConteudo .thor-rep-linha:nth-child(2) .thor-rep-pct {background:var(--analise-azul)!important}
