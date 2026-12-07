@@ -829,7 +829,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v484-analise-compacta'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v485-analise-referencia'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -5543,7 +5543,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V484 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V485 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -5894,9 +5894,9 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <header class="top" style="border-radius:0;display:flex;align-items:center;gap:10px;padding:12px 16px 14px;">
     <button id="tendenciaVoltar" type="button" aria-label="Voltar">←</button>
     <div class="analise-cabecalho">
-      <span class="analise-grafico" aria-hidden="true"><i></i><i></i><i></i></span>
       <div><h1 id="tendenciaTitulo">Thor Loterias</h1><small>Estatísticas</small></div>
       <span class="analise-grafico" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="analise-selo">Análises<br>Mais chances</span>
     </div>
   </header>
   <div class="home-tabs" id="tendGameTabs" style="padding:14px 16px 4px;"></div>
@@ -5920,7 +5920,8 @@ body:has(#overlayListaResultados.show) #resultsSection{
     </div>
 
     <div id="tendPanel" class="stat-dark-wrap">
-      <div class="card">
+      <div class="card analise-acoes">
+        <div class="analise-controles">
         <select id="tendQtdSelect" class="qtd-pill" style="font-size:11.5px;padding:7px 26px 7px 30px;background-size:11px 11px, 9px 9px;background-position:11px center, right 11px center;">
           <option value="5">Últimos 5 concursos</option>
           <option value="10">Últimos 10 concursos</option>
@@ -5929,6 +5930,8 @@ body:has(#overlayListaResultados.show) #resultsSection{
           <option value="100">Últimos 100 concursos</option>
         </select>
         <button class="btn-confirm btn-3d" id="tendAtualizarBtn" style="width:100%;margin-top:9px;padding:9px;border-radius:9px;border:none;font-size:12.5px;">ATUALIZAR</button>
+        </div>
+        <p class="analise-chamada">Mais <strong>probabilidades</strong> para você!</p>
       </div>
       <div id="tendConteudo"></div>
     </div>
@@ -12467,7 +12470,8 @@ function aplicarFaixaCombinacoes(g){
 // ---------- Tendência: faixa de loterias no topo (troca as falhas exibidas, sem navegar) ----------
 const tendGameTabs = document.getElementById('tendGameTabs');
 const tendGameRefs = [];
-GAMES.forEach(g=>{
+const ordemAnalise = ['MS','LF','QN','LM','DIA','S7','TM','DS'];
+ordemAnalise.map(codigo => GAMES.find(g => g.code === codigo)).filter(Boolean).forEach(g=>{
   const isAtual = g.code === tendGameAtual.code;
   const tab = document.createElement('button');
   tab.className = 'home-tab' + (isAtual ? ' active':'');
@@ -12479,6 +12483,10 @@ GAMES.forEach(g=>{
   tendGameRefs.push({tab, g});
   tendGameTabs.appendChild(tab);
 });
+const lemaAnalise=document.createElement('span');
+lemaAnalise.className='analise-lema';
+lemaAnalise.textContent='Jogue com inteligência!';
+tendGameTabs.appendChild(lemaAnalise);
 
 function thorAtualizarQuantidadeFalhas(g){
  const el=document.getElementById('quenteTopoSelect'),grade=document.getElementById('thorQuantidadeFalhasGrade');if(!el||!grade)return;
@@ -12611,10 +12619,7 @@ function renderUltimoResultadoTend(g, data){
   const podeAvancar = maisRecente && data.concurso < maisRecente;
   tendVendoUltimo = !podeAvancar; // só true quando o concurso mostrado é de fato o mais recente conhecido
   box.innerHTML = `
-    <div class="analise-globo" aria-hidden="true">
-      <div class="analise-globo-gaiola"><i></i><i></i><i></i><i></i><i></i></div>
-      <span class="analise-globo-base"></span><span class="analise-trevo">🍀</span>
-    </div>
+    <img class="analise-globo" src="./analise-globo-v485.webp" alt="" width="220" height="220">
     <div class="analise-resultado-dados">
       <div class="res-nav-row">
         <div class="res-card-title">Último resultado</div>
@@ -12623,7 +12628,7 @@ function renderUltimoResultadoTend(g, data){
       </div>
       <div class="res-concurso-num">Nº ${data.concurso}</div>
     ${ballsHtml}
-    <div class="res-local" style="font-size:9px;">${data.local ? `Sorteio em ${data.local} • ` : ''}${data.data || '—'}</div>
+    <div class="res-local"><span aria-hidden="true">▦</span> ${data.local ? `Sorteio em ${data.local} • ` : ''}${data.data || '—'}</div>
     </div>`;
 
   document.getElementById('tendResAnterior').addEventListener('click', ()=> atualizarUltimoResultadoTend(g, data.concurso-1));
@@ -18736,7 +18741,7 @@ html body #overlayTendencia #tendGameTabs .home-tab[data-game="MS"] {--cor-loter
 html body #overlayTendencia #tendGameTabs .home-tab[data-game="S7"] {--cor-loteria:#0878bd}
 html body #overlayTendencia #tendUltimoResultado:has(.analise-globo) {
   display:grid;
-  grid-template-columns:clamp(54px,18%,102px) minmax(0,1fr);
+  grid-template-columns:clamp(68px,24%,160px) minmax(0,1fr);
   align-items:center;
   gap:7px;
   padding:6px 7px!important;
@@ -18744,39 +18749,8 @@ html body #overlayTendencia #tendUltimoResultado:has(.analise-globo) {
 }
 #overlayTendencia .analise-resultado-dados{min-width:0;text-align:center}
 #overlayTendencia .analise-globo {
-  position:relative;
-  width:100%;
-  max-width:99px;
-  aspect-ratio:1 / 1.12;
-  border-right:1px solid #3bbcff;
-  filter:drop-shadow(0 0 4px #31aaff85);
-}
-#overlayTendencia .analise-globo-gaiola {
-  position:absolute;inset:4% 13% 17% 3%;overflow:hidden;
-  border-radius:50%;border:1px solid #d9eeff;
-  box-shadow:inset 0 0 3px #cce7ff,0 0 3px #81bbec;
-  background:linear-gradient(145deg,#5390ba55,#0a214145);
-}
-#overlayTendencia .analise-globo-gaiola::before,
-#overlayTendencia .analise-globo-gaiola::after {
-  content:"";position:absolute;inset:-1px 19%;border:1px solid #dbedff;border-radius:50%;
-}
-#overlayTendencia .analise-globo-gaiola::after {inset:-1px 36%}
-#overlayTendencia .analise-globo-gaiola i {
-  position:absolute;left:var(--x,12%);bottom:var(--y,14%);width:23%;aspect-ratio:1;
-  border-radius:50%;background:radial-gradient(circle at 30% 28%,#fff,#becad9 52%,#345371 86%);
-}
-#overlayTendencia .analise-globo-gaiola i:nth-child(2){--x:30%;--y:7%}
-#overlayTendencia .analise-globo-gaiola i:nth-child(3){--x:48%;--y:9%}
-#overlayTendencia .analise-globo-gaiola i:nth-child(4){--x:27%;--y:29%}
-#overlayTendencia .analise-globo-gaiola i:nth-child(5){--x:44%;--y:24%}
-#overlayTendencia .analise-globo-base {
-  position:absolute;left:16%;bottom:8%;width:53%;height:13%;border-radius:50%;
-  background:linear-gradient(#75889e,#eaf4ff 46%,#8398b3 66%,#162335);
-}
-#overlayTendencia .analise-trevo {
-  position:absolute;right:1%;bottom:6%;font-size:clamp(21px,8vw,45px);
-  line-height:1;filter:drop-shadow(1px 2px 2px #000);
+  width:100%;height:auto;display:block;object-fit:contain;
+  filter:drop-shadow(0 0 5px #49bfff87);
 }
 html body #overlayTendencia #tendUltimoResultado .res-nav-row {
   display:grid;
@@ -18833,6 +18807,127 @@ html body #overlayTendencia #tendConteudo .thor-rep-linha {
 }
 html body #overlayTendencia #tendConteudo .thor-rep-linha > span:not(.thor-rep-pct) {
   color:#0b2141!important;text-shadow:none!important;
+}
+
+/* Moldura esportiva azul, com ilustrações fora das áreas de leitura. */
+html body #overlayTendencia {
+  background:linear-gradient(135deg,#dcefff,#92b1c8 45%,#c9deec)!important;
+}
+html body #overlayTendencia > .top {
+  background:
+    radial-gradient(ellipse at 17% -25%,#1668ae,transparent 53%),
+    radial-gradient(ellipse at 71% 100%,#0082cf,transparent 48%),
+    linear-gradient(135deg,#051329,#071c35 66%,#082b53)!important;
+  box-shadow:inset 0 -3px 7px #02a5fc,0 3px 6px #173451!important;
+}
+html body #overlayTendencia > .top #tendenciaVoltar {
+  background: url('./analise-trevo-v485.webp') center / 70% 70% no-repeat!important;
+  font-size:0!important;
+  border-color:#67b9db!important;
+}
+html body #overlayTendencia > .top #tendenciaTitulo {
+  white-space:nowrap;
+  font-size:clamp(21px,6.25vw,55px)!important;
+  text-shadow:0 2px #57748d,0 4px 4px #000;
+}
+#overlayTendencia .analise-cabecalho {gap:5px}
+#overlayTendencia .analise-selo {
+  display:block;border:1px solid #a1d5fe;padding:4px 3px;border-radius:6px;
+  font-size:clamp(7px,1.7vw,12px);line-height:1.16;
+  font-weight:900;text-transform:uppercase;color:#fff;
+}
+html body #overlayTendencia #tendGameTabs {
+  grid-template-columns:repeat(10,minmax(0,1fr))!important;
+  background:linear-gradient(145deg,#e0f2ff,#a2bccd 65%,#e4f5ff)!important;
+}
+html body #overlayTendencia #tendGameTabs .home-tab {
+  grid-column:span 2;
+  min-height:36px!important;
+  padding-inline:1px!important;
+  font-size:clamp(9px,2.45vw,15px)!important;
+  background:linear-gradient(var(--cor-loteria),color-mix(in srgb,var(--cor-loteria) 38%,#071329) 67%,var(--cor-loteria))!important;
+}
+html body #overlayTendencia #tendGameTabs .home-tab:nth-child(n+6) {grid-column:span 2}
+#overlayTendencia .analise-lema {
+  grid-column:span 4;
+  align-self:center;
+  color:#092250;font:italic 900 clamp(11px,3.3vw,22px)/1 Arial;
+  text-align:center;
+}
+html body #overlayTendencia #tendUltimoResultado:has(.analise-globo) {
+  background:radial-gradient(ellipse at 105% 160%,#045eaa,transparent 71%),
+    radial-gradient(ellipse at 28% 65%,#07477d,transparent 52%),#031529!important;
+  box-shadow:inset 0 0 0 1px #91ecff,inset 0 -4px 9px #04a5ff,0 3px 4px #173854!important;
+  min-height:110px;
+}
+html body #overlayTendencia #tendUltimoResultado .result-ball-sm {
+  background:radial-gradient(circle at 35% 21%,#71ec50 0%,#149c12 36%,#086009 72%,#093c08 86%,#8edd43 100%)!important;
+  filter:none!important;
+  color:#fff!important;
+  font-weight:900!important;
+  text-shadow:0 1px 2px #082d06!important;
+  box-shadow:inset 0 1px 2px #dcffb6,0 1px 4px #4ef431!important;
+}
+html body #overlayTendencia #tendPanel > .analise-acoes {
+  display:grid;grid-template-columns:minmax(0,2.7fr) minmax(0,1fr);align-items:center;gap:7px;
+  background:radial-gradient(ellipse at 115% 140%,#0471bc,transparent 65%),var(--analise-aco)!important;
+}
+#overlayTendencia .analise-chamada {
+  margin:0;text-align:center;font:italic 900 clamp(10px,2.8vw,20px)/1.05 Arial;
+}
+#overlayTendencia #tendPanel .analise-chamada strong {color:#ffea59!important}
+html body #overlayTendencia #tendPanel #tendQtdSelect {width:100%}
+html body #overlayTendencia #tendPanel #tendAtualizarBtn {
+  border-radius:20px!important;
+  background:linear-gradient(#68df28,#157d08 48%,#06411a 88%,#24ae13)!important;
+  box-shadow:inset 0 1px 3px #ecffd4,inset 0 0 5px #9aff4f,0 3px 5px #04172c!important;
+}
+html body #overlayTendencia #tendPanel .stat-note-dark,
+html body #overlayTendencia #tendPanel .stat-note-dark strong {
+  color:#0a2848!important;text-shadow:none!important;
+}
+html body #overlayTendencia #tendPanel .thor-repeticao {
+  position:relative;
+  isolation:isolate;
+  background:
+    url('./analise-trevo-v485.webp') right 4px top 81px / clamp(42px,14%,125px) auto no-repeat,
+    radial-gradient(ellipse at 105% 72%,#0ac553,#055a96 24%,transparent 47%),
+    linear-gradient(150deg,#244761,#041c34 65%,#024371)!important;
+  padding-right:clamp(47px,15%,134px)!important;
+  border-color:#a6d9f9!important;
+  box-shadow:var(--analise-luz)!important;
+}
+html body #overlayTendencia #tendConteudo .thor-rep-titulo {
+  background:var(--analise-prata);
+  font-size:clamp(13px,3.75vw,23px);
+}
+html body #overlayTendencia #tendConteudo .thor-repeticao .thor-rep-linha,
+html body #overlayTendencia #tendConteudo .thor-rep-linha > span:not(.thor-rep-pct) {
+  color:#fff!important;
+}
+#overlayTendencia .thor-rep-resumo {gap:4px;padding:5px}
+#overlayTendencia .thor-rep-box {min-height:56px!important}
+#overlayTendencia .thor-rep-dado {font-size:clamp(9px,2.5vw,14px)}
+#overlayTendencia .thor-rep-linhas {padding-inline:6px}
+#overlayTendencia .thor-rep-linha {
+  grid-template-columns:minmax(54px,1fr) minmax(49px,.9fr) minmax(12px,1.2fr) minmax(45px,.7fr)!important;
+}
+@media(max-width:360px){
+  #overlayTendencia .analise-cabecalho .analise-grafico{display:none}
+  html body #overlayTendencia #tendGameTabs .clover-wrap{width:9px!important;height:9px!important;flex-basis:9px}
+  html body #overlayTendencia #tendGameTabs .home-tab {gap:1px!important}
+}
+html body #overlayTendencia #tendUltimoResultado:has(.analise-globo) {
+  background:
+    radial-gradient(ellipse 105% 145% at 10% -40%,transparent 93%,#1378d3 96%,#6aeaff 97%,#006cec 98%,transparent 100%),
+    radial-gradient(ellipse at 105% 160%,#045eaa,transparent 71%),
+    radial-gradient(ellipse at 28% 65%,#07477d,transparent 52%),#031529!important;
+}
+#overlayTendencia #tendConteudo {display:flex;flex-direction:column}
+#overlayTendencia #tendConteudo .thor-repeticao {order:-1}
+#overlayTendencia .thor-rep-linha>span:first-child {white-space:nowrap}
+#overlayTendencia .thor-rep-linha {
+  grid-template-columns:minmax(66px,1fr) minmax(49px,.9fr) minmax(12px,1.2fr) minmax(43px,.7fr)!important;
 }
 
 </style>

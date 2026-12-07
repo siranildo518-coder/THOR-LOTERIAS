@@ -357,7 +357,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v484-analise-compacta'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v485-analise-referencia'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4557,7 +4557,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V484 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V485 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -4925,9 +4925,9 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <header class="top" style="border-radius:0;display:flex;align-items:center;gap:10px;padding:12px 16px 14px;">
     <button id="tendenciaVoltar" type="button" aria-label="Voltar">←</button>
     <div class="analise-cabecalho">
-      <span class="analise-grafico" aria-hidden="true"><i></i><i></i><i></i></span>
       <div><h1 id="tendenciaTitulo">Thor Loterias</h1><small>Estatísticas</small></div>
       <span class="analise-grafico" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="analise-selo">Análises<br>Mais chances</span>
     </div>
   </header>
   <div class="home-tabs" id="tendGameTabs" style="padding:14px 16px 4px;"></div>
@@ -4951,7 +4951,8 @@ body:has(#overlayListaResultados.show) #resultsSection{
     </div>
 
     <div id="tendPanel" class="stat-dark-wrap">
-      <div class="card">
+      <div class="card analise-acoes">
+        <div class="analise-controles">
         <select id="tendQtdSelect" class="qtd-pill" style="font-size:11.5px;padding:7px 26px 7px 30px;background-size:11px 11px, 9px 9px;background-position:11px center, right 11px center;">
           <option value="5">Últimos 5 concursos</option>
           <option value="10">Últimos 10 concursos</option>
@@ -4960,6 +4961,8 @@ body:has(#overlayListaResultados.show) #resultsSection{
           <option value="100">Últimos 100 concursos</option>
         </select>
         <button class="btn-confirm btn-3d" id="tendAtualizarBtn" style="width:100%;margin-top:9px;padding:9px;border-radius:9px;border:none;font-size:12.5px;">ATUALIZAR</button>
+        </div>
+        <p class="analise-chamada">Mais <strong>probabilidades</strong> para você!</p>
       </div>
       <div id="tendConteudo"></div>
     </div>
@@ -11498,7 +11501,8 @@ function aplicarFaixaCombinacoes(g){
 // ---------- Tendência: faixa de loterias no topo (troca as falhas exibidas, sem navegar) ----------
 const tendGameTabs = document.getElementById('tendGameTabs');
 const tendGameRefs = [];
-GAMES.forEach(g=>{
+const ordemAnalise = ['MS','LF','QN','LM','DIA','S7','TM','DS'];
+ordemAnalise.map(codigo => GAMES.find(g => g.code === codigo)).filter(Boolean).forEach(g=>{
   const isAtual = g.code === tendGameAtual.code;
   const tab = document.createElement('button');
   tab.className = 'home-tab' + (isAtual ? ' active':'');
@@ -11510,6 +11514,10 @@ GAMES.forEach(g=>{
   tendGameRefs.push({tab, g});
   tendGameTabs.appendChild(tab);
 });
+const lemaAnalise=document.createElement('span');
+lemaAnalise.className='analise-lema';
+lemaAnalise.textContent='Jogue com inteligência!';
+tendGameTabs.appendChild(lemaAnalise);
 
 function thorAtualizarQuantidadeFalhas(g){
  const el=document.getElementById('quenteTopoSelect'),grade=document.getElementById('thorQuantidadeFalhasGrade');if(!el||!grade)return;
@@ -11642,10 +11650,7 @@ function renderUltimoResultadoTend(g, data){
   const podeAvancar = maisRecente && data.concurso < maisRecente;
   tendVendoUltimo = !podeAvancar; // só true quando o concurso mostrado é de fato o mais recente conhecido
   box.innerHTML = `
-    <div class="analise-globo" aria-hidden="true">
-      <div class="analise-globo-gaiola"><i></i><i></i><i></i><i></i><i></i></div>
-      <span class="analise-globo-base"></span><span class="analise-trevo">🍀</span>
-    </div>
+    <img class="analise-globo" src="./analise-globo-v485.webp" alt="" width="220" height="220">
     <div class="analise-resultado-dados">
       <div class="res-nav-row">
         <div class="res-card-title">Último resultado</div>
@@ -11654,7 +11659,7 @@ function renderUltimoResultadoTend(g, data){
       </div>
       <div class="res-concurso-num">Nº ${data.concurso}</div>
     ${ballsHtml}
-    <div class="res-local" style="font-size:9px;">${data.local ? `Sorteio em ${data.local} • ` : ''}${data.data || '—'}</div>
+    <div class="res-local"><span aria-hidden="true">▦</span> ${data.local ? `Sorteio em ${data.local} • ` : ''}${data.data || '—'}</div>
     </div>`;
 
   document.getElementById('tendResAnterior').addEventListener('click', ()=> atualizarUltimoResultadoTend(g, data.concurso-1));
