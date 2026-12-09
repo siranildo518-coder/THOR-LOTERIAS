@@ -725,6 +725,14 @@ const THOR_SNAPSHOT={
     ]
   }
 };
+const THOR_SLUG_HOME = {lotofacil:'lotofacil',megasena:'mega-sena',quina:'quina',lotomania:'lotomania',diadesorte:'dia-de-sorte',duplasena:'dupla-sena'};
+function thorResultadoParaConferidor(resultado){
+  const numero=Number(resultado?.concurso||resultado?.numero);
+  const dezenas=resultado?.dezenas||resultado?.listaDezenas;
+  if(!numero||!Array.isArray(dezenas)||!dezenas.length)return null;
+  return {numero,listaDezenas:dezenas,listaDezenasSegundoSorteio:resultado.dezenasSegundoSorteio||[],
+    dataApuracao:resultado.data||resultado.dataApuracao||'',fonteResultado:'Aplicativo Thor Loterias'};
+}
 async function thorBuscarResultado(slug, concurso){
   const numeroSolicitado=Number(concurso);
   const historico=Number.isInteger(numeroSolicitado)&&numeroSolicitado>0;
@@ -759,12 +767,9 @@ async function thorBuscarResultado(slug, concurso){
   const validas=respostas.filter(r=>r.status==='fulfilled').map(r=>r.value);
   if(!historico){
     try{
-      const compartilhado=JSON.parse(localStorage.getItem('thor_home_resultado_'+slug)||'null');
-      const dezenasCompartilhadas=compartilhado&&(compartilhado.dezenas||compartilhado.listaDezenas);
-      if(Number(compartilhado&&compartilhado.concurso)>0&&Array.isArray(dezenasCompartilhadas)&&dezenasCompartilhadas.length){
-        validas.push({numero:Number(compartilhado.concurso),listaDezenas:dezenasCompartilhadas.map(Number),
-          listaDezenasSegundoSorteio:(compartilhado.dezenasSegundoSorteio||[]).map(Number),
-          dataApuracao:compartilhado.data||compartilhado.dataApuracao||'',fonteResultado:'Aplicativo Thor Loterias'});
+      for(const chave of new Set([THOR_SLUG_HOME[slug],slug])){
+        const compartilhado=thorResultadoParaConferidor(JSON.parse(localStorage.getItem('thor_home_resultado_'+chave)||'null'));
+        if(compartilhado)validas.push(compartilhado);
       }
     }catch(_){}
   }
@@ -822,15 +827,25 @@ function crossCheckGames(){
  crossRenderGames();
 }
 function crossMoveContest(delta){if(crContestNumber===null)return;if(delta>0&&crLatest!==null&&crContestNumber>=crLatest)return;crossLoadContest(crContestNumber+delta)}
-async function crossLoadContest(number){const request=++crRequest;const status=document.getElementById('crStatus');status.textContent='';const slug=confSlugs[idx];try{const data=await thorBuscarResultado(slug,number);if(request!==crRequest)return;const arr=(data.listaDezenas||data.dezenasSorteadasOrdemSorteio||[]).map(Number).filter(Number.isFinite);if(!arr.length)throw Error('Resultado sem dezenas');crDrawn=arr;crContestNumber=Number(data.numero||number);if(number===null)crLatest=crContestNumber;document.getElementById('crContest').value=crContestNumber;const ballsEl=document.getElementById('crBalls');const colorIndex=((crContestNumber%10)+10)%10;ballsEl.style.setProperty('--contest-color',crContestColors[colorIndex]);ballsEl.innerHTML=arr.map((n,i)=>`<span class="cr-ball cr-ball-slide" style="animation-delay:${i*13}ms">${String(n).padStart(2,'0')}</span>`).join('');document.getElementById('crDate').textContent=data.dataApuracao||'';if(number===null){try{localStorage.setItem('thor_concurso_cache_'+configs[idx][0],JSON.stringify({contest:crContestNumber,numbers:arr,date:data.dataApuracao||''}))}catch(e){}}status.textContent='Concurso '+crContestNumber;crossCheckGames()}catch(e){if(request!==crRequest)return;status.textContent='Falha ao consultar resultado online: '+(e&&e.message?e.message:'conexão bloqueada')+'. Se abriu pelo arquivo Downloads, o navegador pode bloquear a API; publique em HTTPS.'}}
+async function crossLoadContest(number){const request=++crRequest;const status=document.getElementById('crStatus');status.textContent='';const slug=confSlugs[idx];try{
+let resultadoHome=null;
+if(number===null&&window.parent!==window){
+  try{resultadoHome=thorResultadoParaConferidor(await window.parent.thorResultadoOficialDesdobrador?.(slug));}catch(_){}
+  if(request!==crRequest)return;
+  if(resultadoHome)thorAplicarResultadoDoApp(slug,resultadoHome,false);
+}
+const consultado=await thorBuscarResultado(slug,number).catch(erro=>{if(resultadoHome)return resultadoHome;throw erro});
+const data=resultadoHome&&resultadoHome.numero>consultado.numero?resultadoHome:consultado;if(request!==crRequest)return;const arr=(data.listaDezenas||data.dezenasSorteadasOrdemSorteio||[]).map(Number).filter(Number.isFinite);if(!arr.length)throw Error('Resultado sem dezenas');crDrawn=arr;crContestNumber=Number(data.numero||number);if(number===null)crLatest=crContestNumber;document.getElementById('crContest').value=crContestNumber;const ballsEl=document.getElementById('crBalls');const colorIndex=((crContestNumber%10)+10)%10;ballsEl.style.setProperty('--contest-color',crContestColors[colorIndex]);ballsEl.innerHTML=arr.map((n,i)=>`<span class="cr-ball cr-ball-slide" style="animation-delay:${i*13}ms">${String(n).padStart(2,'0')}</span>`).join('');document.getElementById('crDate').textContent=data.dataApuracao||'';if(number===null){try{localStorage.setItem('thor_concurso_cache_'+configs[idx][0],JSON.stringify({contest:crContestNumber,numbers:arr,date:data.dataApuracao||''}))}catch(e){}}status.textContent='Concurso '+crContestNumber;crossCheckGames()}catch(e){if(request!==crRequest)return;status.textContent='Falha ao consultar resultado online: '+(e&&e.message?e.message:'conexão bloqueada')+'. Se abriu pelo arquivo Downloads, o navegador pode bloquear a API; publique em HTTPS.'}}
 
-function thorAplicarResultadoDoApp(slug,resultado){
- if(!resultado||slug!==confSlugs[idx])return;
+function thorAplicarResultadoDoApp(slug,resultado,cancelarConsulta=true){
+ slug=Object.keys(THOR_SLUG_HOME).find(chave=>THOR_SLUG_HOME[chave]===slug)||slug;
+ if(!resultado||!confSlugs.includes(slug))return;
  const concurso=Number(resultado.concurso||resultado.numero);
  const dezenas=(resultado.dezenas||resultado.listaDezenas||resultado.dezenasSorteadasOrdemSorteio||[]).map(Number).filter(Number.isFinite);
- if(!concurso||!dezenas.length)return;
+ if(!concurso||!dezenas.length||concurso<Number(THOR_SNAPSHOT[slug]?.numero||0))return;
  const data=resultado.data||resultado.dataApuracao||'';
- THOR_SNAPSHOT[slug]={numero:concurso,data,dezenas:dezenas.slice(),dezenasSegundoSorteio:(resultado.dezenasSegundoSorteio||[]).map(Number)};
+ THOR_SNAPSHOT[slug]={numero:concurso,data,dezenas:dezenas.slice(),dezenasSegundoSorteio:(resultado.dezenasSegundoSorteio||resultado.listaDezenasSegundoSorteio||[]).map(Number)};
+ if(slug!==confSlugs[idx])return;
  try{localStorage.setItem('thor_concurso_cache_'+configs[idx][0],JSON.stringify({contest:concurso,numbers:dezenas,date:data}))}catch(_){}
  const confAberto=document.getElementById('confOverlay')?.classList.contains('show');
  if(confAberto&&(confNumber===null||confLatest===null||confNumber>=confLatest)&&concurso>Number(confLatest||0)){
@@ -843,7 +858,8 @@ function thorAplicarResultadoDoApp(slug,resultado){
  }
  const cruzamentoAberto=document.getElementById('crossResultsScreen')?.classList.contains('show');
  if(cruzamentoAberto&&(crContestNumber===null||crLatest===null||crContestNumber>=crLatest)&&concurso>Number(crLatest||0)){
-  ++crRequest;crContestNumber=crLatest=concurso;crDrawn=dezenas.slice();
+  if(cancelarConsulta)++crRequest;
+  crContestNumber=crLatest=concurso;crDrawn=dezenas.slice();
   document.getElementById('crContest').value=concurso;
   const balls=document.getElementById('crBalls'),colorIndex=((concurso%10)+10)%10;
   balls.style.setProperty('--contest-color',crContestColors[colorIndex]);
