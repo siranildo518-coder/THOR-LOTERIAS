@@ -829,7 +829,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v488-conferidor-oficial'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v489-atrasadas-turbo'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -5543,7 +5543,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V488 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V489 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -18476,7 +18476,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   },1600);
  },true);
 })();</script>
-<script id="thorLoteriasTurboV389">document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#btnLoteriasTurboBreve');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(typeof window.thorAbrirLoteriasTurbo==='function')window.thorAbrirLoteriasTurbo();else location.href='./Thor-Turbo.html?thor_force_update=473';},true);</script><script id="thorFalhasProPreloadV399">(function(){var started=false;function warm(){if(started)return;started=true;fetch('./falhas-pro.html?v=462',{credentials:'same-origin'}).catch(function(){});}if('requestIdleCallback'in window)requestIdleCallback(warm,{timeout:1800});else setTimeout(warm,750);})();</script><style id="thorHomeButtonsDirectV401">
+<script id="thorLoteriasTurboV389">document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#btnLoteriasTurboBreve');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(typeof window.thorAbrirLoteriasTurbo==='function')window.thorAbrirLoteriasTurbo();else location.href='./Thor-Turbo.html?thor_force_update=489';},true);</script><script id="thorFalhasProPreloadV399">(function(){var started=false;function warm(){if(started)return;started=true;fetch('./falhas-pro.html?v=462',{credentials:'same-origin'}).catch(function(){});}if('requestIdleCallback'in window)requestIdleCallback(warm,{timeout:1800});else setTimeout(warm,750);})();</script><style id="thorHomeButtonsDirectV401">
 #overlayListaResultados button,#homeSideNav button,#overlayListaResultados .home-feature-card,#overlayListaResultados .home-tab{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;transition:none!important;animation:none!important}
 #overlayListaResultados button:active,#homeSideNav button:active,#overlayListaResultados .home-feature-card:active,#overlayListaResultados .home-tab:active{transform:none!important;filter:none!important;transition:none!important;animation:none!important}
 #homeSideNav .hs-item:active,#homeSideNav .hs-menu:active{transform:none!important;box-shadow:none!important}

@@ -115,7 +115,7 @@ document.addEventListener('contextmenu', function (event) {
 .card.dark{box-shadow:inset 0 0 12px #fff,0 0 8px rgba(223,137,20,.72),0 4px 9px rgba(78,43,0,.3)}
 .card .ball{border:1px solid rgba(255,255,255,.96);box-shadow:inset 0 4px 5px rgba(255,255,255,.82),inset 0 -4px 6px rgba(0,0,0,.48),0 3px 5px rgba(0,20,55,.42),0 0 5px currentColor}
 .card .prob{padding:2px 5px;border-radius:7px;background:linear-gradient(rgba(255,255,255,.18),rgba(0,0,0,.18));box-shadow:inset 0 1px 2px rgba(255,255,255,.35)}
-</style><meta name="thor-falhas-build" content="473"></head><body><div class="app"><div class="falhas-topo-fixo"><header class="hero exact-hero"><img src="./turbo-imagens/d9d40c502a73.jpg" alt="THOR FALHAS PRO — Análise avançada das loterias"></header>
+</style><meta name="thor-falhas-build" content="489"></head><body><div class="app"><div class="falhas-topo-fixo"><header class="hero exact-hero"><img src="./turbo-imagens/d9d40c502a73.jpg" alt="THOR FALHAS PRO — Análise avançada das loterias"></header>
 <nav class="lots" aria-label="Loterias Turbo"><button class="btn lot lf active" aria-pressed="true" data-v="25,15" data-k="lotofacil"><span>✤</span>Lotofácil</button><button class="btn lot ms" aria-pressed="false" data-v="60,6" data-k="megasena"><span>♣</span>Mega-Sena</button><button class="btn lot qu" aria-pressed="false" data-v="80,5" data-k="quina"><span>✤</span>Quina</button><button class="btn lot lm" aria-pressed="false" data-v="100,20" data-k="lotomania"><span>✤</span>Lotomania</button><button class="btn lot ds" aria-pressed="false" data-v="50,6" data-k="duplasena"><span>✤</span>Dupla Sena</button><button class="btn lot di" aria-pressed="false" data-v="31,7" data-k="diadesorte"><span>✤</span>Dia de Sorte</button><button class="btn lot tm" type="button" disabled title="Timemania indisponível na base Turbo"><span aria-hidden="true">✤</span>Timemania</button></nav></div><main class="wrap"><input id="lot" type="hidden" value="25,15">
 <div class="controls"><section class="panel"><div class="title">🏆 CONCURSO <i id="status" class="status">AGUARDANDO</i></div><div class="step"><button class="btn" id="contestPrev" onclick="move(-1)">‹</button><input id="contest" type="number" value="" placeholder="Último"><button class="btn" id="contestNext" onclick="move(1)">›</button></div><div id="date" class="date">📅 concurso escolhido</div></section><section class="panel"><div class="title">▮▮ QUANTIDADE DE CONCURSOS</div><div class="step"><button class="btn" onclick="stepW(-1)">−</button><input id="window" type="number" min="5" value="20"><button class="btn" onclick="stepW(1)">+</button></div><div class="date">▣ BUSCA AUTOMÁTICA</div></section><button id="calc" class="btn primary" onclick="loadCalc(0,false,true)">⚙ Atualizar<br>e calcular</button></div><div class="analysis-tools"><section class="panel failure-picker"><div class="title">🎯 QUANTIDADE DE FALHAS PARA ESCOLHER</div><div class="step"><button class="btn" onclick="stepQ(-1)">−</button><input id="qty" type="number" min="1" max="30" value="10"><button class="btn" onclick="stepQ(1)">+</button></div><button class="btn play-btn" type="button" onclick="thorFalhasPlay()">▶ Play</button></section><section class="panel estimate-panel"><div class="title" title="Taxa histórica suavizada; estimativa limitada a 95%.">📊 ESTIMATIVA DE FALHAS</div><div id="estimateActual" class="note" role="status" hidden></div><div id="estimates" class="estimate-grid"></div></section></div>
 <div class="results"><section class="panel result"><div class="title">🏆 RESULTADO <b id="resultNo">—</b></div><div id="firstDrawLabel" class="thor-draw-label" hidden>1º sorteio</div><div id="current" class="balls"></div><div id="secondDraw" hidden><div class="thor-draw-label">2º sorteio</div><div id="secondDrawNums" class="balls"></div></div><div id="loadText" class="note">Toque em atualizar e calcular.</div></section><div class="arrow">❯</div><div class="previsao-coluna"><button class="btn test-btn" type="button" onclick="thorFalhasTest()">Testar</button><section class="panel result"><div class="title">🗓 PREVISÃO PARA <b id="nextNo">—</b></div><div id="prediction" class="balls"></div><div id="check" class="note">A previsão aparece após o cálculo.</div></section></div></div>
@@ -450,7 +450,28 @@ function concursosFalhas(registros,modalidade){
 }
 
 let resultadoConferencia=null, previsaoFalhas=null;
+let atrasosDoConcurso=[];
 let falhasHorarioExibido=null, falhasSegueUltimo=true;
+// O atraso usa o histórico disponível até o concurso exibido, independente da janela da previsão.
+function calcularAtrasosDoConcurso(historico, indice, universo, lerDezenas){
+ const atrasos=new Map();
+ for(let i=indice;i>=0&&atrasos.size<universo;i--){
+  for(const dezena of lerDezenas(historico[i])){
+   const n=dezena===0&&universo===100?100:dezena;
+   if(Number.isInteger(n)&&n>=1&&n<=universo&&!atrasos.has(n))atrasos.set(n,indice-i);
+  }
+ }
+ return Array.from({length:universo},(_,i)=>{
+  const n=i+1;
+  return {n,late:atrasos.get(n)??indice+1};
+ }).sort((a,b)=>b.late-a.late||a.n-b.n);
+}
+function renderAtrasosDoConcurso(quantidade){
+ const atrasadas=atrasosDoConcurso.slice(0,quantidade);
+ render('late',atrasadas,'y');
+ render('late2',atrasadas,'y');
+ $('mlate').textContent=atrasadas.length?(atrasadas.reduce((soma,x)=>soma+x.late,0)/atrasadas.length).toFixed(1):'—';
+}
 function loadCalc(passo=0,ultimo=false,prever=false){
  cancelAnimationFrame(quadroTrocaLoteria);
  const modalidade=key;
@@ -466,6 +487,7 @@ function loadCalc(passo=0,ultimo=false,prever=false){
   const escolhido=Math.max(0,Math.min(ordered.length-1,index+passo));
   const c=ordered[escolhido];
   const dezenas=r=>r.dezenas.map(v=>Number(v)===100?0:Number(v)).filter(Number.isFinite);
+  atrasosDoConcurso=calcularAtrasosDoConcurso(ordered,escolhido,Number($('lot').value.split(',')[0]),dezenas);
   const manter=previsaoFalhas?.modalidade===modalidade&&last.fail&&!prever&&(passo!==0||ultimo);
   if(!manter){
    rows=ordered.slice(Math.max(0,escolhido-q+1),escolhido+1).map(dezenas);
@@ -485,7 +507,10 @@ function loadCalc(passo=0,ultimo=false,prever=false){
   $('contestPrev').disabled=escolhido===0;
   $('contestNext').disabled=falhasSegueUltimo;
   renderContestDraws(modalidade,c,dezenas(c),registros);
-  if(manter)marcarConferenciaFalhas();
+  if(manter){
+   renderAtrasosDoConcurso(Number($('qty').value)||10);
+   marcarConferenciaFalhas();
+  }
   else calculate();
  }catch(e){
   $('status').textContent=navigator.onLine?'ERRO AO ATUALIZAR':'SEM CONEXÃO';
@@ -543,7 +568,7 @@ function back(rs,N,q){
  return stats;
 }
 function render(id,a,c){$(id).innerHTML=a.map(x=>'<span class="ball '+c+'" data-n="'+x.n+'">'+fmt(x.n)+'</span>').join('')}function renderNums(id,a,c){$(id).innerHTML=a.map(n=>'<span class="ball '+c+'">'+fmt(n)+'</span>').join('')}function mean(a){return a.reduce((s,x)=>s+x.fail,0)/Math.max(1,a.length)*100}
-function calculate(){let N=+$('lot').value.split(',')[0],q=Math.min(+$('qty').value||10,N),e=engine(rows,N,q),bt=back(rows,N,q),cx=cross80(rows,N,q,e),s=[...e.all].sort((a,b)=>b.fail-a.fail),mid=s.slice(q,q*2),low=s.slice(q*2,q*3);last={...e,mid:mid,low:low,bt:bt,cross80:cx.picks,crossBase:cx.base};[['fh',e.fail,'r'],['fh2',e.fail,'r'],['fm',mid,'y'],['fm2',mid,'y'],['fl',low,'b'],['fl2',low,'b'],['hot',e.hot,'g'],['hot2',e.hot,'g'],['cold',e.cold,'p'],['cold2',e.cold,'p'],['late',e.late,'y'],['late2',e.late,'y'],['up',e.up,'g'],['up2',e.up,'g'],['down',e.down,'r'],['down2',e.down,'r'],['fix',e.fix,'g'],['fix2',e.fix,'g'],['ex2',cx.picks,'r'],['prediction',cx.picks,'r'],['cross80',cx.picks,'p']].forEach(x=>render(...x));$('ph').textContent=mean(e.fail).toFixed(1)+'%';$('pm').textContent=mean(mid).toFixed(1)+'%';$('pl').textContent=mean(low).toFixed(1)+'%';$('mhot').textContent=(e.hot.reduce((a,x)=>a+x.fs,0)/e.hot.length*100).toFixed(1)+'%';$('mcold').textContent=(e.cold.reduce((a,x)=>a+x.fs,0)/e.cold.length*100).toFixed(1)+'%';$('mlate').textContent=(e.late.reduce((a,x)=>a+x.late,0)/e.late.length).toFixed(1);$('mup').textContent=(e.up.reduce((a,x)=>a+Math.abs(x.tr),0)/e.up.length*100).toFixed(1)+'%';$('mdown').textContent=(e.down.reduce((a,x)=>a+Math.abs(x.tr),0)/e.down.length*100).toFixed(1)+'%';$('mfix').textContent=(e.fix.reduce((a,x)=>a+x.str,0)/e.fix.length*100).toFixed(1)+'%';$('mcross').textContent=cx.mean.toFixed(1)+'%';$('ba').textContent=bt.avg.toFixed(1)+'%';$('bl').textContent=bt.last.toFixed(1)+'%';$('bt').innerHTML='<div class="metrics"><div class="metric"><b>'+bt.avg.toFixed(1)+'%</b>'+bt.n+' TESTES</div><div class="metric"><b>'+bt.last.toFixed(1)+'%</b>ÚLTIMOS 20</div></div>';$('rank').innerHTML='<table><tr><th>Dezena</th><th>Força</th><th>Falha</th><th>Atraso</th></tr>'+[...e.all].sort((a,b)=>b.str-a.str).map(x=>'<tr><td><b>'+fmt(x.n)+'</b></td><td>'+(x.str*100).toFixed(1)+'%</td><td>'+(x.fail*100).toFixed(1)+'%</td><td>'+x.late+'</td></tr>').join('')+'</table>'}
+function calculate(){let N=+$('lot').value.split(',')[0],q=Math.min(+$('qty').value||10,N),e=engine(rows,N,q),bt=back(rows,N,q),cx=cross80(rows,N,q,e),s=[...e.all].sort((a,b)=>b.fail-a.fail),mid=s.slice(q,q*2),low=s.slice(q*2,q*3);last={...e,mid:mid,low:low,bt:bt,cross80:cx.picks,crossBase:cx.base};[['fh',e.fail,'r'],['fh2',e.fail,'r'],['fm',mid,'y'],['fm2',mid,'y'],['fl',low,'b'],['fl2',low,'b'],['hot',e.hot,'g'],['hot2',e.hot,'g'],['cold',e.cold,'p'],['cold2',e.cold,'p'],['up',e.up,'g'],['up2',e.up,'g'],['down',e.down,'r'],['down2',e.down,'r'],['fix',e.fix,'g'],['fix2',e.fix,'g'],['ex2',cx.picks,'r'],['prediction',cx.picks,'r'],['cross80',cx.picks,'p']].forEach(x=>render(...x));$('ph').textContent=mean(e.fail).toFixed(1)+'%';$('pm').textContent=mean(mid).toFixed(1)+'%';$('pl').textContent=mean(low).toFixed(1)+'%';$('mhot').textContent=(e.hot.reduce((a,x)=>a+x.fs,0)/e.hot.length*100).toFixed(1)+'%';$('mcold').textContent=(e.cold.reduce((a,x)=>a+x.fs,0)/e.cold.length*100).toFixed(1)+'%';renderAtrasosDoConcurso(q);$('mup').textContent=(e.up.reduce((a,x)=>a+Math.abs(x.tr),0)/e.up.length*100).toFixed(1)+'%';$('mdown').textContent=(e.down.reduce((a,x)=>a+Math.abs(x.tr),0)/e.down.length*100).toFixed(1)+'%';$('mfix').textContent=(e.fix.reduce((a,x)=>a+x.str,0)/e.fix.length*100).toFixed(1)+'%';$('mcross').textContent=cx.mean.toFixed(1)+'%';$('ba').textContent=bt.avg.toFixed(1)+'%';$('bl').textContent=bt.last.toFixed(1)+'%';$('bt').innerHTML='<div class="metrics"><div class="metric"><b>'+bt.avg.toFixed(1)+'%</b>'+bt.n+' TESTES</div><div class="metric"><b>'+bt.last.toFixed(1)+'%</b>ÚLTIMOS 20</div></div>';$('rank').innerHTML='<table><tr><th>Dezena</th><th>Força</th><th>Falha</th><th>Atraso</th></tr>'+[...e.all].sort((a,b)=>b.str-a.str).map(x=>'<tr><td><b>'+fmt(x.n)+'</b></td><td>'+(x.str*100).toFixed(1)+'%</td><td>'+(x.fail*100).toFixed(1)+'%</td><td>'+x.late+'</td></tr>').join('')+'</table>'}
 function txt(){if(!last.fail)return'';return'THOR FALHAS PRO\nConcurso: '+$('resultNo').textContent+'\nPróximo: '+$('nextNo').textContent+'\nFalhas alta: '+last.fail.map(x=>fmt(x.n)).join(' ')+'\nCruzamento: '+(last.cross80||[]).map(x=>fmt(x.n)).join(' ')+'\nFalhas média: '+last.mid.map(x=>fmt(x.n)).join(' ')+'\nFalhas baixa: '+last.low.map(x=>fmt(x.n)).join(' ')+'\nFixar: '+last.fix.map(x=>fmt(x.n)).join(' ')+'\nBacktest: '+last.bt.avg.toFixed(1)+'%'}function saveA(){if(!last.fail)return toast('Calcule primeiro');localStorage.setItem('thorAnalise',txt());toast('Análise salva neste aparelho')}function exportTxt(){if(!last.fail)return toast('Calcule primeiro');let a=document.createElement('a'),u=URL.createObjectURL(new Blob([txt()],{type:'text/plain'}));a.href=u;a.download='THOR_FALHAS_'+$('resultNo').textContent+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('TXT exportado')}function modal(t){$('modal').classList.add('on');$('modalText').innerHTML=t==='help'?'<h2>Como usar</h2><ol><li>Escolha a loteria.</li><li>Escolha o concurso e a quantidade.</li><li>Toque em Atualizar e calcular.</li><li>A previsão vale para o próximo concurso.</li><li>Avance para conferir sem recalcular.</li></ol><p>Estatísticas não garantem premiação.</p>':'<h2>Configurações</h2><p>Quantidade de indicações</p><div class="step"><button class="btn" onclick="qty(-1)">−</button><input id="mq" value="'+$('qty').value+'" readonly><button class="btn" onclick="qty(1)">+</button></div>'}function qty(d){let v=Math.max(1,Math.min(30,(+$('mq').value||10)+d));$('mq').value=$('qty').value=v}function closeM(){$('modal').classList.remove('on')}
 </script>
 <script>
