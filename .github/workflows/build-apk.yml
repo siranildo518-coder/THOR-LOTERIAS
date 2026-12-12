@@ -343,4 +343,4 @@ jobs:
         with:
           name: THOR-7-V${{ env.THOR_VERSION }}-APK
           path: THOR-7-V${{ env.THOR_VERSION }}.apk
-          retention-days: 30
+          retention-days: 7
