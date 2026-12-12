@@ -115,7 +115,7 @@ document.addEventListener('contextmenu', function (event) {
 .card.dark{box-shadow:inset 0 0 12px #fff,0 0 8px rgba(223,137,20,.72),0 4px 9px rgba(78,43,0,.3)}
 .card .ball{border:1px solid rgba(255,255,255,.96);box-shadow:inset 0 4px 5px rgba(255,255,255,.82),inset 0 -4px 6px rgba(0,0,0,.48),0 3px 5px rgba(0,20,55,.42),0 0 5px currentColor}
 .card .prob{padding:2px 5px;border-radius:7px;background:linear-gradient(rgba(255,255,255,.18),rgba(0,0,0,.18));box-shadow:inset 0 1px 2px rgba(255,255,255,.35)}
-</style><meta name="thor-falhas-build" content="489"></head><body><div class="app"><div class="falhas-topo-fixo"><header class="hero exact-hero"><img src="./turbo-imagens/d9d40c502a73.jpg" alt="THOR FALHAS PRO — Análise avançada das loterias"></header>
+</style><meta name="thor-falhas-build" content="492"></head><body><div class="app"><div class="falhas-topo-fixo"><header class="hero exact-hero"><img src="./turbo-imagens/d9d40c502a73.jpg" alt="THOR FALHAS PRO — Análise avançada das loterias"></header>
 <nav class="lots" aria-label="Loterias Turbo"><button class="btn lot lf active" aria-pressed="true" data-v="25,15" data-k="lotofacil"><span>✤</span>Lotofácil</button><button class="btn lot ms" aria-pressed="false" data-v="60,6" data-k="megasena"><span>♣</span>Mega-Sena</button><button class="btn lot qu" aria-pressed="false" data-v="80,5" data-k="quina"><span>✤</span>Quina</button><button class="btn lot lm" aria-pressed="false" data-v="100,20" data-k="lotomania"><span>✤</span>Lotomania</button><button class="btn lot ds" aria-pressed="false" data-v="50,6" data-k="duplasena"><span>✤</span>Dupla Sena</button><button class="btn lot di" aria-pressed="false" data-v="31,7" data-k="diadesorte"><span>✤</span>Dia de Sorte</button><button class="btn lot tm" type="button" disabled title="Timemania indisponível na base Turbo"><span aria-hidden="true">✤</span>Timemania</button></nav></div><main class="wrap"><input id="lot" type="hidden" value="25,15">
 <div class="controls"><section class="panel"><div class="title">🏆 CONCURSO <i id="status" class="status">AGUARDANDO</i></div><div class="step"><button class="btn" id="contestPrev" onclick="move(-1)">‹</button><input id="contest" type="number" value="" placeholder="Último"><button class="btn" id="contestNext" onclick="move(1)">›</button></div><div id="date" class="date">📅 concurso escolhido</div></section><section class="panel"><div class="title">▮▮ QUANTIDADE DE CONCURSOS</div><div class="step"><button class="btn" onclick="stepW(-1)">−</button><input id="window" type="number" min="5" value="20"><button class="btn" onclick="stepW(1)">+</button></div><div class="date">▣ BUSCA AUTOMÁTICA</div></section><button id="calc" class="btn primary" onclick="loadCalc(0,false,true)">⚙ Atualizar<br>e calcular</button></div><div class="analysis-tools"><section class="panel failure-picker"><div class="title">🎯 QUANTIDADE DE FALHAS PARA ESCOLHER</div><div class="step"><button class="btn" onclick="stepQ(-1)">−</button><input id="qty" type="number" min="1" max="30" value="10"><button class="btn" onclick="stepQ(1)">+</button></div><button class="btn play-btn" type="button" onclick="thorFalhasPlay()">▶ Play</button></section><section class="panel estimate-panel"><div class="title" title="Taxa histórica suavizada; estimativa limitada a 95%.">📊 ESTIMATIVA DE FALHAS</div><div id="estimateActual" class="note" role="status" hidden></div><div id="estimates" class="estimate-grid"></div></section></div>
 <div class="results"><section class="panel result"><div class="title">🏆 RESULTADO <b id="resultNo">—</b></div><div id="firstDrawLabel" class="thor-draw-label" hidden>1º sorteio</div><div id="current" class="balls"></div><div id="secondDraw" hidden><div class="thor-draw-label">2º sorteio</div><div id="secondDrawNums" class="balls"></div></div><div id="loadText" class="note">Toque em atualizar e calcular.</div></section><div class="arrow">❯</div><div class="previsao-coluna"><button class="btn test-btn" type="button" onclick="thorFalhasTest()">Testar</button><section class="panel result"><div class="title">🗓 PREVISÃO PARA <b id="nextNo">—</b></div><div id="prediction" class="balls"></div><div id="check" class="note">A previsão aparece após o cálculo.</div></section></div></div>
@@ -487,9 +487,9 @@ function loadCalc(passo=0,ultimo=false,prever=false){
   const escolhido=Math.max(0,Math.min(ordered.length-1,index+passo));
   const c=ordered[escolhido];
   const dezenas=r=>r.dezenas.map(v=>Number(v)===100?0:Number(v)).filter(Number.isFinite);
-  atrasosDoConcurso=calcularAtrasosDoConcurso(ordered,escolhido,Number($('lot').value.split(',')[0]),dezenas);
   const manter=previsaoFalhas?.modalidade===modalidade&&last.fail&&!prever&&(passo!==0||ultimo);
   if(!manter){
+   atrasosDoConcurso=calcularAtrasosDoConcurso(ordered,escolhido,Number($('lot').value.split(',')[0]),dezenas);
    rows=ordered.slice(Math.max(0,escolhido-q+1),escolhido+1).map(dezenas);
    previsaoFalhas={modalidade,base:c.numero,hora:horarioResultadoTurbo(c)};
   }
@@ -507,10 +507,7 @@ function loadCalc(passo=0,ultimo=false,prever=false){
   $('contestPrev').disabled=escolhido===0;
   $('contestNext').disabled=falhasSegueUltimo;
   renderContestDraws(modalidade,c,dezenas(c),registros);
-  if(manter){
-   renderAtrasosDoConcurso(Number($('qty').value)||10);
-   marcarConferenciaFalhas();
-  }
+  if(manter)marcarConferenciaFalhas();
   else calculate();
  }catch(e){
   $('status').textContent=navigator.onLine?'ERRO AO ATUALIZAR':'SEM CONEXÃO';

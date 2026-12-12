@@ -1,3 +1,3 @@
 // THOR V402 — cadastro: mostrar senha e copiar credenciais
-importScripts('./sw-core-thor7.js?v=thor-v491-sem-status-concursos');
+importScripts('./sw-core-thor7.js?v=thor-v492-fixar-atrasadas-turbo');
 
