@@ -1,11 +1,11 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v499-resultados-turbo';
-const HOME_BUILD='Versão V499 ·';
+const CACHE_NAME='thor-loterias-v500-linhas-turbo';
+const HOME_BUILD='Versão V500 ·';
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
 const TURBO_ATUALIZADO=new Set([
-  'Thor-Turbo.html','turbo-falhas-pro.html','thor-loterias-turbo-v112-overlay.js'
+  'Thor-Turbo.html','turbo-linhas-colunas.html','turbo-falhas-pro.html','thor-loterias-turbo-v112-overlay.js'
 ]);
 const GERADOR_ATUALIZADO=new Set(['gerador.html','gerador-estrategias.js','gerador-visual-v318.js','gerador-padroes-avancados.js','gerador-minimo-87.js']);
 const RESULTADOS=new Set(['historico-loterias.json','resultados-atualizados.json']);
@@ -50,7 +50,7 @@ async function baixarPacote(){
       if(falhasBuild&&!(await response.clone().text()).includes('name="thor-falhas-build" content="'+falhasBuild+'"')){
         throw new Error('Falhas Pro ainda não publicada: '+file);
       }
-      if(file==='Thor-Turbo.html'&&!(await response.clone().text()).includes('name="thor-turbo-build" content="499"')){
+      if(file==='Thor-Turbo.html'&&!(await response.clone().text()).includes('name="thor-turbo-build" content="500"')){
         throw new Error('Tela inicial do Turbo ainda não publicada');
       }
       if(file==='gerador.html'&&!(await response.clone().text()).includes('v474-filtros')){
@@ -104,7 +104,7 @@ self.addEventListener('fetch',event=>{
   const key=chaveCache(url);
   const saved=cache.then(store=>home?store.match(HOME_CACHE_KEY):store.match(key));
   const revisao=url.searchParams.get('thor_force_update');
-  if((TURBO_ATUALIZADO.has(file)&&revisao==='499')||(GERADOR_ATUALIZADO.has(file)&&revisao==='474')){
+  if((TURBO_ATUALIZADO.has(file)&&revisao==='500')||(GERADOR_ATUALIZADO.has(file)&&revisao==='474')){
     // Um worker antigo consulta a rede para esta URL. O worker atual já tem a cópia conferida.
     event.respondWith(Promise.all([cache,saved]).then(([store,response])=>
       response||buscarESalvar(req,store,key)));
