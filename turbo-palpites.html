@@ -1,6 +1,17 @@
-<!doctype html><html lang="pt-BR"><head><style id="thor-touch-controls">
+<!doctype html><html lang="pt-BR"><head>
+<style id="thor-toque-sem-selecao">
+html body, html body * {
+ -webkit-user-select:none!important;
+ user-select:none!important;
+ -webkit-touch-callout:none!important;
+}
+</style>
+<script id="thor-bloquear-menu-contextual">
+document.addEventListener('contextmenu',event=>event.preventDefault(),true);
+document.addEventListener('selectstart',event=>event.preventDefault(),true);
+</script>
+<style id="thor-touch-controls">
 html, body { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none; }
-input, textarea, [contenteditable]:not([contenteditable="false"]) { -webkit-user-select: text !important; user-select: text !important; -webkit-touch-callout: default; }
 img { -webkit-user-drag: none; }
 </style>
 <script>

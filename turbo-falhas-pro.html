@@ -1,6 +1,17 @@
-<!doctype html><html lang="pt-BR"><head><style id="thor-touch-controls">
+<!doctype html><html lang="pt-BR"><head>
+<style id="thor-toque-sem-selecao">
+html body, html body * {
+ -webkit-user-select:none!important;
+ user-select:none!important;
+ -webkit-touch-callout:none!important;
+}
+</style>
+<script id="thor-bloquear-menu-contextual">
+document.addEventListener('contextmenu',event=>event.preventDefault(),true);
+document.addEventListener('selectstart',event=>event.preventDefault(),true);
+</script>
+<style id="thor-touch-controls">
 html, body { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none; }
-input, textarea, [contenteditable]:not([contenteditable="false"]) { -webkit-user-select: text !important; user-select: text !important; -webkit-touch-callout: default; }
 img { -webkit-user-drag: none; }
 </style>
 <script>
@@ -152,7 +163,13 @@ document.addEventListener('contextmenu', function (event) {
  box-shadow:none!important;
  text-shadow:none!important;
 }
-</style><meta name="thor-falhas-build" content="497"></head><body><div class="app"><div class="falhas-topo-fixo"><header class="hero exact-hero"><img src="./turbo-imagens/d9d40c502a73.jpg" alt="THOR FALHAS PRO — Análise avançada das loterias"></header>
+</style><style id="thor-resultado-sem-reflexos">
+:is(#current,#duplaSegundoSorteio,#secondDrawNums) .ball::before,
+:is(#current,#duplaSegundoSorteio,#secondDrawNums) .ball::after {
+ content:none!important;
+ display:none!important;
+}
+</style><meta name="thor-falhas-build" content="498"></head><body><div class="app"><div class="falhas-topo-fixo"><header class="hero exact-hero"><img src="./turbo-imagens/d9d40c502a73.jpg" alt="THOR FALHAS PRO — Análise avançada das loterias"></header>
 <nav class="lots" aria-label="Loterias Turbo"><button class="btn lot lf active" aria-pressed="true" data-v="25,15" data-k="lotofacil"><span>✤</span>Lotofácil</button><button class="btn lot ms" aria-pressed="false" data-v="60,6" data-k="megasena"><span>♣</span>Mega-Sena</button><button class="btn lot qu" aria-pressed="false" data-v="80,5" data-k="quina"><span>✤</span>Quina</button><button class="btn lot lm" aria-pressed="false" data-v="100,20" data-k="lotomania"><span>✤</span>Lotomania</button><button class="btn lot ds" aria-pressed="false" data-v="50,6" data-k="duplasena"><span>✤</span>Dupla Sena</button><button class="btn lot di" aria-pressed="false" data-v="31,7" data-k="diadesorte"><span>✤</span>Dia de Sorte</button><button class="btn lot tm" type="button" disabled title="Timemania indisponível na base Turbo"><span aria-hidden="true">✤</span>Timemania</button></nav></div><main class="wrap"><input id="lot" type="hidden" value="25,15">
 <div class="controls"><section class="panel"><div class="title">🏆 CONCURSO <i id="status" class="status">AGUARDANDO</i></div><div class="step"><button class="btn" id="contestPrev" onclick="move(-1)">‹</button><input id="contest" type="number" value="" placeholder="Último"><button class="btn" id="contestNext" onclick="move(1)">›</button></div><div id="date" class="date">📅 concurso escolhido</div></section><section class="panel"><div class="title">▮▮ QUANTIDADE DE CONCURSOS</div><div class="step"><button class="btn" onclick="stepW(-1)">−</button><input id="window" type="number" min="5" value="20"><button class="btn" onclick="stepW(1)">+</button></div><div class="date">▣ BUSCA AUTOMÁTICA</div></section><button id="calc" class="btn primary" onclick="loadCalc(0,false,true)">⚙ Atualizar<br>e calcular</button></div><div class="analysis-tools"><section class="panel failure-picker"><div class="title">🎯 QUANTIDADE DE FALHAS PARA ESCOLHER</div><div class="step"><button class="btn" onclick="stepQ(-1)">−</button><input id="qty" type="number" min="1" max="30" value="10"><button class="btn" onclick="stepQ(1)">+</button></div><button class="btn play-btn" type="button" onclick="thorFalhasPlay()">▶ Play</button></section><section class="panel estimate-panel"><div class="title" title="Taxa histórica suavizada; estimativa limitada a 95%.">📊 ESTIMATIVA DE FALHAS</div><div id="estimateActual" class="note" role="status" hidden></div><div id="estimates" class="estimate-grid"></div></section></div>
 <div class="results"><section class="panel result"><div class="title">🏆 RESULTADO <b id="resultNo">—</b></div><div id="firstDrawLabel" class="thor-draw-label" hidden>1º sorteio</div><div id="current" class="balls"></div><div id="secondDraw" hidden><div class="thor-draw-label">2º sorteio</div><div id="secondDrawNums" class="balls"></div></div><div id="loadText" class="note">Toque em atualizar e calcular.</div></section><div class="arrow">❯</div><div class="previsao-coluna"><button class="btn test-btn" type="button" onclick="thorFalhasTest()">Testar</button><section class="panel result"><div class="title">🗓 PREVISÃO PARA <b id="nextNo">—</b></div><div id="prediction" class="balls"></div><div id="check" class="note">A previsão aparece após o cálculo.</div></section></div></div>
@@ -579,7 +596,12 @@ function wilson(k,n,z=1.96){if(!n)return 0;let p=k/n,d=1+z*z/n;return(p+z*z/(2*n
  if(onlyFailures)return fail;
  return {all,fix:by('str'),fail,hot:by('fs'),cold:by('fs',false),up:by('tr'),down:by('tr',false),late:by('late')};
 }
-function cross80(rs,N,q,e){if(!rs.length)return{base:[],picks:[],mean:0};let r=rs.slice(-Math.min(+$('window').value||20,rs.length)),current=r.at(-1)||[],history=r.slice(0,-1),base=current.map(n=>{let appearances=history.filter(a=>a.includes(n)).length,transitions=0,misses=0;for(let i=0;i<history.length-1;i++)if(history[i].includes(n)){transitions++;if(!history[i+1].includes(n))misses++}let partners=current.filter(x=>x!==n),pair=partners.reduce((sum,p)=>sum+history.filter(a=>a.includes(n)&&a.includes(p)).length/Math.max(1,appearances),0)/Math.max(1,partners.length),freq=appearances/Math.max(1,history.length),cross=.58*freq+.42*pair,transitionFail=transitions?misses/transitions:0,eStat=e.all.find(x=>x.n===n),fail=.55*transitionFail+.30*(eStat?.fail||0)+.15*(1-pair);return{...(eStat||{n:n,fail:fail}),n:n,cross:cross,fail:fail,index:80+19*Math.min(1,cross)}}).sort((a,b)=>b.cross-a.cross).slice(0,Math.min(12,current.length));let picks=[...base].sort((a,b)=>b.fail-a.fail).slice(0,Math.min(q,base.length));return{base:base,picks:picks,mean:picks.reduce((s,x)=>s+x.fail,0)/Math.max(1,picks.length)*100}}
+function cross80(rs,N,q,e){if(!rs.length)return{base:[],picks:[],mean:0};let r=rs.slice(-Math.min(+$('window').value||20,rs.length)),current=r.at(-1)||[],history=r.slice(0,-1).map(draw=>new Set(draw)),stats=new Map(e.all.map(item=>[item.n,item])),base=current.map(n=>{let appearances=0,transitions=0,misses=0;const pares=new Map();for(let i=0;i<history.length;i++){
+ if(!history[i].has(n))continue;
+ appearances++;
+ for(const numero of history[i])pares.set(numero,(pares.get(numero)||0)+1);
+ if(i<history.length-1){transitions++;if(!history[i+1].has(n))misses++;}
+}let partners=current.filter(x=>x!==n),pair=partners.reduce((sum,p)=>sum+(pares.get(p)||0)/Math.max(1,appearances),0)/Math.max(1,partners.length),freq=appearances/Math.max(1,history.length),cross=.58*freq+.42*pair,transitionFail=transitions?misses/transitions:0,eStat=stats.get(n),fail=.55*transitionFail+.30*(eStat?.fail||0)+.15*(1-pair);return{...(eStat||{n:n,fail:fail}),n:n,cross:cross,fail:fail,index:80+19*Math.min(1,cross)}}).sort((a,b)=>b.cross-a.cross).slice(0,Math.min(12,current.length));let picks=[...base].sort((a,b)=>b.fail-a.fail).slice(0,Math.min(q,base.length));return{base:base,picks:picks,mean:picks.reduce((s,x)=>s+x.fail,0)/Math.max(1,picks.length)*100}}
 let backtestCache;
 function back(rs,N,q){
  const windowSize=Number($('window').value)||20;

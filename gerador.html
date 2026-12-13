@@ -1,4 +1,16 @@
-<!DOCTYPE html><html lang="pt-BR"><head><script>(function(){
+<!DOCTYPE html><html lang="pt-BR"><head>
+<style id="thor-toque-sem-selecao">
+html body, html body * {
+ -webkit-user-select:none!important;
+ user-select:none!important;
+ -webkit-touch-callout:none!important;
+}
+</style>
+<script id="thor-bloquear-menu-contextual">
+document.addEventListener('contextmenu',event=>event.preventDefault(),true);
+document.addEventListener('selectstart',event=>event.preventDefault(),true);
+</script>
+<script>(function(){
  // V143: acervos separados, sem vencimento por data ou limite de quantidade.
  try{
   var legacy=JSON.parse(localStorage.getItem('thor_meus_jogos')||'null');

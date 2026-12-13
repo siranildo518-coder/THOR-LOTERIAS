@@ -1,4 +1,16 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5"><title>Tabelas de Movimentação de Cores</title><style>
+<!doctype html><html lang="pt-BR"><head>
+<style id="thor-toque-sem-selecao">
+html body, html body * {
+ -webkit-user-select:none!important;
+ user-select:none!important;
+ -webkit-touch-callout:none!important;
+}
+</style>
+<script id="thor-bloquear-menu-contextual">
+document.addEventListener('contextmenu',event=>event.preventDefault(),true);
+document.addEventListener('selectstart',event=>event.preventDefault(),true);
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5"><title>Tabelas de Movimentação de Cores</title><style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Arial,sans-serif;background:#ececec}header{position:sticky;top:0;z-index:4;background:#171717;color:white;padding:7px 5px 6px}h1{font-size:13px;text-align:center;color:#f1ce64;margin:0 0 6px}.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px}select,button{border:1px solid #b9902d;border-radius:4px;background:#292929;color:white;font-size:11px;font-weight:700;padding:7px 6px;min-height:30px}select{max-width:130px}button.active{background:#e0b63d;color:#111}.zoom{min-width:32px;font-size:17px;padding:4px}.status{font-size:10px;color:#ddd;text-align:center;padding-top:4px}.viewport{height:calc(100dvh - 68px);overflow:auto;background:#eee;overscroll-behavior:contain}.sheet{width:max-content;min-width:100%;margin:0 auto;background:#eee}.grid{display:grid;width:max-content;grid-auto-rows:var(--cell);grid-template-columns:var(--edge) repeat(var(--total),var(--cell)) var(--edge);font-family:Arial,sans-serif;font-size:var(--font);line-height:1}.cell,.edge{height:var(--cell);display:flex;align-items:center;justify-content:center;border-right:1px solid #555;border-bottom:1px solid #555;white-space:nowrap;overflow:hidden;font-weight:600}.edge{font-size:var(--edgefont);font-style:italic;font-weight:400;background:#fff;color:#333;letter-spacing:0;min-width:0}.edge.red{background:#f00000;color:#111}.cell{background:#f2f2f2;color:#111}.cell.green{background:#2c9445;color:#111}.cell.hit{font-weight:700}.cell.empty{color:transparent}.cell.red{background:#f50000;color:#fff}.cell.yellow{background:#ffff00;color:#111}.cell.green2{background:#00a45c;color:white}.cell.brown{background:#af571c;color:#fff}.cell.blue{background:#00a6df;color:#111}.cell.purple{background:#c800e5;color:white}.cell.black{background:#050505;color:white}.cell.gray{background:#9a9a9a;color:#111}.cell.gold{background:#ffbf16;color:#111}.cell.white{background:#f4f4f4;color:#111}.notice{font-size:11px;padding:8px;text-align:center;background:#fff;color:#333}#tools{display:none;text-align:center;padding:5px}#tools.open{display:block}#tools input{width:75px;padding:5px}#tools label{font-size:11px}.loading{color:#ffe085} 
 
 /* Topo verde e dourado: alteração visual isolada */
