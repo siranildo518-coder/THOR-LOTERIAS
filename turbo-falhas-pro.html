@@ -127,31 +127,34 @@ document.addEventListener('contextmenu', function (event) {
 .card .ball{border:1px solid rgba(255,255,255,.96);box-shadow:inset 0 4px 5px rgba(255,255,255,.82),inset 0 -4px 6px rgba(0,0,0,.48),0 3px 5px rgba(0,20,55,.42),0 0 5px currentColor}
 .card .prob{padding:2px 5px;border-radius:7px;background:linear-gradient(rgba(255,255,255,.18),rgba(0,0,0,.18));box-shadow:inset 0 1px 2px rgba(255,255,255,.35)}
 </style><style id="thor-falhas-menu-loterias">
+/* Faixa horizontal de modalidades, no estilo do Desdobrador Pro. */
 .app .lots {
- column-gap:clamp(3px,1vw,7px)!important;
+ display:flex!important;justify-content:flex-start!important;gap:6px!important;
+ margin:0!important;padding:7px 9px!important;background:#142d54!important;
+ overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;
 }
-.lots button.lot[data-k] {
- width:calc(100% - 2px);
- justify-self:center;
- transform:none!important;
- border:1px solid #141414!important;
+.app .lots::-webkit-scrollbar { display:none }
+.app .lots button.lot {
+ display:flex;align-items:center;justify-content:center;gap:6px;
+ flex:0 0 clamp(115px,32vw,166px);width:auto;height:34px!important;
+ padding:0 8px!important;border:1px solid #ffffff66!important;border-radius:8px!important;
+ background:var(--lot-color)!important;color:#fff!important;box-shadow:none!important;
+ font:bold italic clamp(12px,3.5vw,17px)/1 Arial,sans-serif!important;text-transform:uppercase;
+ white-space:nowrap;text-shadow:none!important;transform:none!important;filter:none!important;
 }
-.lots button.lot[data-k].active {
- outline:1px solid #fff;
- outline-offset:-3px;
+.app .lots button.lot span { font-size:19px!important;line-height:1!important }
+.app .lots button.lot.active,
+.app .lots button.lot:focus-visible {
+ outline:2px solid #fff;outline-offset:-2px;
 }
-.lots button.lot[data-k]:not(.active) {
- background:#deeff7!important;
- color:#123451!important;
- box-shadow:inset 0 1px 0 #fff!important;
- text-shadow:none!important;
- filter:none!important;
- opacity:1!important;
-}
-.lots button.lot[data-k]:focus-visible {
- outline:2px solid #0a4380;
- outline-offset:-3px;
-}
+.app .lots button.lot:disabled { opacity:.55 }
+.lots .lf { --lot-color:#a23581 }
+.lots .ms { --lot-color:#237543 }
+.lots .qu { --lot-color:#51408d }
+.lots .lm { --lot-color:#ab4d08 }
+.lots .ds { --lot-color:#a41339 }
+.lots .di { --lot-color:#775709 }
+.lots .tm { --lot-color:#34664c }
 </style><style id="thor-falhas-bolas-resultado">
 :is(#current,#duplaSegundoSorteio,#secondDrawNums) .ball {
  background:#f5a016!important;
@@ -169,7 +172,7 @@ document.addEventListener('contextmenu', function (event) {
  content:none!important;
  display:none!important;
 }
-</style><meta name="thor-falhas-build" content="498"></head><body><div class="app"><div class="falhas-topo-fixo"><header class="hero exact-hero"><img src="./turbo-imagens/d9d40c502a73.jpg" alt="THOR FALHAS PRO — Análise avançada das loterias"></header>
+</style><meta name="thor-falhas-build" content="501"></head><body><div class="app"><div class="falhas-topo-fixo"><header class="hero exact-hero"><img src="./turbo-imagens/d9d40c502a73.jpg" alt="THOR FALHAS PRO — Análise avançada das loterias"></header>
 <nav class="lots" aria-label="Loterias Turbo"><button class="btn lot lf active" aria-pressed="true" data-v="25,15" data-k="lotofacil"><span>✤</span>Lotofácil</button><button class="btn lot ms" aria-pressed="false" data-v="60,6" data-k="megasena"><span>♣</span>Mega-Sena</button><button class="btn lot qu" aria-pressed="false" data-v="80,5" data-k="quina"><span>✤</span>Quina</button><button class="btn lot lm" aria-pressed="false" data-v="100,20" data-k="lotomania"><span>✤</span>Lotomania</button><button class="btn lot ds" aria-pressed="false" data-v="50,6" data-k="duplasena"><span>✤</span>Dupla Sena</button><button class="btn lot di" aria-pressed="false" data-v="31,7" data-k="diadesorte"><span>✤</span>Dia de Sorte</button><button class="btn lot tm" type="button" disabled title="Timemania indisponível na base Turbo"><span aria-hidden="true">✤</span>Timemania</button></nav></div><main class="wrap"><input id="lot" type="hidden" value="25,15">
 <div class="controls"><section class="panel"><div class="title">🏆 CONCURSO <i id="status" class="status">AGUARDANDO</i></div><div class="step"><button class="btn" id="contestPrev" onclick="move(-1)">‹</button><input id="contest" type="number" value="" placeholder="Último"><button class="btn" id="contestNext" onclick="move(1)">›</button></div><div id="date" class="date">📅 concurso escolhido</div></section><section class="panel"><div class="title">▮▮ QUANTIDADE DE CONCURSOS</div><div class="step"><button class="btn" onclick="stepW(-1)">−</button><input id="window" type="number" min="5" value="20"><button class="btn" onclick="stepW(1)">+</button></div><div class="date">▣ BUSCA AUTOMÁTICA</div></section><button id="calc" class="btn primary" onclick="loadCalc(0,false,true)">⚙ Atualizar<br>e calcular</button></div><div class="analysis-tools"><section class="panel failure-picker"><div class="title">🎯 QUANTIDADE DE FALHAS PARA ESCOLHER</div><div class="step"><button class="btn" onclick="stepQ(-1)">−</button><input id="qty" type="number" min="1" max="30" value="10"><button class="btn" onclick="stepQ(1)">+</button></div><button class="btn play-btn" type="button" onclick="thorFalhasPlay()">▶ Play</button></section><section class="panel estimate-panel"><div class="title" title="Taxa histórica suavizada; estimativa limitada a 95%.">📊 ESTIMATIVA DE FALHAS</div><div id="estimateActual" class="note" role="status" hidden></div><div id="estimates" class="estimate-grid"></div></section></div>
 <div class="results"><section class="panel result"><div class="title">🏆 RESULTADO <b id="resultNo">—</b></div><div id="firstDrawLabel" class="thor-draw-label" hidden>1º sorteio</div><div id="current" class="balls"></div><div id="secondDraw" hidden><div class="thor-draw-label">2º sorteio</div><div id="secondDrawNums" class="balls"></div></div><div id="loadText" class="note">Toque em atualizar e calcular.</div></section><div class="arrow">❯</div><div class="previsao-coluna"><button class="btn test-btn" type="button" onclick="thorFalhasTest()">Testar</button><section class="panel result"><div class="title">🗓 PREVISÃO PARA <b id="nextNo">—</b></div><div id="prediction" class="balls"></div><div id="check" class="note">A previsão aparece após o cálculo.</div></section></div></div>
@@ -783,29 +786,6 @@ function thorFalhasTest(){if(!last.bt){toast('Atualize e calcule primeiro');retu
 /* Visual de referência da Falhas Pro, mantendo a navegação do Turbo. */
 .falhas-topo-fixo{position:sticky;top:0;z-index:100;background:#e8f6fc}
 .falhas-topo-fixo .hero.exact-hero{position:relative!important}
-.falhas-topo-fixo .lots{
- display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
- gap:3px!important;margin:0!important;padding:9px 3px 6px;
-}
-.lots .lot{
- min-width:0;height:37px!important;padding:2px 0!important;border-radius:8px!important;
- color:#fff!important;font-size:clamp(5px,1.27vw,10px)!important;text-transform:uppercase;
- border:1px solid #ffffffae!important;border-bottom:4px solid var(--lot-base)!important;
- background:linear-gradient(var(--lot-top),var(--lot-mid))!important;
- box-shadow:inset 0 1px 4px #fff8,0 3px 5px #143c6738!important;
- touch-action:manipulation;transition:none!important;transform:none!important;
-}
-.lots .lot span{display:block;font-size:13px!important;line-height:1!important}
-.lots .lot:is(.active,.pressionando){outline:1px solid #fff;outline-offset:-2px;filter:brightness(1.13)}
-.lots .lot:focus-visible{outline:2px solid #082d68;outline-offset:1px}
-.lots .lf{--lot-top:#d12be9;--lot-mid:#75008e;--lot-base:#3f0654}
-.lots .ms{--lot-top:#2cda78;--lot-mid:#007844;--lot-base:#00492e}
-.lots .qu{--lot-top:#28bbfc;--lot-mid:#0066ba;--lot-base:#003e80}
-.lots .lm{--lot-top:#ffae37;--lot-mid:#cc5000;--lot-base:#843000}
-.lots .ds{--lot-top:#ff555d;--lot-mid:#b91229;--lot-base:#800d21}
-.lots .di{--lot-top:#ffdc3b;--lot-mid:#c08c00;--lot-base:#805e00}
-.lots .tm{--lot-top:#5b7997;--lot-mid:#243d58;--lot-base:#152c48}
-.lots .tm:disabled{opacity:.76;cursor:default}
 .controls #calc{
  min-height:35px!important;height:auto!important;width:100%;
  border-radius:9px!important;font-size:9px!important;text-transform:uppercase;
