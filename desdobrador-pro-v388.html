@@ -1176,14 +1176,22 @@ v19UpdateButton();
 function marcarFixaImportada(n){
  const play=playsVisible&&plays.find(p=>p.importado&&p.on&&p.nums.includes(n));
  if(!play)return false;
+ if(playFixedCount(play)>0)return true;
  if(play.marcadasFixar.has(n))play.marcadasFixar.delete(n);
  else play.marcadasFixar.add(n);
  render();
  return true;
 }
 function confirmarFixasImportadas(play){
+ if(playFixedCount(play)>0){
+  play.nums.forEach(n=>fixed.delete(n));
+  play.marcadasFixar.clear();
+  if(play.activeAction==='fix')play.activeAction=null;
+  play.backup=null;
+  render();
+  return;
+ }
  const escolhidas=play.marcadasFixar.size?play.marcadasFixar:play.nums;
- play.nums.forEach(n=>fixed.delete(n));
  for(const n of escolhidas)fixed.add(n);
  play.marcadasFixar.clear();
  const restantes=variablePlayNums(play).length;
