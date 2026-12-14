@@ -618,7 +618,7 @@ function hashLogin(str){
 // ---------- ID único do aparelho e tipo de acesso ----------
 const DEVICE_ID_KEY = 'tl_device_id_v1';
 // Cópia do vínculo validado, dentro do mesmo perfil e domínio do navegador.
-function operarVinculoNavegador(gravar){
+function operarVinculoNavegador(gravar, chave=DEVICE_ID_KEY){
   if(!window.indexedDB)return Promise.resolve(null);
   return new Promise(resolve=>{
     const abrir=window.indexedDB.open('thor-vinculo-navegador',1);
@@ -626,9 +626,9 @@ function operarVinculoNavegador(gravar){
     abrir.onerror=abrir.onblocked=()=>resolve(null);
     abrir.onsuccess=()=>{
       const banco=abrir.result;
-      const tx=banco.transaction('vinculo',gravar?'readwrite':'readonly');
+      const tx=banco.transaction('vinculo',gravar!==undefined?'readwrite':'readonly');
       const store=tx.objectStore('vinculo');
-      const pedido=gravar?store.put(gravar,DEVICE_ID_KEY):store.get(DEVICE_ID_KEY);
+      const pedido=gravar===undefined?store.get(chave):gravar===null?store.delete(chave):store.put(gravar,chave);
       tx.oncomplete=()=>{banco.close();resolve(pedido.result??null)};
       tx.onabort=()=>{banco.close();resolve(null)};
     };
@@ -841,7 +841,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v511-limites-gerador'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v512-sessao-persistente'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -983,18 +983,59 @@ function loginJaValidado(){
   try{ return localStorage.getItem(LOGIN_STORAGE_KEY) === '1' && !!localStorage.getItem('tl_hash_atual'); }catch(e){ return false; }
 }
 
-// Salva somente a identidade já validada, nunca a senha. Não depende da aba aberta.
-function salvarSessaoLogin(hash, usuario){
+const SESSAO_NAVEGADOR_KEY='thor_sessao_persistente_v1';
+const SAIDA_NAVEGADOR_KEY='thor_saida_explicita_v1';
+
+function escreverSessaoLocal(hash,usuario){
+  localStorage.setItem('tl_hash_atual',hash);
+  localStorage.setItem('tl_nome_conta_'+hash,usuario);
+  localStorage.setItem(LOGIN_STORAGE_KEY,'1');
+}
+
+// A cópia no IndexedDB pertence ao mesmo site e perfil. Guarda apenas a sessão já validada.
+async function salvarSessaoLogin(hash, usuario){
   if(!hash)return false;
   try{
-    localStorage.setItem('tl_hash_atual',hash);
-    localStorage.setItem('tl_nome_conta_'+hash,usuario.trim());
-    localStorage.setItem(LOGIN_STORAGE_KEY,'1');
+    escreverSessaoLocal(hash,usuario.trim());
     if(!loginJaValidado() || localStorage.getItem('tl_hash_atual')!==hash)return false;
-  }catch(e){return false;}
-  // Compatibilidade com versões antigas; falha no sessionStorage não perde o login.
+    if(obterContextoAcesso()==='navegador'){
+      localStorage.removeItem(SAIDA_NAVEGADOR_KEY);
+      const dispositivo=obterDeviceId();
+      if(dispositivo!=='dev-sem-storage'){
+        await Promise.all([
+          operarVinculoNavegador(dispositivo),
+          operarVinculoNavegador({hash,usuario:usuario.trim(),dispositivo},SESSAO_NAVEGADOR_KEY)
+        ]);
+      }
+    }
+  }catch(e){return loginJaValidado() && localStorage.getItem('tl_hash_atual')===hash;}
   try{sessionStorage.setItem('thor_sessao_navegador',hash);}catch(e){}
   return true;
+}
+
+async function restaurarSessaoLogin(){
+  if(obterContextoAcesso()!=='navegador')return;
+  try{
+    if(localStorage.getItem(SAIDA_NAVEGADOR_KEY))return;
+    const hashAtual=localStorage.getItem('tl_hash_atual');
+    if(loginJaValidado()){
+      const usuario=localStorage.getItem('tl_nome_conta_'+hashAtual)||'';
+      void salvarSessaoLogin(hashAtual,usuario);
+      return;
+    }
+    const dados=await Promise.race([
+      Promise.all([operarVinculoNavegador(),operarVinculoNavegador(undefined,SESSAO_NAVEGADOR_KEY)]),
+      new Promise(resolve=>setTimeout(()=>resolve(null),1500))
+    ]);
+    if(!dados||localStorage.getItem(SAIDA_NAVEGADOR_KEY)||loginJaValidado())return;
+    const [dispositivo,sessao]=dados;
+    const dispositivoAtual=localStorage.getItem(DEVICE_ID_KEY);
+    if(typeof dispositivo!=='string'||!/^dev-[a-z0-9-]+$/.test(dispositivo)||dispositivo==='dev-sem-storage'||
+      (dispositivoAtual&&dispositivoAtual!==dispositivo)||sessao?.dispositivo!==dispositivo||
+      typeof sessao.hash!=='string'||!sessao.hash||typeof sessao.usuario!=='string')return;
+    localStorage.setItem(DEVICE_ID_KEY,dispositivo);
+    escreverSessaoLocal(sessao.hash,sessao.usuario);
+  }catch(_){}
 }
 
 async function sha256HexCadastro(texto){
@@ -1217,8 +1258,16 @@ async function criarCadastroTesteLiberado(codigo, usuario, senha){
 // Derruba o login deste aparelho/navegador e volta pra tela de usuário/senha.
 async function sairDoLogin(){
   clearInterval(_thorPresencaTimer);
-  await Promise.race([registrarSaidaOnline(),new Promise(resolve=>setTimeout(resolve,1200))]);
-  try{ localStorage.removeItem(LOGIN_STORAGE_KEY); localStorage.removeItem('tl_hash_atual'); }catch(e){}
+  const saida=registrarSaidaOnline();
+  const navegador=obterContextoAcesso()==='navegador';
+  try{
+    if(navegador)localStorage.setItem(SAIDA_NAVEGADOR_KEY,'1');
+    localStorage.removeItem(LOGIN_STORAGE_KEY);
+    localStorage.removeItem('tl_hash_atual');
+    sessionStorage.removeItem('thor_sessao_navegador');
+  }catch(e){}
+  const apagar=navegador?operarVinculoNavegador(null,SESSAO_NAVEGADOR_KEY).catch(()=>{}):Promise.resolve();
+  await Promise.race([Promise.allSettled([saida,apagar]),new Promise(resolve=>setTimeout(resolve,1200))]);
   location.reload();
 }
 
@@ -1332,7 +1381,7 @@ function montarTelaLogin(){
       if(resultado.ok){
         guardarVinculoNavegador();
         if(cadastroLocalOk)persistirCadastroPorCodigo(hash,usuario);
-        if(!salvarSessaoLogin(hash,usuario)){
+        if(!await salvarSessaoLogin(hash,usuario)){
           erroEl.textContent='Não foi possível salvar o acesso neste navegador. Permita o armazenamento do site e tente entrar novamente.';
           return;
         }
@@ -1413,7 +1462,7 @@ function montarTelaLogin(){
     const resultado = await criarCadastroTesteLiberado(codigo,usuario,senha);
     btn.disabled=false;
     if(resultado.ok){
-      if(!salvarSessaoLogin(resultado.hash,usuario)){
+      if(!await salvarSessaoLogin(resultado.hash,usuario)){
         formCadastroEl.style.display='none';
         formLoginEl.style.display='block';
         document.getElementById('loginUsuario').value=usuario;
@@ -1511,10 +1560,13 @@ async function registrarSaidaOnline(){
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')atualizarPresencaOnline();else registrarSaidaOnline()});
 window.addEventListener('pagehide',registrarSaidaOnline);
 
-document.addEventListener('DOMContentLoaded', ()=>{
+document.addEventListener('DOMContentLoaded', async ()=>{
+  await restaurarSessaoLogin();
   if(!loginJaValidado()){
     montarTelaLogin();
   }else{
+    document.getElementById('thorLoginStartupGuard')?.remove();
+    if(typeof atualizarPerfilMenuLateral==='function') atualizarPerfilMenuLateral();
     vincularFabioromeuLogado();
     iniciarPresencaOnline();
   }
@@ -5555,7 +5607,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V511 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V512 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
