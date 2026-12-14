@@ -499,14 +499,14 @@ function crossPlan(){
  const useA=a.on&&aNums.length>0,useB=b.on&&bNums.length>0,k1=useA?(a.activeAction==='fix'?0:Math.min(a.reduce,a.activeAction==='unfold'?aVariable.length:aNums.length)):0,k2=useB?(b.activeAction==='fix'?0:Math.min(b.reduce,b.activeAction==='unfold'?bVariable.length:bNums.length)):0;
  if((useA&&a.activeAction!=='fix'&&k1<1)||(useB&&b.activeAction!=='fix'&&k2<1))return {error:'Selecione “Reduzir para” em cada Play.'};
  const g1=useA?(a.activeAction==='fix'?1:Math.min(countPossible(a.activeAction==='unfold'?aVariable.length:aNums.length,k1),(a.quantity===null?Infinity:Math.max(1,a.quantity)))):1,g2=useB?(b.activeAction==='fix'?1:Math.min(countPossible(b.activeAction==='unfold'?bVariable.length:bNums.length,k2),(b.quantity===null?Infinity:Math.max(1,b.quantity)))):1;
- const excluded=(useA&&a.activeAction==='exclude'?k1:0)+(useB&&b.activeAction==='exclude'?k2:0);
+ const excludedCount=(useA&&a.activeAction==='exclude'?k1:0)+(useB&&b.activeAction==='exclude'?k2:0);
  const mandatory=globalFixed.length+(useA?(a.activeAction==='fix'?aFixed.length:a.activeAction==='unfold'?aFixed.length+k1:0):0)+(useB?(b.activeAction==='fix'?bFixed.length:b.activeAction==='unfold'?bFixed.length+k2:0):0);
- const total=configs[idx][1],unselectedVary=(useA&&a.activeAction==='unfold'?aVariable.length-k1:0)+(useB&&b.activeAction==='unfold'?bVariable.length-k2:0),left=total-excluded-unselectedVary;
+ const total=configs[idx][1],unselectedVary=(useA&&a.activeAction==='unfold'?aVariable.length-k1:0)+(useB&&b.activeAction==='unfold'?bVariable.length-k2:0),left=total-excludedCount-unselectedVary;
  if(mandatory>left)return {error:'Há mais dezenas fixas do que disponíveis.'};
  const bothVary=useA&&useB&&a.activeAction==='unfold'&&b.activeAction==='unfold';
  const outside=bothVary?total-aNums.length-bNums.length-globalFixed.length:0;
  const forcedSize=bothVary?outside+mandatory:null;
- return {a,b,aNums,bNums,aFixed,bFixed,aVariable,bVariable,globalFixed,useA,useB,k1,k2,g1,g2,groups:g1*g2,left,total,excluded,mandatory,bothVary,outside,forcedSize};
+ return {a,b,aNums,bNums,aFixed,bFixed,aVariable,bVariable,globalFixed,useA,useB,k1,k2,g1,g2,groups:g1*g2,left,total,excluded:excludedCount,mandatory,bothVary,outside,forcedSize};
 }
 function openCrossBanner(){
  const p=crossPlan();if(p.error){toast(p.error);return}

@@ -1,3 +1,3 @@
 // THOR V402 — cadastro: mostrar senha e copiar credenciais
-importScripts('./sw-core-thor7.js?v=thor-v514-menu-cartoes');
+importScripts('./sw-core-thor7.js?v=thor-v515-cruzamento-fixas');
 
