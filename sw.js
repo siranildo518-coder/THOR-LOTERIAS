@@ -1,3 +1,3 @@
 // THOR V402 — cadastro: mostrar senha e copiar credenciais
-importScripts('./sw-core-thor7.js?v=thor-v516-confirmar-fixas');
+importScripts('./sw-core-thor7.js?v=thor-v517-restaura-515');
 
