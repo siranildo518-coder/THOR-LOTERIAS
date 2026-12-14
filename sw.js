@@ -1,3 +1,3 @@
 // THOR V402 — cadastro: mostrar senha e copiar credenciais
-importScripts('./sw-core-thor7.js?v=thor-v510-restaura-menu-506');
+importScripts('./sw-core-thor7.js?v=thor-v511-limites-gerador');
 
