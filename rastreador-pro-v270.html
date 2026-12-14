@@ -396,4 +396,81 @@ window.addEventListener('message',e=>{if(e.data&&e.data.thorRefreshTrackerPro===
  document.getElementById('thor-ball-plus')?.addEventListener('click',()=>change(8));
  window.addEventListener('resize',apply,{passive:true});apply();
 })();
-</script><script id="thor-v43-auto-sync">(function(){function sync(){var a=document.getElementById('go-auto'),q=document.querySelector('.quick-settings .quantity-label');if(!a||!q)return;q.style.visibility='visible';q.style.pointerEvents='auto';var inp=q.querySelector('input');if(inp){if(a.checked){if(!inp.dataset.savedNumber)inp.dataset.savedNumber=inp.value;inp.value='';inp.placeholder='';inp.readOnly=true;}else{inp.readOnly=false;inp.value=inp.dataset.savedNumber||inp.value||'5';delete inp.dataset.savedNumber;}}}document.addEventListener('change',function(e){if(e.target&&e.target.id==='go-auto')sync()});if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);else sync();})();</script></body></html>
+</script><script id="thor-v43-auto-sync">(function(){function sync(){var a=document.getElementById('go-auto'),q=document.querySelector('.quick-settings .quantity-label');if(!a||!q)return;q.style.visibility='visible';q.style.pointerEvents='auto';var inp=q.querySelector('input');if(inp){if(a.checked){if(!inp.dataset.savedNumber)inp.dataset.savedNumber=inp.value;inp.value='';inp.placeholder='';inp.readOnly=true;}else{inp.readOnly=false;inp.value=inp.dataset.savedNumber||inp.value||'5';delete inp.dataset.savedNumber;}}}document.addEventListener('change',function(e){if(e.target&&e.target.id==='go-auto')sync()});if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);else sync();})();</script><style>
+.suggest-card[role="button"]{cursor:pointer}
+.suggest-card[role="button"]:focus-visible{outline:2px solid #062759;outline-offset:-3px}
+#falhasDestino{position:fixed;z-index:100000;width:126px;border:1px solid #a2c5dc;border-radius:9px;background:#f3f9ff;padding:3px;box-shadow:0 3px 10px #071d3f55}
+#falhasDestino button{display:block;width:100%;min-height:25px;padding:3px 5px;border:1px solid transparent;border-radius:6px;background:#e5f1fa;color:#143652;box-shadow:none;font:800 11px Arial,sans-serif}
+#falhasDestino button[value=pro]{background:#163d68;color:#fff}
+#falhasDestino button:disabled{opacity:.5;cursor:default}
+#falhasDestino button:focus-visible{outline:2px solid #2689cf;outline-offset:-2px}
+#falhasDestino button+button{margin-top:3px}
+</style>
+<div id="falhasDestino" role="group" aria-label="Enviar dezenas" hidden>
+ <button type="button" value="comum">Gerador Comum</button>
+ <button type="button" value="pro">Desdobrador Pro</button>
+</div>
+<script>
+function enviarGrupoRastreador(numeros,destino){
+ const dados={type:'THOR_FALHAS_PRO_PLAY',loteria:game,numeros,destino};
+ if(top!==window){
+  top.postMessage(dados,new URL(document.baseURI).origin);
+  return;
+ }
+ const pro=destino==='pro';
+ sessionStorage.setItem(pro?'thorFalhasDesdobrador':'thorFalhasProPlay',JSON.stringify(dados));
+ location.href=pro?'./desdobrador-pro-v388.html?thor_force_update=520':'./index.html?thor_force_update=520';
+}
+(function(){
+ const menu=document.getElementById('falhasDestino');
+ let origem=null,numeros=[];
+ function fechar(devolverFoco=false){
+  if(!origem)return;
+  origem.setAttribute('aria-expanded','false');
+  if(devolverFoco)origem.focus({preventScroll:true});
+  origem=null;
+  menu.hidden=true;
+ }
+ function posicionar(){
+  if(!origem)return;
+  const card=origem.getBoundingClientRect();
+  const {width,height}=menu.getBoundingClientRect();
+  const left=card.left+(card.width-width)/2;
+  menu.style.left=Math.max(4,Math.min(innerWidth-width-4,left))+'px';
+  menu.style.top=Math.max(4,Math.min(innerHeight-height-4,card.top-height-4))+'px';
+ }
+ function abrir(card){
+  if(origem===card){fechar(true);return;}
+  fechar();
+  numeros=[...card.querySelectorAll('.suggest-balls .ball')].map(ball=>Number(ball.dataset.n??ball.textContent.trim())).filter(Number.isInteger);
+  if(!numeros.length){status('Calcule o rastreamento para escolher as dezenas.');return;}
+  origem=card;
+  card.setAttribute('aria-expanded','true');
+  menu.hidden=false;
+  posicionar();
+  menu.querySelector('button').focus({preventScroll:true});
+ }
+ document.querySelectorAll('.suggest-card > .suggest-balls').forEach(body=>{
+  const card=body.parentElement;
+  card.setAttribute('role','button');
+  card.setAttribute('aria-controls',menu.id);
+  card.setAttribute('aria-expanded','false');
+  card.tabIndex=0;
+  card.addEventListener('click',()=>abrir(card));
+  card.addEventListener('keydown',e=>{
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();abrir(card);}
+  });
+ });
+ menu.querySelectorAll('button').forEach(botao=>botao.addEventListener('click',()=>{
+  fechar();
+  enviarGrupoRastreador(numeros,botao.value);
+ }));
+ document.addEventListener('click',e=>{
+  if(origem&&!origem.contains(e.target)&&!menu.contains(e.target))fechar();
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&origem){e.preventDefault();fechar(true);}});
+ window.addEventListener('resize',posicionar);
+ document.addEventListener('scroll',posicionar,true);
+})();
+</script>
+</body></html>
