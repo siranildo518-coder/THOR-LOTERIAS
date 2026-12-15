@@ -3630,6 +3630,13 @@
       "criadoEm": "2026-12-15T14:52:26.915Z",
       "expiraEm": "2026-12-16T14:52:26.915Z",
       "ativo": true
+    },
+    {
+      "hash": "f47ca6bcc78c7f3f6bba4ae8c4b5422d7212b2a20fcf5cda436f7ac4ded85603",
+      "compatHash": "wmnq14",
+      "criadoEm": "2026-12-15T20:49:43.318Z",
+      "expiraEm": "2026-12-16T20:49:43.318Z",
+      "ativo": true
     }
   ]
 }
