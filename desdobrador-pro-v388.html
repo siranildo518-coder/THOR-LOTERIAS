@@ -802,9 +802,26 @@ render();updatePlaysVisibility();
 <script>
 let crContestNumber=null,crLatest=null,crDrawn=[],crFiltered=false,crRequest=0;let crScoreFilter=null;const crContestColors=['#b52626','#6e2eb5','#1767b4','#0c8874','#d36b12','#b32d78','#3957a2','#6c7721','#963a23','#313b59'];
 function crShowCachedResult(){try{const cached=JSON.parse(localStorage.getItem('thor_concurso_cache_'+configs[idx][0])||'null');if(!cached||!Array.isArray(cached.numbers)||!cached.numbers.length)return;crDrawn=cached.numbers;crContestNumber=cached.contest;crLatest=cached.contest;document.getElementById('crContest').value=cached.contest;document.getElementById('crDate').textContent=cached.date||'';const el=document.getElementById('crBalls');el.style.setProperty('--contest-color',crContestColors[((cached.contest%10)+10)%10]);el.innerHTML=cached.numbers.map(n=>'<span class="cr-ball">'+String(n).padStart(2,'0')+'</span>').join('');crossCheckGames();}catch(e){}}
-let crOpeningSavedOnly=false;function openCrossResultsScreen(){if(!document.getElementById('crossResultsScreen').classList.contains('show'))history.pushState({desdobradorTela:'meus-jogos'},'','#meus-jogos');document.getElementById('crossResultsScreen').classList.add('show');crFiltered=false;crScoreFilter=null;crossRenderTabs();crossRenderGames();crossCheckGames();crShowCachedResult();crossLoadContest(null)}
-function closeCrossResultsScreen(){document.getElementById('crossResultsScreen').classList.remove('show');crOpeningSavedOnly=false;if(history.state&&history.state.desdobradorTela==='meus-jogos')history.back()}
-window.addEventListener('popstate',function(){const tela=document.getElementById('crossResultsScreen');if(tela&&tela.classList.contains('show')){tela.classList.remove('show');crOpeningSavedOnly=false;}});
+let crOpeningSavedOnly=false;
+function openCrossResultsScreen(){
+ const tela=document.getElementById('crossResultsScreen');
+ if(!tela.classList.contains('show')){
+  const integrado=parent!==window&&parent.thorHistoricoDesdobrador?.(window,'abrir');
+  if(!integrado)history.pushState({desdobradorTela:'meus-jogos'},'','#meus-jogos');
+ }
+ tela.classList.add('show');
+ crFiltered=false;crScoreFilter=null;crossRenderTabs();crossRenderGames();crossCheckGames();crShowCachedResult();crossLoadContest(null)
+}
+function ocultarResultadosDesdobrador(){
+ document.getElementById('crossResultsScreen').classList.remove('show');
+ crOpeningSavedOnly=false;
+}
+function closeCrossResultsScreen(){
+ ocultarResultadosDesdobrador();
+ if(parent!==window&&parent.thorHistoricoDesdobrador?.(window,'voltar'))return;
+ if(history.state?.desdobradorTela==='meus-jogos')history.back();
+}
+window.addEventListener('popstate',ocultarResultadosDesdobrador);
 function crossRenderTabs(){document.getElementById('crTabs').innerHTML=configs.map((c,i)=>`<button class="cr-tab ${i===idx?'active':''}" onclick="crossSelectLottery(${i})">${c[0]}</button>`).join('')}
 const crSessionGames={};
 // Apenas o botão Salvar jogos grava permanentemente. Jogos gerados são temporários.
