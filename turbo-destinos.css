@@ -1,0 +1,11 @@
+#turboDestino{position:fixed;z-index:2000;width:126px;border:1px solid #a2c5dc;border-radius:9px;background:#f3f9ff;padding:3px;box-shadow:0 3px 10px #071d3f55}
+#turboDestino button{display:block;width:100%;min-height:25px;padding:3px 5px;border:1px solid transparent;border-radius:6px;background:#e5f1fa;color:#143652;box-shadow:none;font:800 11px Arial,sans-serif}
+#turboDestino button[value=pro]{background:#163d68;color:#fff}
+#turboDestino button:disabled{opacity:.5;cursor:default}
+#turboDestino button:focus-visible{outline:2px solid #2689cf;outline-offset:-2px}
+#turboDestino button+button{margin-top:3px}
+
+[data-turbo-destino]{cursor:pointer}
+[data-turbo-destino]:focus-visible{outline:2px solid #2689cf;outline-offset:-2px}
+.trend-destino-play{margin:3px 0 4px auto;padding:2px 8px;border:1px solid #83af9d;border-radius:6px;background:#e8f4ef;color:#245848;font:800 11px Arial;display:block}
+#fixed:empty + .trend-destino-play,#failed:empty + .trend-destino-play{display:none}
