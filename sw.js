@@ -1,3 +1,3 @@
 // THOR V402 — cadastro: mostrar senha e copiar credenciais
-importScripts('./sw-core-thor7.js?v=thor-v526-copiar-falhas-concursos');
+importScripts('./sw-core-thor7.js?v=thor-v527-copiar-centralizado');
 
