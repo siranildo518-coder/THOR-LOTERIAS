@@ -528,8 +528,8 @@ function refreshCrossBanner(){
  const p=crossPlan();if(p.error){$('crossError').textContent=p.error;return}
  const fmt=n=>Number(n).toLocaleString('pt-BR');
  const size=Number($('crossSize').value),qty=Number($('crossQty').value);
- const max=p.left,min=Math.max(idx===0?15:1,p.mandatory);
- $('crossSummary').innerHTML=`Você formou <b>${fmt(p.groups)} grupos</b>. ${p.excluded?`Em cada grupo, <b>${p.excluded} dezenas são excluídas</b> e sobram <b>${p.left} dezenas disponíveis</b>.`:p.bothVary?`As <b>${p.outside} dezenas de fora dos Plays são fixas</b> e cada grupo acrescenta ${p.mandatory} dezenas.`:`Cada grupo tem ${p.left} dezenas disponíveis, das quais ${p.mandatory} são obrigatórias.`}<br><b>Escolha abaixo o tamanho dos jogos e veja quantos são possíveis por grupo:</b>`;
+ const max=p.left,min=Math.max(idx===0?15:1,p.forcedSize??p.mandatory);
+ $('crossSummary').innerHTML=`Você formou <b>${fmt(p.groups)} grupos</b>. ${p.excluded?`Em cada grupo, <b>${p.excluded} dezenas são excluídas</b> e sobram <b>${p.left} dezenas disponíveis</b>.`:p.bothVary?`As <b>${p.outside} dezenas de fora dos Plays são fixas</b>. Com as fixas e as reduções dos Plays, cada jogo tem <b>${p.forcedSize} dezenas</b>.${idx===0&&p.forcedSize>20?" Para montar uma aposta da Lotofácil, diminua “Reduzir para” nos Plays até o jogo ter de 15 a 20 dezenas.":""}`:`Cada grupo tem ${p.left} dezenas disponíveis, das quais ${p.mandatory} são obrigatórias.`}<br><b>Escolha abaixo o tamanho dos jogos e veja quantos são possíveis por grupo:</b>`;
  const sizes=[];for(let n=max;n>=min&&sizes.length<12;n--)sizes.push(n);
  $('crossOptions').innerHTML=sizes.map(n=>{const count=countPossible(p.left-p.mandatory,n-p.mandatory);return `<button type="button" class="new-cross-option ${n===size?'active':''}" onclick="selectCrossSize(${n})"><strong>${n===max?`${n} dezenas`:`Reduzir para ${n}`}</strong><small>${fmt(count)} jogos por grupo</small><small>${fmt(count*p.groups)} no total teórico</small></button>`}).join('');
  const per=countPossible(p.left-p.mandatory,size-p.mandatory);
@@ -538,15 +538,31 @@ function refreshCrossBanner(){
  $('crossTotal').innerHTML=totalMode?`<b>${fmt(qty||0)} jogos de ${size} dezenas no total.</b><br><small>Distribuídos entre até ${fmt(p.groups)} grupos, respeitando o limite de ${fmt(per)} por grupo.</small>`:`<b>${fmt(p.groups)} grupos × ${fmt(qty||0)} jogos por grupo = ${fmt(p.groups*(qty||0))} jogos de ${size} dezenas.</b><br><small>Limite de geração: 1.000 jogos.</small>`;
  $('crossError').textContent=(!Number.isInteger(qty)||qty<1||qty>maxQty)?`Escolha de 1 a ${fmt(maxQty)} ${totalMode?'jogos no total':'jogos por grupo'}.`:'';
 }
+function crossPlayGroups(play,pool,size,quantity){
+ if(play.activeAction==='fix')return [[]];
+ if(countPossible(pool.length,size)===quantity)return combinations(pool,size);
+ return balanced(pool,size,quantity);
+}
 function generateCrossGames(){
  const p=crossPlan(),err=$('crossError');err.textContent='';if(p.error){err.textContent=p.error;return}
  const size=Number($('crossSize').value),qty=Number($('crossQty').value),possible=p.bothVary?(size===p.forcedSize?1:0):countPossible(p.left-p.mandatory,size-p.mandatory);
- if(!Number.isInteger(size)||size<Math.max(idx===0?15:1,p.mandatory)||size>p.left){err.textContent=`Escolha entre ${Math.max(idx===0?15:1,p.mandatory)} e ${p.left} dezenas por jogo.`;return}
+ const min=Math.max(idx===0?15:1,p.forcedSize??p.mandatory);
+ if(min>p.left){err.textContent='Aumente “Reduzir para” nos Plays para atingir o mínimo de dezenas por jogo.';return}
+ if(!Number.isInteger(size)||size<min||size>p.left){err.textContent=`Escolha entre ${min} e ${p.left} dezenas por jogo.`;return}
  const totalMode=crossMode()==='total',maxQty=totalMode?Math.min(1000,p.groups*possible):Math.min(possible,Math.floor(1000/p.groups));
  if(!Number.isInteger(qty)||qty<1||qty>maxQty){err.textContent=`Escolha entre 1 e ${maxQty.toLocaleString('pt-BR')} ${totalMode?'jogos no total':'jogos por grupo'}.`;return}
- const g1=p.useA?(p.a.activeAction==='fix'?[[]]:combinations(p.a.activeAction==='unfold'?p.aVariable:p.aNums,p.k1).slice(0,p.g1)):[[]],g2=p.useB?(p.b.activeAction==='fix'?[[]]:combinations(p.b.activeAction==='unfold'?p.bVariable:p.bNums,p.k2).slice(0,p.g2)):[[]],all=Array.from({length:p.total},(_,i)=>i+1);
- try{groupResults=[];let groupIndex=0;const chosenGroups=totalMode?Math.min(p.groups,qty):p.groups;const base=totalMode?Math.floor(qty/chosenGroups):qty;const extra=totalMode?qty%chosenGroups:0;for(const one of g1)for(const two of g2){
-  const groupQty=groupIndex<chosenGroups?base+(groupIndex<extra?1:0):0;groupIndex++;if(!groupQty)continue;
+ try{
+ const g1=p.useA?crossPlayGroups(p.a,p.a.activeAction==='unfold'?p.aVariable:p.aNums,p.k1,p.g1):[[]];
+ const g2=p.useB?crossPlayGroups(p.b,p.b.activeAction==='unfold'?p.bVariable:p.bNums,p.k2,p.g2):[[]];
+ const all=Array.from({length:p.total},(_,i)=>i+1);
+ groupResults=[];
+ const chosenGroups=totalMode?Math.min(p.groups,qty):p.groups;
+ const base=totalMode?Math.floor(qty/chosenGroups):qty;
+ const extra=totalMode?qty%chosenGroups:0;
+ for(let groupIndex=0;groupIndex<chosenGroups;groupIndex++){
+  const i=groupIndex%g1.length;
+  const j=(Math.floor(groupIndex/g1.length)+i)%g2.length;
+  const one=g1[i],two=g2[j],groupQty=base+(groupIndex<extra?1:0);
   const excludedNumbers=[...(p.useA&&p.a.activeAction==='exclude'?one:[]),...(p.useB&&p.b.activeAction==='exclude'?two:[])];
   const fixedNumbers=[...p.globalFixed,...(p.useA?p.aFixed:[]),...(p.useB?p.bFixed:[]),...(p.useA&&p.a.activeAction==='unfold'?one:[]),...(p.useB&&p.b.activeAction==='unfold'?two:[])];
   const remaining=all.filter(n=>!excludedNumbers.includes(n)&&!fixedNumbers.includes(n)&&!(p.useA&&p.a.activeAction==='unfold'&&p.aVariable.includes(n))&&!(p.useB&&p.b.activeAction==='unfold'&&p.bVariable.includes(n)));
@@ -853,10 +869,8 @@ function crossCheckGames(){
  const el=document.getElementById('crScores');
  const all=games.map(g=>g.filter(n=>crDrawn.includes(n)).length);
  const counts={};all.forEach(h=>counts[h]=(counts[h]||0)+1);
- const officialSize=configs[idx][2];
- // Acima da aposta simples, exibir somente as duas maiores faixas de acerto.
- const maxPoints=idx===3?20:officialSize;
- const levels=games.some(g=>g.length>officialSize) ? [maxPoints,maxPoints-1] : Array.from({length:maxPoints+1},(_,i)=>maxPoints-i).filter(n=>counts[n]!==undefined);
+ const levels=Object.keys(counts).map(Number).sort((a,b)=>b-a);
+ if(crScoreFilter!==null&&!counts[crScoreFilter])crScoreFilter=null;
  const disabled=!crDrawn.length||!games.length;
  const allTiny=document.getElementById("crAllTiny");if(allTiny){allTiny.classList.toggle("selected",crScoreFilter===null);allTiny.setAttribute("aria-pressed",String(crScoreFilter===null));}
  el.innerHTML=disabled?"":levels.map(n=>`<button type="button" class="cr-score ${crScoreFilter===n?'selected':''}" onclick="crossSetScoreFilter(${n})"><strong>${n} pontos</strong>${counts[n]||0} jogo(s)</button>`).join("");
