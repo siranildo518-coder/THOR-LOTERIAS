@@ -3644,6 +3644,13 @@
       "criadoEm": "2026-12-15T23:51:27.973Z",
       "expiraEm": "2026-12-16T23:51:27.973Z",
       "ativo": true
+    },
+    {
+      "hash": "e1782a0859adaeeadcaeba8976259bd119a6b19b03704d897887e3641ade9bf6",
+      "compatHash": "lhl860",
+      "criadoEm": "2026-12-16T09:59:37.220Z",
+      "expiraEm": "2026-12-17T09:59:37.220Z",
+      "ativo": true
     }
   ]
 }
