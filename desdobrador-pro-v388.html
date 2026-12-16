@@ -413,7 +413,7 @@ const configs=[['Lotofácil',25,15],['Mega-Sena',60,6],['Quina',80,5],['Lotomani
 function setLottery(i){groupResults=[];idx=i;selected.clear();excluded.clear();fixed.clear();mode='select';topActionBackup=null;plays.forEach(p=>{p.nums=[];p.importado=false;p.marcadasFixar=null;p.fixedNums=[];p.on=false;p.activeAction=null;p.backup=null;p.locked=false});activePlayIndex=null;games=[];render()}function toggle(n){
  if(marcarFixaImportada(n))return;
  const active=plays[activePlayIndex];
- if(playsVisible&&active?.on&&playFixedCount(active)>0){
+ if(playsVisible&&active?.on&&fixedPlayNums(active).includes(n)){
   toast('Toque em Fixar novamente para liberar as dezenas deste Play');
   return;
  }
