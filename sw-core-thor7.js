@@ -1,7 +1,7 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v529-voltar-desdobrador';
-const HOME_BUILD='Versão V529 ·';
+const CACHE_NAME='thor-loterias-v530-modos-desdobrador';
+const HOME_BUILD='Versão V530 ·';
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
 const TURBO_ATUALIZADO=new Set([
@@ -46,11 +46,11 @@ async function baixarPacote(){
         if(!(await response.clone().text()).includes(HOME_BUILD))throw new Error('Home ainda não publicada');
         await cache.put(HOME_CACHE_KEY,response.clone());
       }
-      const falhasBuild=file==='turbo-falhas-pro.html'?'524':file==='falhas-pro.html'?'523':null;
+      const falhasBuild=file==='turbo-falhas-pro.html'?'530':file==='falhas-pro.html'?'530':null;
       if(falhasBuild&&!(await response.clone().text()).includes('name="thor-falhas-build" content="'+falhasBuild+'"')){
         throw new Error('Falhas Pro ainda não publicada: '+file);
       }
-      if(file==='Thor-Turbo.html'&&!(await response.clone().text()).includes('name="thor-turbo-build" content="524"')){
+      if(file==='Thor-Turbo.html'&&!(await response.clone().text()).includes('name="thor-turbo-build" content="530"')){
         throw new Error('Tela inicial do Turbo ainda não publicada');
       }
       if(file==='gerador.html'&&!(await response.clone().text()).includes('v511-limites-dezenas')){
@@ -104,7 +104,7 @@ self.addEventListener('fetch',event=>{
   const key=chaveCache(url);
   const saved=cache.then(store=>home?store.match(HOME_CACHE_KEY):store.match(key));
   const revisao=url.searchParams.get('thor_force_update');
-  if((TURBO_ATUALIZADO.has(file)&&revisao==='524')||(GERADOR_ATUALIZADO.has(file)&&revisao==='511')){
+  if((TURBO_ATUALIZADO.has(file)&&revisao==='530')||(GERADOR_ATUALIZADO.has(file)&&revisao==='511')){
     // Um worker antigo consulta a rede para esta URL. O worker atual já tem a cópia conferida.
     event.respondWith(Promise.all([cache,saved]).then(([store,response])=>
       response||buscarESalvar(req,store,key)));

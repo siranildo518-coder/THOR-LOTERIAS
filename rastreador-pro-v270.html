@@ -407,7 +407,7 @@ window.addEventListener('message',e=>{if(e.data&&e.data.thorRefreshTrackerPro===
 #falhasDestino button+button{margin-top:3px}
 </style>
 <div id="falhasDestino" role="group" aria-label="Enviar dezenas" hidden>
- <button type="button" value="comum">Gerador Comum</button>
+ <button type="button" value="comum">Desdobrador Comum</button>
  <button type="button" value="pro">Desdobrador Pro</button>
 </div>
 <script>
@@ -417,9 +417,8 @@ function enviarGrupoRastreador(numeros,destino){
   top.postMessage(dados,new URL(document.baseURI).origin);
   return;
  }
- const pro=destino==='pro';
- sessionStorage.setItem(pro?'thorFalhasDesdobrador':'thorFalhasProPlay',JSON.stringify(dados));
- location.href=pro?'./desdobrador-pro-v388.html?thor_force_update=520':'./index.html?thor_force_update=520';
+ sessionStorage.setItem('thorFalhasDesdobrador',JSON.stringify(dados));
+ location.href='./desdobrador-pro-v388.html?thor_force_update=530';
 }
 (function(){
  const menu=document.getElementById('falhasDestino');

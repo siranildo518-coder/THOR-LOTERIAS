@@ -1188,7 +1188,7 @@ function marcarFixaDestino(i,n){
  if(marcas.has(n))marcas.delete(n);else marcas.add(n);
  renderPlays();
 }
-function importarGrupoTurbo({loteria,numeros}){
+function importarGrupoTurbo({loteria,numeros,destino='pro'}){
  const modalidades=['lotofacil','megasena','quina','lotomania','diadesorte','duplasena'];
  const indice=modalidades.indexOf(loteria);
  if(indice<0||!Array.isArray(numeros))return;
@@ -1198,7 +1198,13 @@ function importarGrupoTurbo({loteria,numeros}){
  const resto=Array.from({length:total},(_,i)=>i+1).filter(n=>!grupo.includes(n));
  setLottery(indice);
  selected=new Set(grupo);
- playsVisible=true;
+ playsVisible=destino==='pro';
+ if(!playsVisible){
+  updatePlaysVisibility();
+  render();
+  window.scrollTo(0,0);
+  return;
+ }
  [grupo,resto].forEach((nums,i)=>{
   Object.assign(plays[i],{nums,on:nums.length>0,locked:nums.length>0,reduce:Math.min(3,nums.length),quantity:null,marcadasDestino:new Set()});
  });

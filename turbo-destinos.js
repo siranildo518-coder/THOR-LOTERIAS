@@ -4,7 +4,7 @@ function instalarDestinosTurbo(obterGrupo) {
   menu.hidden = true;
   menu.setAttribute('role', 'group');
   menu.setAttribute('aria-label', 'Enviar dezenas');
-  menu.innerHTML = '<button type="button" value="comum">Gerador Comum</button><button type="button" value="pro">Desdobrador Pro</button>';
+  menu.innerHTML = '<button type="button" value="comum">Desdobrador Comum</button><button type="button" value="pro">Desdobrador Pro</button>';
   document.body.append(menu);
   let origem = null;
 
@@ -56,7 +56,7 @@ function instalarDestinosTurbo(obterGrupo) {
       parent.postMessage(mensagem, new URL(document.baseURI).origin);
     } else {
       sessionStorage.setItem('thorTurboDestino', JSON.stringify(mensagem));
-      location.href = './Thor-Turbo.html?thor_force_update=524';
+      location.href = './Thor-Turbo.html?thor_force_update=530';
     }
   });
   document.addEventListener('click', e => {

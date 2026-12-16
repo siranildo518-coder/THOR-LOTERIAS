@@ -369,7 +369,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v529-voltar-desdobrador'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v530-modos-desdobrador'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4621,7 +4621,7 @@ body:has(#overlayListaResultados.show) #resultsSection{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V529 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V530 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -11938,7 +11938,7 @@ document.addEventListener('DOMContentLoaded',async ()=>{
 const btnFalhasProHome = document.getElementById('btnFalhasProHome');
 if(btnFalhasProHome){
   btnFalhasProHome.addEventListener('click', ()=>{
-    window.location.href='./falhas-pro.html?thor_force_update=523';
+    window.location.href='./falhas-pro.html?thor_force_update=530';
   });
 }
 
@@ -13527,10 +13527,10 @@ function thorReceberFalhasProPlay(data){
  if(!ref)return;
  const nums=[...new Set(data.numeros)];
  if(!nums.length||nums.some(n=>!Number.isInteger(n)||n<ref.g.range.min||n>ref.g.range.max))return;
- if(data.destino==='pro'){
-  if(data.loteria==='timemania')return;
+ if(data.destino==='pro'&&data.loteria==='timemania')return;
+ if((data.destino==='pro'||data.destino==='comum')&&data.loteria!=='timemania'){
   sessionStorage.setItem('thorFalhasDesdobrador',JSON.stringify({...data,numeros:nums}));
-  location.href='./desdobrador-pro-v388.html?thor_force_update=520';
+  location.href='./desdobrador-pro-v388.html?thor_force_update=530';
   return;
  }
  if(typeof window.thorTransferirFalhasProComVolta==='function')window.thorTransferirFalhasProComVolta();
@@ -17355,7 +17355,7 @@ function thorPrepararTelaEmSegundoPlano(preparar, atraso=600, limite){
     if(e.type==='click'&&Date.now()-ultimoToque<650){e.preventDefault();e.stopImmediatePropagation();return}
     if(e.type==='pointerup'&&e.pointerType==='touch')ultimoToque=Date.now();
     e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-    abrir(b.id==='btnFalhasProHome'?'./falhas-pro.html?thor_force_update=523':'./gerador.html?thor_force_update=511');
+    abrir(b.id==='btnFalhasProHome'?'./falhas-pro.html?thor_force_update=530':'./gerador.html?thor_force_update=511');
   }
   document.addEventListener('pointerup',function(e){if(e.pointerType==='touch')acionar(e)},true);
   document.addEventListener('click',acionar,true);
@@ -17572,7 +17572,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   },1600);
  },true);
 })();</script>
-<script id="thorLoteriasTurboV389">document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#btnLoteriasTurboBreve');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(typeof window.thorAbrirLoteriasTurbo==='function')window.thorAbrirLoteriasTurbo();else location.href='./Thor-Turbo.html?thor_force_update=524';},true);</script><script id="thorFalhasProPreloadV399">(function(){var started=false;function warm(){if(started)return;started=true;fetch('./falhas-pro.html?thor_force_update=523',{credentials:'same-origin'}).catch(function(){});}if('requestIdleCallback'in window)requestIdleCallback(warm,{timeout:1800});else setTimeout(warm,750);})();</script><style id="thorHomeButtonsDirectV401">
+<script id="thorLoteriasTurboV389">document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#btnLoteriasTurboBreve');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(typeof window.thorAbrirLoteriasTurbo==='function')window.thorAbrirLoteriasTurbo();else location.href='./Thor-Turbo.html?thor_force_update=530';},true);</script><script id="thorFalhasProPreloadV399">(function(){var started=false;function warm(){if(started)return;started=true;fetch('./falhas-pro.html?thor_force_update=530',{credentials:'same-origin'}).catch(function(){});}if('requestIdleCallback'in window)requestIdleCallback(warm,{timeout:1800});else setTimeout(warm,750);})();</script><style id="thorHomeButtonsDirectV401">
 #overlayListaResultados button,#homeSideNav button,#overlayListaResultados .home-feature-card,#overlayListaResultados .home-tab{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;transition:none!important;animation:none!important}
 #overlayListaResultados button:active,#homeSideNav button:active,#overlayListaResultados .home-feature-card:active,#overlayListaResultados .home-tab:active{transform:none!important;filter:none!important;transition:none!important;animation:none!important}
 #homeSideNav .hs-item:active,#homeSideNav .hs-menu:active{transform:none!important;box-shadow:none!important}
@@ -18037,7 +18037,7 @@ renderAtraso = function(linhas, numeroUltimo, concursosAnalisados){
 <style id="thorAtalhosDescerV184">#overlayListaResultados #homeSideNav #homeSideMenu{margin-top:1cm!important}</style>
 <script id="thorAbrirRastreadorV283">
 (function(){
- let tela,frame,pronto=false,aberta=false,retornoGerador=false;
+ let tela,frame,pronto=false,aberta=false;
  function preparar(){
   if(tela)return;
   tela=document.createElement('section');tela.id='thorRastreadorIntegrado';tela.hidden=true;
@@ -18045,7 +18045,7 @@ renderAtraso = function(linhas, numeroUltimo, concursosAnalisados){
   frame=document.createElement('iframe');frame.title='Rastreador de tendência';frame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;background:#f5f6fa';
   thorQuandoTelaPronta(frame,()=>{pronto=true;if(aberta)mostrar()});
   tela.append(frame);document.body.appendChild(tela);
-  frame.src='./rastreador-tendencia-v270.html?thor_force_update=521';
+  frame.src='./rastreador-tendencia-v270.html?thor_force_update=530';
  }
  function mostrar(){tela.hidden=false;tela.style.setProperty('display','block','important')}
  function abrir(){if(aberta)return;preparar();aberta=true;try{history.pushState({thorRastreadorIntegrado:true},'')}catch(_){}if(pronto)mostrar()}
@@ -18053,12 +18053,6 @@ renderAtraso = function(linhas, numeroUltimo, concursosAnalisados){
  window.addEventListener('pointerup',function(e){if(e.pointerType!=='touch')return;const b=e.target.closest&&e.target.closest('#btnRastreadorTendenciaHome');if(!b)return;e.preventDefault();e.stopImmediatePropagation();abrir()},true);
  window.addEventListener('click',function(e){const b=e.target.closest&&e.target.closest('#btnRastreadorTendenciaHome');if(!b)return;e.preventDefault();e.stopImmediatePropagation();abrir()},true);
  window.addEventListener('popstate',()=>{
-  if(retornoGerador){
-   retornoGerador=false;aberta=true;
-   if(typeof goHome==='function')goHome();
-   mostrar();
-   return;
-  }
   if(aberta){try{if(frame?.contentWindow?.document?.getElementById('trackerProView')?.hidden===false){frame.contentWindow.document.getElementById('trackerProView').hidden=true;history.pushState({thorRastreadorIntegrado:true},'');return}}catch(_){}aberta=false;tela.hidden=true;tela.style.removeProperty('display')}});
  window.addEventListener('message',function(e){
   if(aberta&&e.origin===location.origin&&e.data?.type==='THOR_FALHAS_PRO_PLAY'){
@@ -18067,10 +18061,6 @@ renderAtraso = function(linhas, numeroUltimo, concursosAnalisados){
    const doPro=pro&&e.source===pro.contentWindow&&new URL(pro.src,location.href).pathname.endsWith('/rastreador-pro-v270.html');
    if(daTelaPrincipal||doPro){
     thorReceberFalhasProPlay(e.data);
-    if(e.data.destino==='comum'){
-     retornoGerador=true;aberta=false;tela.hidden=true;tela.style.removeProperty('display');
-     history.pushState({thorCombinacoesDoRastreador:true},'');
-    }
     return;
    }
   }
@@ -18083,7 +18073,7 @@ renderAtraso = function(linhas, numeroUltimo, concursosAnalisados){
 </script><script id="thorDesdobradorIntegradoV283">
 (function(){
  let tela,frame,pronto=false,aberta=false;
- function preparar(){if(tela)return;tela=document.createElement('section');tela.id='thorDesdobradorIntegrado';tela.hidden=true;tela.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#031227;width:100%;max-width:none;height:100%;margin:0;padding:0;border:0;box-sizing:border-box';frame=document.createElement('iframe');frame.title='Desdobrador Pro';frame.style.cssText='position:absolute;inset:0;width:100%;max-width:none;height:100%;margin:0;padding:0;border:0;display:block;background:#f7f9fc';thorQuandoTelaPronta(frame,()=>{pronto=true;if(aberta)tela.hidden=false});tela.appendChild(frame);document.body.appendChild(tela);frame.src='./desdobrador-pro-v388.html?thor_force_update=529';}
+ function preparar(){if(tela)return;tela=document.createElement('section');tela.id='thorDesdobradorIntegrado';tela.hidden=true;tela.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#031227;width:100%;max-width:none;height:100%;margin:0;padding:0;border:0;box-sizing:border-box';frame=document.createElement('iframe');frame.title='Desdobrador Pro';frame.style.cssText='position:absolute;inset:0;width:100%;max-width:none;height:100%;margin:0;padding:0;border:0;display:block;background:#f7f9fc';thorQuandoTelaPronta(frame,()=>{pronto=true;if(aberta)tela.hidden=false});tela.appendChild(frame);document.body.appendChild(tela);frame.src='./desdobrador-pro-v388.html?thor_force_update=530';}
  function fechar(){aberta=false;if(tela)tela.hidden=true;if(typeof goHome==='function')goHome()}
  function abrir(){if(aberta)return;preparar();aberta=true;history.pushState({thorDesdobradorIntegrado:true},'');if(pronto)tela.hidden=false;}
  window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#btnDesdobradorProHome');if(!b)return;e.preventDefault();e.stopImmediatePropagation();abrir()},true);

@@ -1231,15 +1231,20 @@ function confirmarFixasImportadas(play){
  }catch(_){return;}
  const nomes={lotofacil:'Lotofácil',megasena:'Mega-Sena',quina:'Quina',lotomania:'Lotomania',diadesorte:'Dia de Sorte',duplasena:'Dupla Sena'};
  const indice=configs.findIndex(c=>c[0]===nomes[data?.loteria]);
- if(indice<0||data.type!=='THOR_FALHAS_PRO_PLAY'||data.destino!=='pro'||!Array.isArray(data.numeros))return;
+ if(indice<0||data.type!=='THOR_FALHAS_PRO_PLAY'||!['comum','pro'].includes(data.destino)||!Array.isArray(data.numeros))return;
  const total=configs[indice][1];
  const grupo=[...new Set(data.numeros.map(n=>data.loteria==='lotomania'&&n===0?100:n))].sort((a,b)=>a-b);
  if(!grupo.length||grupo.some(n=>!Number.isInteger(n)||n<1||n>total))return;
  const selecionadas=new Set(grupo);
  const restantes=Array.from({length:total},(_,i)=>i+1).filter(n=>!selecionadas.has(n));
  setLottery(indice);
- selected=new Set(grupo);
- playsVisible=true;
+ selected=selecionadas;
+ playsVisible=data.destino==='pro';
+ if(!playsVisible){
+  updatePlaysVisibility();
+  render();
+  return;
+ }
  [grupo,restantes].forEach((nums,i)=>{
   Object.assign(plays[i],{nums,on:nums.length>0,locked:nums.length>0,importado:nums.length>0,marcadasFixar:new Set(),reduce:Math.min(3,nums.length),quantity:null});
  });
