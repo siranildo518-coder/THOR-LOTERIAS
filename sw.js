@@ -1,3 +1,3 @@
 // THOR V402 — cadastro: mostrar senha e copiar credenciais
-importScripts('./sw-core-thor7.js?v=thor-v539-fechamento-uma-fileira');
+importScripts('./sw-core-thor7.js?v=thor-v540-fechamento-direto');
 
