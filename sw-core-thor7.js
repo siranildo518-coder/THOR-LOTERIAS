@@ -1,7 +1,7 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v536-copiar-filtro-salvos';
-const HOME_BUILD='Versão V536 ·';
+const CACHE_NAME='thor-loterias-v537-copiar-filtro-cache';
+const HOME_BUILD='Versão V537 ·';
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
 const TURBO_ATUALIZADO=new Set([
@@ -45,6 +45,9 @@ async function baixarPacote(){
       if(file==='app-direct.html'){
         if(!(await response.clone().text()).includes(HOME_BUILD))throw new Error('Home ainda não publicada');
         await cache.put(HOME_CACHE_KEY,response.clone());
+      }
+      if(file==='jogos-salvos-home-v144.js'&&!(await response.clone().text()).includes('THOR_JOGOS_SALVOS_BUILD_537')){
+        throw new Error('Jogos Salvos ainda não publicados');
       }
       const falhasBuild=file==='turbo-falhas-pro.html'?'530':file==='falhas-pro.html'?'530':null;
       if(falhasBuild&&!(await response.clone().text()).includes('name="thor-falhas-build" content="'+falhasBuild+'"')){
@@ -106,6 +109,11 @@ self.addEventListener('fetch',event=>{
   const revisao=url.searchParams.get('thor_force_update');
   if((TURBO_ATUALIZADO.has(file)&&revisao==='530')||(GERADOR_ATUALIZADO.has(file)&&revisao==='511')){
     // Um worker antigo consulta a rede para esta URL. O worker atual já tem a cópia conferida.
+    event.respondWith(Promise.all([cache,saved]).then(([store,response])=>
+      response||buscarESalvar(req,store,key)));
+    return;
+  }
+  if(file==='jogos-salvos-home-v144.js'&&revisao==='537'){
     event.respondWith(Promise.all([cache,saved]).then(([store,response])=>
       response||buscarESalvar(req,store,key)));
     return;
