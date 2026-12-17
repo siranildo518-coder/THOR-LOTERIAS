@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-15T08:24:19.796846+00:00",
+  "atualizadoEm": "2026-12-17T02:45:16.831899+00:00",
   "fonte": "CAIXA e fontes complementares identificadas por modalidade",
   "resultados": {
     "megasena": {
@@ -47,18 +47,18 @@
       ]
     },
     "diadesorte": {
-      "concurso": 1372,
-      "data": "14/12/2026",
+      "concurso": 1374,
+      "data": "16/12/2026",
       "dezenas": [
-        9,
-        11,
+        6,
+        7,
         15,
-        16,
-        23,
+        18,
         25,
+        28,
         29
       ],
-      "mesSorte": "Novembro",
+      "mesSorte": "Janeiro",
       "fonte": "API Loterias CAIXA (guto-alves)"
     },
     "lotomania": {
