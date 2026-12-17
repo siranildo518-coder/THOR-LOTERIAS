@@ -1,7 +1,7 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v545-jogos-separados';
-const HOME_BUILD='Versão V545 ·';
+const CACHE_NAME='thor-loterias-v546-tamanhos-desdobrador';
+const HOME_BUILD='Versão V546 ·';
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
 const TURBO_ATUALIZADO=new Set([
@@ -56,8 +56,11 @@ async function baixarPacote(){
       if(falhasBuild&&!(await response.clone().text()).includes('name="thor-falhas-build" content="'+falhasBuild+'"')){
         throw new Error('Falhas Pro ainda não publicada: '+file);
       }
-      if(file==='Thor-Turbo.html'&&!(await response.clone().text()).includes('name="thor-turbo-build" content="545"')){
+      if(file==='Thor-Turbo.html'&&!(await response.clone().text()).includes('name="thor-turbo-build" content="546"')){
         throw new Error('Tela inicial do Turbo ainda não publicada');
+      }
+      if(['turbo-desdobrador.html','desdobrador-pro-v388.html'].includes(file)&&!(await response.clone().text()).includes('id="thor-desdobrador-tamanhos-v546"')){
+        throw new Error('Controle de tamanho do Desdobrador ainda não publicado: '+file);
       }
       if(file==='turbo-desdobrador.html'&&!(await response.clone().text()).includes("const crNamedStorageKey='thor_turbo_desdobrador_pro_listas_nomeadas_v1'")){
         throw new Error('Armazenamento separado do Turbo ainda não publicado');
@@ -113,13 +116,13 @@ self.addEventListener('fetch',event=>{
   const key=chaveCache(url);
   const saved=cache.then(store=>home?store.match(HOME_CACHE_KEY):store.match(key));
   const revisao=url.searchParams.get('thor_force_update');
-  if((TURBO_ATUALIZADO.has(file)&&revisao==='545')||(GERADOR_ATUALIZADO.has(file)&&revisao==='511')){
+  if((TURBO_ATUALIZADO.has(file)&&revisao==='546')||(GERADOR_ATUALIZADO.has(file)&&revisao==='511')){
     // Um worker antigo consulta a rede para esta URL. O worker atual já tem a cópia conferida.
     event.respondWith(Promise.all([cache,saved]).then(([store,response])=>
       response||buscarESalvar(req,store,key)));
     return;
   }
-  if(file==='jogos-salvos-home-v538.js'&&revisao==='538'){
+  if((file==='desdobrador-pro-v388.html'&&revisao==='546')||(file==='jogos-salvos-home-v538.js'&&revisao==='538')){
     event.respondWith(Promise.all([cache,saved]).then(([store,response])=>
       response||buscarESalvar(req,store,key)));
     return;

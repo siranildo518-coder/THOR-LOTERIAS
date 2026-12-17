@@ -56,7 +56,7 @@ function instalarDestinosTurbo(obterGrupo) {
       parent.postMessage(mensagem, new URL(document.baseURI).origin);
     } else {
       sessionStorage.setItem('thorTurboDestino', JSON.stringify(mensagem));
-      location.href = './Thor-Turbo.html?thor_force_update=545';
+      location.href = './Thor-Turbo.html?thor_force_update=546';
     }
   });
   document.addEventListener('click', e => {
