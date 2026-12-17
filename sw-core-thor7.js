@@ -1,7 +1,7 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v539-fechamento-uma-fileira';
-const HOME_BUILD='Versão V539 ·';
+const CACHE_NAME='thor-loterias-v540-fechamento-direto';
+const HOME_BUILD='Versão V540 ·';
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
 const TURBO_ATUALIZADO=new Set([
@@ -129,7 +129,22 @@ self.addEventListener('fetch',event=>{
     return;
   }
   if(home){
-    event.respondWith(saved.then(response=>response||fetch(req)));
+    // Verifica a versão publicada ao abrir; conserva o pacote offline em caso de falha.
+    event.respondWith((async()=>{
+      const anterior=await saved;
+      try{
+        const controle=new AbortController();
+        const timer=setTimeout(()=>controle.abort(),1800);
+        let versao;
+        try{const r=await fetch(new URL('app-version.json?thor_force_update='+Date.now(),scope),{cache:'no-store',signal:controle.signal});if(r.ok)versao=Number((await r.json()).version)}finally{clearTimeout(timer)}
+        const atual=Number((HOME_BUILD.match(/V(\\d+)/)||[])[1]);
+        if(Number.isInteger(versao)&&versao>atual){
+          const r=await fetch(new URL('app-direct.html?thor_force_update='+Date.now(),scope),{cache:'no-store'});
+          if(r.ok&&(await r.clone().text()).includes('Versão V'+versao+' ·'))return r;
+        }
+      }catch(_){}
+      return anterior||fetch(req);
+    })());
     return;
   }
   if(RESULTADOS.has(file)){
