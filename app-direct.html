@@ -841,7 +841,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v541-tamanho-bolinhas'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v542-controles-compactos'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -5137,14 +5137,19 @@ html body #overlayGeradorFiltro #geradorFiltroTabs > #gfcSalvarJogosTopo{backgro
 html body #overlayGeradorFiltro #geradorFiltroTabs > #thorExportarJogosC4{background:linear-gradient(#e94848,#a70e19)!important;border:2px solid #ae3036!important;color:#fff!important}
 html body #overlayGeradorFiltro #geradorFiltroTabs > #geradorFiltroTabJogos{background:linear-gradient(#316f9f,#113e68)!important;border:2px solid #7793a7!important;color:#fff!important}
 </style><style id="thorTamanhoV541">
-#overlayGeradorFiltro .thorTamanhoPainel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px;align-items:center;max-width:240px;width:100%;box-sizing:border-box;padding:3px 0;color:#24221c}
-#overlayGeradorFiltro .thorTamanhoLinha{display:grid;grid-template-columns:23px minmax(72px,1fr) 23px;gap:3px;align-items:center}
-#overlayGeradorFiltro .thorTamanhoLinha button,#overlayGeradorFiltro .thorTamanhoSalvar{border:1px solid #9b8145;border-radius:5px;background:linear-gradient(#fff8d1,#e6cf80);color:#28251c;font:bold 15px/1 Arial;min-width:0;height:23px;padding:0;touch-action:manipulation}
-#overlayGeradorFiltro .thorTamanhoLinha output{text-align:center;font:bold 10px/1.15 Arial;white-space:nowrap}
-#overlayGeradorFiltro .thorTamanhoSalvar{grid-column:2;grid-row:1/3;height:100%;padding:3px 6px;font:bold 11px Arial;background:linear-gradient(#24974d,#075c30);color:white;border-color:#557a3b}
+#overlayGeradorFiltro .thorTamanhoPainel{display:grid;grid-template-columns:94px 39px;gap:2px 3px;align-items:center;width:max-content;max-width:100%;box-sizing:border-box;padding:2px;border:.8px solid #b9bec6;border-radius:6px;background:#fafbfc;color:#24221c;flex:0 0 auto}
+#overlayGeradorFiltro .thorTamanhoLinha{display:grid;grid-template-columns:19px minmax(0,1fr) 19px;gap:1px;align-items:center;padding:1px;border:.7px solid #c8bddc;border-radius:4px;background:#f1eaf9;box-sizing:border-box}
+#overlayGeradorFiltro .thorTamanhoLinha:nth-child(2){background:#e8f3fb;border-color:#b9d1e4}
+#overlayGeradorFiltro .thorTamanhoLinha button,#overlayGeradorFiltro .thorTamanhoSalvar{border:.8px solid #a79bb9;border-radius:3px;background:#fcfaff;color:#332941;font:bold 13px/1 Arial;min-width:0;height:18px;padding:0;touch-action:manipulation;box-shadow:none!important}
+#overlayGeradorFiltro .thorTamanhoLinha:nth-child(2) button{background:#f8fcff;border-color:#9db9cf;color:#244760}
+#overlayGeradorFiltro .thorTamanhoLinha button:disabled{opacity:.38}
+#overlayGeradorFiltro .thorTamanhoLinha output{display:flex;align-items:center;justify-content:center;gap:2px;text-align:center;font:bold 9px/1 Arial;white-space:nowrap;min-width:0}
+#overlayGeradorFiltro .thorTamanhoIconeBola{display:inline-block;width:12px;height:12px;flex:0 0 12px;border:.6px solid #8064a2;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 0%,#dfd0f4 35%,#aa8bcf 80%,#8965b8 100%)}
+#overlayGeradorFiltro .thorTamanhoIconeNumero{font:bold 11px/1 Arial;color:#315c79}
+#overlayGeradorFiltro .thorTamanhoSalvar{grid-column:2;grid-row:1/3;height:100%;padding:2px;font:bold 10px Arial;background:linear-gradient(#24974d,#075c30);color:white;border-color:#557a3b}
 #overlayGeradorFiltro .thorTamanhoSalvar:disabled{opacity:.42;background:#b4b4aa;color:#333;border-color:#999}
-#overlayGeradorFiltro .thorTamanhoTopo{display:flex;justify-content:flex-end;margin:-5px 0 6px}
-#overlayGeradorFiltro .thorTamanhoJogos{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0 0 8px}
+#overlayGeradorFiltro .thorTamanhoTopo{display:flex;justify-content:flex-end;margin:-10px 0 3px}
+#overlayGeradorFiltro .thorTamanhoJogos{display:flex;align-items:center;justify-content:space-between;gap:3px;margin:0 0 3px}
 #overlayGeradorFiltro .thorTamanhoJogos>strong{font-size:13px;white-space:normal;flex:1}
 html body #overlayGeradorFiltro[data-thor-jogo-bola] #geradorFiltroResultado .tp-game-balls{grid-template-columns:repeat(auto-fill,calc((100% - 36px) * var(--thor-jogo-bola) / 10))!important;justify-content:start!important}
 html body #overlayGeradorFiltro[data-thor-resultado-bola] #geradorFiltroUltimoResultado .result-balls,html body #overlayGeradorFiltro[data-thor-resultado-bola] #geradorFiltroAnalise>div:last-child{grid-template-columns:repeat(auto-fill,calc((100% - 36px) * var(--thor-resultado-bola) / 10))!important;justify-content:start!important}
@@ -5628,7 +5633,7 @@ html body #overlayGeradorFiltro[data-thor-resultado-numero] #geradorFiltroUltimo
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V541 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V542 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -6883,7 +6888,7 @@ html body #overlayGeradorFiltro[data-thor-resultado-numero] #geradorFiltroUltimo
   </header>
   <div style="padding:16px 16px 40px;">
     <div class="card" id="geradorFiltroUltimoResultado" style="margin-bottom:16px;padding:13px;"></div>
-    <div class="thorTamanhoTopo"><div class="thorTamanhoPainel" data-thor-tamanho="resultado" aria-label="Tamanho do resultado"><div class="thorTamanhoLinha"><button type="button" data-acao="bola:-10" aria-label="Diminuir bolinhas">−</button><output data-valor="bola">Bola 100%</output><button type="button" data-acao="bola:10" aria-label="Aumentar bolinhas">+</button></div><div class="thorTamanhoLinha"><button type="button" data-acao="numero:-10" aria-label="Diminuir números">−</button><output data-valor="numero">Número 100%</output><button type="button" data-acao="numero:10" aria-label="Aumentar números">+</button></div><button type="button" class="thorTamanhoSalvar" data-acao="salvar" disabled>Salvar</button></div></div>
+    <div class="thorTamanhoTopo"><div class="thorTamanhoPainel" data-thor-tamanho="resultado" aria-label="Tamanho do resultado"><div class="thorTamanhoLinha"><button type="button" data-acao="bola:-10" aria-label="Diminuir bolinhas">−</button><output data-valor="bola" aria-label="Tamanho das bolinhas"><span class="thorTamanhoIconeBola" aria-hidden="true"></span><span data-percentual>100%</span></output><button type="button" data-acao="bola:10" aria-label="Aumentar bolinhas">+</button></div><div class="thorTamanhoLinha"><button type="button" data-acao="numero:-10" aria-label="Diminuir números">−</button><output data-valor="numero" aria-label="Tamanho dos números"><span class="thorTamanhoIconeNumero" aria-hidden="true">12</span><span data-percentual>100%</span></output><button type="button" data-acao="numero:10" aria-label="Aumentar números">+</button></div><button type="button" class="thorTamanhoSalvar" data-acao="salvar" disabled>Salvar</button></div></div>
     <div class="card" id="geradorFiltroAnalise" style="margin-bottom:16px;padding:13px;"></div>
 
     <div class="gfc-tabs" id="geradorFiltroTabs">
@@ -6961,7 +6966,7 @@ html body #overlayGeradorFiltro[data-thor-resultado-numero] #geradorFiltroUltimo
     </div>
 
     <div id="geradorFiltroTabPanelJogos" style="display:none;">
-      <div class="thorTamanhoJogos"><strong>Jogos gerados</strong><div class="thorTamanhoPainel" data-thor-tamanho="jogo" aria-label="Tamanho dos jogos"><div class="thorTamanhoLinha"><button type="button" data-acao="bola:-10" aria-label="Diminuir bolinhas">−</button><output data-valor="bola">Bola 100%</output><button type="button" data-acao="bola:10" aria-label="Aumentar bolinhas">+</button></div><div class="thorTamanhoLinha"><button type="button" data-acao="numero:-10" aria-label="Diminuir números">−</button><output data-valor="numero">Número 100%</output><button type="button" data-acao="numero:10" aria-label="Aumentar números">+</button></div><button type="button" class="thorTamanhoSalvar" data-acao="salvar" disabled>Salvar</button></div></div>
+      <div class="thorTamanhoJogos"><strong>Jogos gerados</strong><div class="thorTamanhoPainel" data-thor-tamanho="jogo" aria-label="Tamanho dos jogos"><div class="thorTamanhoLinha"><button type="button" data-acao="bola:-10" aria-label="Diminuir bolinhas">−</button><output data-valor="bola" aria-label="Tamanho das bolinhas"><span class="thorTamanhoIconeBola" aria-hidden="true"></span><span data-percentual>100%</span></output><button type="button" data-acao="bola:10" aria-label="Aumentar bolinhas">+</button></div><div class="thorTamanhoLinha"><button type="button" data-acao="numero:-10" aria-label="Diminuir números">−</button><output data-valor="numero" aria-label="Tamanho dos números"><span class="thorTamanhoIconeNumero" aria-hidden="true">12</span><span data-percentual>100%</span></output><button type="button" data-acao="numero:10" aria-label="Aumentar números">+</button></div><button type="button" class="thorTamanhoSalvar" data-acao="salvar" disabled>Salvar</button></div></div>
       <div id="geradorFiltroResultado"></div>
     </div>
   </div>
@@ -18584,7 +18589,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function aplicar(){
  ['bola','numero'].forEach(function(k){
  var v=atual[tipo][k],attr='data-thor-'+tipo+'-'+k;root.style.setProperty('--thor-'+tipo+'-'+k,String(v/100));root.toggleAttribute(attr,v!==100);
- p.querySelector('[data-valor="'+k+'"]').textContent=(k==='bola'?'Bola ':'Número ')+v+'%';
+ p.querySelector('[data-valor="'+k+'"] [data-percentual]').textContent=v+'%';
  p.querySelector('[data-acao="'+k+':-10"]').disabled=v<=10;p.querySelector('[data-acao="'+k+':10"]').disabled=v>=200;
  });
  btn.disabled=atual[tipo].bola===salvo[tipo].bola&&atual[tipo].numero===salvo[tipo].numero;btn.textContent='Salvar';
