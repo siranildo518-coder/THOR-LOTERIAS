@@ -1,3 +1,4 @@
+// THOR_JOGOS_SALVOS_BUILD_537
 (function(){
  // V143: acervos separados, sem vencimento por data ou limite de quantidade.
  try{
