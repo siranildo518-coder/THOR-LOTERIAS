@@ -452,7 +452,7 @@ function closeHelpGuide(){document.getElementById("helpGuideOverlay").classList.
 
 function readSavedDesdobrador(){
  try{
-  const saved=JSON.parse(localStorage.getItem('desdobrador_dourado_salvos')||'{}');
+  const saved=JSON.parse(localStorage.getItem('thor_turbo_desdobrador_dourado_salvos_v1')||'{}');
   return saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{};
  }catch(e){return {}}
 }
@@ -693,7 +693,7 @@ function renderGames(){
  // Os grupos são usados somente no cálculo; a lista exibe jogos numerados em sequência.
  $('games').innerHTML=games.length?games.map((g,i)=>`<article class="resultCard cross-result"><header><span class="tag">Jogo ${i+1}</span></header><div class="nums">${g.map(n=>`<span class="num${typeof drawnNumbers!=='undefined'&&drawnNumbers.has(n)?' drawn-number':''}">${pad(n)}</span>`).join('')}</div></article>`).join(''):'<p class="notice">Nenhum jogo gerado.</p>';
 }
-function clearGames(){games=[];groupResults=[];if(typeof crSessionGames!=='undefined')delete crSessionGames[configs[idx][0]];if(crOpeningSavedOnly){delete saved[configs[idx][0]];localStorage.setItem('desdobrador_dourado_salvos',JSON.stringify(saved));}renderGames();toast('Jogos apagados definitivamente desta loteria')}function gameText(){return games.map(g=>g.map(pad).join(' ')).join('\n')}async function copyGames(){
+function clearGames(){games=[];groupResults=[];if(typeof crSessionGames!=='undefined')delete crSessionGames[configs[idx][0]];if(crOpeningSavedOnly){delete saved[configs[idx][0]];localStorage.setItem('thor_turbo_desdobrador_dourado_salvos_v1',JSON.stringify(saved));}renderGames();toast('Jogos apagados definitivamente desta loteria')}function gameText(){return games.map(g=>g.map(pad).join(' ')).join('\n')}async function copyGames(){
  if(!games.length)return toast('Nenhum jogo para copiar');
  const value=gameText();
  try{
@@ -704,7 +704,7 @@ function clearGames(){games=[];groupResults=[];if(typeof crSessionGames!=='undef
    const area=document.createElement('textarea');area.value=value;area.style.cssText='position:fixed;z-index:99999;inset:20%;width:60%;height:40%;background:white;color:black';document.body.appendChild(area);area.focus();area.select();toast('Selecione e copie os jogos exibidos');setTimeout(()=>area.remove(),15000);
  }
 }
-function saveGames(){if(!games.length)return toast('Nenhum jogo para salvar');saved[configs[idx][0]]=games.map(g=>[...g]);localStorage.setItem('desdobrador_dourado_salvos',JSON.stringify(saved));toast('Jogos salvos neste navegador')}function showSaved(){groupResults=[];games=(saved[configs[idx][0]]||[]).map(g=>[...g]);renderGames();toast(games.length?'Jogos salvos carregados':'Sem jogos salvos para esta loteria')}async function shareGames(){if(!games.length)return toast('Nenhum jogo para compartilhar');if(navigator.share)try{await navigator.share({text:gameText()})}catch(e){}else copyGames()}
+function saveGames(){if(!games.length)return toast('Nenhum jogo para salvar');saved[configs[idx][0]]=games.map(g=>[...g]);localStorage.setItem('thor_turbo_desdobrador_dourado_salvos_v1',JSON.stringify(saved));toast('Jogos salvos neste navegador')}function showSaved(){groupResults=[];games=(saved[configs[idx][0]]||[]).map(g=>[...g]);renderGames();toast(games.length?'Jogos salvos carregados':'Sem jogos salvos para esta loteria')}async function shareGames(){if(!games.length)return toast('Nenhum jogo para compartilhar');if(navigator.share)try{await navigator.share({text:gameText()})}catch(e){}else copyGames()}
 // Conferidor independente: consulta pública da CAIXA; não altera o gerador.
 let confNumber=null,confLatest=null,drawnNumbers=new Set(),confRequest=0;
 const confSlugs=['lotofacil','megasena','quina','lotomania','diadesorte','duplasena'];
@@ -838,7 +838,7 @@ async function crossLoadContest(number){const request=++crRequest;const status=d
 </style>
 <div id="namedSaveDialog" role="dialog" aria-modal="true" aria-label="Salvar jogos com nome"><div class="ns-box"><div class="ns-title">SALVAR MEUS JOGOS</div><label for="namedSaveInput">Nome dos jogos</label><input id="namedSaveInput" maxlength="55" placeholder="Ex.: Lotofácil de hoje" autocomplete="off"><div class="ns-actions"><button type="button" onclick="closeNamedSaveDialog()">Cancelar</button><button type="button" onclick="confirmNamedSave()">Salvar jogos</button></div></div></div>
 <script id="lista-nomes-salvos-script-v12">
-const crNamedStorageKey='desdobrador_pro_listas_nomeadas_v12';
+const crNamedStorageKey='thor_turbo_desdobrador_pro_listas_nomeadas_v1';
 let crNamedSelected=null;
 function crNamedRead(){try{const x=JSON.parse(localStorage.getItem(crNamedStorageKey)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
 function crNamedRender(){const box=document.getElementById('crNamedList');if(!box)return;const entries=crNamedRead().filter(x=>x.lottery===configs[idx][0]);box.replaceChildren();if(!entries.length){const el=document.createElement('span');el.className='cr-named-empty';el.textContent='Nenhuma lista salva nesta loteria';box.appendChild(el);return}for(const entry of entries){const b=document.createElement('button');b.type='button';b.className='cr-named-item'+(crNamedSelected===entry.id?' active':'');b.textContent=entry.name;b.title=entry.name+' — '+entry.games.length+' jogos';b.onclick=()=>crNamedOpen(entry.id);box.appendChild(b)}}
