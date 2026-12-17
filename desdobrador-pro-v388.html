@@ -606,14 +606,43 @@ function renderGames(){
 }
 function clearGames(){games=[];groupResults=[];if(typeof crSessionGames!=='undefined')delete crSessionGames[configs[idx][0]];if(crOpeningSavedOnly){delete saved[configs[idx][0]];localStorage.setItem('desdobrador_dourado_salvos',JSON.stringify(saved));}renderGames();toast('Jogos apagados definitivamente desta loteria')}function gameText(){return games.map(g=>g.map(pad).join(' ')).join('\n')}async function copyGames(){
  if(!games.length)return toast('Nenhum jogo para copiar');
+ const count=games.length;
  const value=gameText();
  try{
-   if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value)}
-   else{const area=document.createElement('textarea');area.value=value;area.setAttribute('readonly','');area.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(area);area.focus();area.select();area.setSelectionRange(0,area.value.length);const ok=document.execCommand('copy');area.remove();if(!ok)throw Error('Cópia indisponível')}
-   toast(`${games.length} jogo(s) copiado(s)`);
- }catch(e){
-   const area=document.createElement('textarea');area.value=value;area.style.cssText='position:fixed;z-index:99999;inset:20%;width:60%;height:40%;background:white;color:black';document.body.appendChild(area);area.focus();area.select();toast('Selecione e copie os jogos exibidos');setTimeout(()=>area.remove(),15000);
+  if(!navigator.clipboard||!window.isSecureContext)throw Error('Área de transferência indisponível');
+  await navigator.clipboard.writeText(value);
+ }catch(_){
+  const area=document.createElement('textarea');
+  area.value=value;
+  area.readOnly=true;
+  area.style.cssText='position:fixed;left:0;top:0;opacity:0;pointer-events:none';
+  const previous=document.activeElement;
+  document.body.appendChild(area);
+  try{
+   area.focus({preventScroll:true});
+   area.select();
+   area.setSelectionRange(0,area.value.length);
+   if(!document.execCommand('copy'))throw Error('Cópia indisponível');
+  }catch(_){
+   toast('O navegador bloqueou a cópia. Use Baixar TXT para obter todos os jogos.');
+   return;
+  }finally{
+   area.remove();
+   previous?.focus({preventScroll:true});
+  }
  }
+ toast(`${count} jogo(s) copiado(s)`);
+}
+function downloadGames(){
+ if(!games.length)return toast('Nenhum jogo para baixar');
+ const url=URL.createObjectURL(new Blob([gameText()],{type:'text/plain;charset=utf-8'}));
+ const link=document.createElement('a');
+ link.href=url;
+ link.download=`jogos-${confSlugs[idx]}.txt`;
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 function saveGames(){if(!games.length)return toast('Nenhum jogo para salvar');saved[configs[idx][0]]=games.map(g=>[...g]);localStorage.setItem('desdobrador_dourado_salvos',JSON.stringify(saved));toast('Jogos salvos neste navegador')}function showSaved(){groupResults=[];games=(saved[configs[idx][0]]||[]).map(g=>[...g]);renderGames();toast(games.length?'Jogos salvos carregados':'Sem jogos salvos para esta loteria')}async function shareGames(){if(!games.length)return toast('Nenhum jogo para compartilhar');if(navigator.share)try{await navigator.share({text:gameText()})}catch(e){}else copyGames()}
 // Conferidor independente: consulta pública da CAIXA; não altera o gerador.
@@ -819,7 +848,7 @@ render();updatePlaysVisibility();
 </script><style>
 #crossResultsScreen{display:none;position:fixed;inset:0;z-index:9999;overflow:auto;background:#fff9df;color:#241e16;font-family:Arial,sans-serif;padding-bottom:24px}#crossResultsScreen.show{display:block}#crossResultsScreen *{box-sizing:border-box}.cr-top{position:sticky;top:0;z-index:2;background:linear-gradient(#343434,#171717);color:#ffdc76;display:flex;align-items:center;gap:14px;padding:15px;font-weight:800}.cr-back{background:transparent;color:white;border:0;font-size:25px;cursor:pointer}.cr-tabs{display:flex;overflow-x:auto;gap:7px;padding:12px}.cr-tab{white-space:nowrap;background:linear-gradient(#fff8d5,#efc455);border:2px solid #27221c;border-radius:13px;padding:10px;font-weight:800}.cr-tab.active{background:linear-gradient(#505050,#151515);color:#ffda76}.cr-panel{margin:10px;border:3px solid #302719;border-radius:23px;background:linear-gradient(125deg,#fff9d8,#ffe17c);padding:12px;box-shadow:0 0 0 4px #e4b958 inset}.cr-head{background:#26221f;color:#ffda76;padding:13px;border-radius:12px;font-weight:900}.cr-result{background:#fff9df;border:2px solid #302719;border-radius:15px;padding:10px;margin-top:12px}.cr-nav{display:flex;justify-content:center;align-items:center;gap:9px;margin:12px 0}.cr-nav button,.cr-action{background:linear-gradient(#fff7ca,#e9b83a);border:2px solid #29231c;border-radius:12px;padding:10px 13px;font-weight:800}.cr-nav input{width:125px;text-align:center;font-size:23px;font-weight:900;border:2px solid #302719;border-radius:12px;padding:8px;background:white}.cr-balls{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.cr-ball{width:clamp(29px,8vw,43px);height:clamp(29px,8vw,43px);display:grid;place-items:center;border-radius:50%;color:white;font-size:13px;font-weight:900;background:radial-gradient(circle at 30% 20%,#929292,#252525 55%,#090909);box-shadow:0 2px 3px #999}.cr-date{text-align:center;color:#72634a;margin-top:9px}.cr-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.cr-action{cursor:pointer}.cr-scorebox{border:2px solid #2c251c;border-radius:15px;background:#fff5cf;padding:10px}.cr-scores{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.cr-score{background:linear-gradient(#fff9dd,#eccc72);border:2px solid #33281c;border-radius:12px;padding:8px;font-size:13px}.cr-score strong{display:block}.cr-score.hit{background:linear-gradient(#d5ffe1,#57c78c)}.cr-games{margin-top:12px}.cr-game{border:2px solid #302719;border-radius:15px;background:linear-gradient(#fff9d6,#ffdf7d);padding:10px;margin:6px 0}.cr-game-title{display:inline-block;background:#27221e;color:#ffda76;border-radius:12px;padding:6px 14px;font-weight:900}.cr-game-nums{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}.cr-num{width:clamp(26px,7.5vw,37px);height:clamp(26px,7.5vw,37px);display:grid;place-items:center;border-radius:50%;font-weight:900;font-size:12px;background:radial-gradient(circle at 30% 20%,white,#d3d9df);border:1px solid #c0c0c0}.cr-num.hit{background:linear-gradient(#b885f4,#7135b6);color:white}.cr-status{font-size:12px;color:#705d35;margin:8px 0}
 </style>
-<div aria-label="Jogos do cruzamento e conferidor" id="crossResultsScreen"><div class="cr-top"><button class="cr-back" onclick="closeCrossResultsScreen()">←</button><span>Meus jogos</span></div><div class="cr-tabs" id="crTabs"></div><div class="cr-panel"><div class="cr-head cr-head-result">RESULTADO OFICIAL E CONFERIDOR<button class="cr-refresh cr-refresh-head" onclick="crossLoadContest(null)" aria-label="Atualizar resultado" type="button">↻ Atualizar</button></div><div class="cr-result"><div class="cr-nav"><button onclick="crossMoveContest(-1)">❮</button><div class="cr-contest-stack"><input id="crContest" inputmode="numeric" onchange="crossLoadContest(Number(this.value))" placeholder="Concurso" type="number"/><div class="cr-date" id="crDate"></div></div><button onclick="crossMoveContest(1)">❯</button></div><div class="cr-balls" id="crBalls"></div><div class="cr-status" id="crStatus" role="status"></div></div><div class="cr-scorebox"><div class="cr-score-heading"><b>🏆 CONFERIDOR DE ACERTOS</b><button type="button" id="crAllTiny" class="cr-score-all-tiny selected" onclick="crossSetScoreFilter(null)" aria-pressed="true">Todos</button></div><div class="cr-scores" id="crScores">Selecione um concurso para conferir.</div></div></div><div class="cr-panel"><div class="cr-head">JOGOS GERADOS <span id="crCount" style="float:right"></span></div><div class="cr-actions"><button class="cr-action" onclick="copyGames()">Copiar jogos</button><button class="cr-action" onclick="clearGames();crScoreFilter=null;crossCheckGames()">🗑 Limpar</button><button class="cr-action" onclick="openNamedSaveDialog()">▣ Salvar jogos</button></div><div id="crNamedSaved" class="cr-named-saved"><div class="cr-named-head">JOGOS SALVOS</div><div id="crNamedList" class="cr-named-list"></div></div><div class="cr-games" id="crGames"></div></div></div>
+<div aria-label="Jogos do cruzamento e conferidor" id="crossResultsScreen"><div class="cr-top"><button class="cr-back" onclick="closeCrossResultsScreen()">←</button><span>Meus jogos</span></div><div class="cr-tabs" id="crTabs"></div><div class="cr-panel"><div class="cr-head cr-head-result">RESULTADO OFICIAL E CONFERIDOR<button class="cr-refresh cr-refresh-head" onclick="crossLoadContest(null)" aria-label="Atualizar resultado" type="button">↻ Atualizar</button></div><div class="cr-result"><div class="cr-nav"><button onclick="crossMoveContest(-1)">❮</button><div class="cr-contest-stack"><input id="crContest" inputmode="numeric" onchange="crossLoadContest(Number(this.value))" placeholder="Concurso" type="number"/><div class="cr-date" id="crDate"></div></div><button onclick="crossMoveContest(1)">❯</button></div><div class="cr-balls" id="crBalls"></div><div class="cr-status" id="crStatus" role="status"></div></div><div class="cr-scorebox"><div class="cr-score-heading"><b>🏆 CONFERIDOR DE ACERTOS</b><button type="button" id="crAllTiny" class="cr-score-all-tiny selected" onclick="crossSetScoreFilter(null)" aria-pressed="true">Todos</button></div><div class="cr-scores" id="crScores">Selecione um concurso para conferir.</div></div></div><div class="cr-panel"><div class="cr-head">JOGOS GERADOS <span id="crCount" style="float:right"></span></div><div class="cr-actions"><button class="cr-action" onclick="copyGames()">Copiar jogos</button><button class="cr-action" onclick="clearGames();crScoreFilter=null;crossCheckGames()">🗑 Limpar</button><button class="cr-action" onclick="openNamedSaveDialog()">▣ Salvar jogos</button><button class="cr-action" onclick="downloadGames()">Baixar TXT</button></div><div id="crNamedSaved" class="cr-named-saved"><div class="cr-named-head">JOGOS SALVOS</div><div id="crNamedList" class="cr-named-list"></div></div><div class="cr-games" id="crGames"></div></div></div>
 <script>
 let crContestNumber=null,crLatest=null,crDrawn=[],crFiltered=false,crRequest=0;let crScoreFilter=null;const crContestColors=['#b52626','#6e2eb5','#1767b4','#0c8874','#d36b12','#b32d78','#3957a2','#6c7721','#963a23','#313b59'];
 function crShowCachedResult(){try{const cached=JSON.parse(localStorage.getItem('thor_concurso_cache_'+configs[idx][0])||'null');if(!cached||!Array.isArray(cached.numbers)||!cached.numbers.length)return;crDrawn=cached.numbers;crContestNumber=cached.contest;crLatest=cached.contest;document.getElementById('crContest').value=cached.contest;document.getElementById('crDate').textContent=cached.date||'';const el=document.getElementById('crBalls');el.style.setProperty('--contest-color',crContestColors[((cached.contest%10)+10)%10]);el.innerHTML=cached.numbers.map(n=>'<span class="cr-ball">'+String(n).padStart(2,'0')+'</span>').join('');crossCheckGames();}catch(e){}}
