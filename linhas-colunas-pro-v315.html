@@ -489,7 +489,7 @@ function deleteSavedFoldGames(id){
   $('foldStatus').textContent='Jogos salvos excluídos.';
  }catch(e){$('foldStatus').textContent='Não foi possível excluir os jogos. Tente novamente.'}
 }
-function loadSavedFoldGames(id){let entry=readSavedFoldGames().find(e=>e.id===id);if(!entry)return;foldSnapshot=JSON.parse(JSON.stringify(entry.snapshot));renderFoldSummary();$('foldTitle').textContent=foldSnapshot.name+' • Jogos salvos: '+entry.name;$('foldSize').value=entry.size;$('foldSize').max=foldSnapshot.numbers.length;$('foldCount').value=entry.count;$('foldGames').innerHTML='<div class="card"><h2>'+entry.games.length+' jogos</h2>'+entry.games.map((g,i)=>'<div class="fold-game" data-numbers="'+g.join(',')+'"><small>Jogo '+(i+1)+'</small>'+g.map(n=>'<b>'+pad(n)+'</b>').join('')+'</div>').join('')+'</div>';$('foldAwards').innerHTML='';updateGameStyle();$('foldView').classList.remove('hidden');if(currentAppScreen()!=='saved')enterAppScreen('fold');$('foldStatus').textContent='Jogos salvos carregados. Toque em Conferir para conferir o concurso escolhido.'}
+function loadSavedFoldGames(id){let entry=readSavedFoldGames().find(e=>e.id===id);if(!entry)return;foldSnapshot=JSON.parse(JSON.stringify(entry.snapshot));renderFoldSummary();$('foldTitle').textContent=foldSnapshot.name+' • Jogos salvos: '+entry.name;$('foldSize').value=entry.size;$('foldSize').max=foldSnapshot.numbers.length;$('foldCount').value=entry.count;$('foldGames').innerHTML='<div class="card" data-loaded-saved><h2>'+entry.games.length+' jogos</h2>'+entry.games.map((g,i)=>'<div class="fold-game" data-numbers="'+g.join(',')+'"><small>Jogo '+(i+1)+'</small>'+g.map(n=>'<b>'+pad(n)+'</b>').join('')+'</div>').join('')+'</div>';$('foldAwards').innerHTML='';updateGameStyle();$('foldView').classList.remove('hidden');if(currentAppScreen()!=='saved')enterAppScreen('fold');$('foldStatus').textContent='Jogos salvos carregados. Toque em Conferir para conferir o concurso escolhido.'}
 function openFoldActionPanel(mode,value){
  $('foldActionPanel')?.remove();
  const panel=document.createElement('div');panel.id='foldActionPanel';panel.className='card';
@@ -518,7 +518,10 @@ async function copyFoldText(text,closeOnSuccess=false){
 function shareFoldGames(){
  const nodes=$('foldGames').querySelectorAll('.fold-game');
  if(!nodes.length){$('foldStatus').textContent='Gere os jogos antes de compartilhar.';return}
- const text=Array.from(nodes,node=>node.dataset.numbers.split(',').map(n=>pad(Number(n))).join(' ')).join('\n');
+ const rows=$('foldGames').querySelector('[data-loaded-saved]')
+  ?readSavedFoldGames().flatMap(entry=>entry.games||[])
+  :Array.from(nodes,node=>node.dataset.numbers.split(',').map(Number));
+ const text=rows.map(row=>row.map(pad).join(' ')).join('\n');
  openFoldActionPanel('share',text);
  copyFoldText(text);
 }

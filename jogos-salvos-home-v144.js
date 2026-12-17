@@ -81,24 +81,10 @@ function filtros(){
  });
 }
 function numsJogo(j){if(Array.isArray(j))return j.map(Number);if(j&&Array.isArray(j.j))return j.j.map(Number);return[]}
-function textoJogos(){var b=banco(),linhas=['THOR LOTERIAS - JOGOS SALVOS',''];b.forEach(function(g,gi){var jogos=Array.isArray(g.jogos)?g.jogos:[];linhas.push((g.nome||('Jogos Salvos '+(gi+1)))+' - '+jogos.length+' jogos');jogos.forEach(function(j,i){linhas.push('Jogo '+(i+1)+': '+numsJogo(j).map(function(n){return String(n).padStart(2,'0')}).join(' '))});linhas.push('')});return linhas.join('\n')}
-function gruposParaCompartilhar(){
- return banco().map(function(g,i){return {nome:(g.nome||('Jogos Salvos '+(i+1))).trim(),jogos:Array.isArray(g.jogos)?g.jogos:[]}})
- .filter(function(g){return g.jogos.length&&(filtro==='Todos'||g.nome===filtro)});
-}
-function compartilharJogos(){
- var grupos=gruposParaCompartilhar();
- if(grupos.length===1&&typeof navigator.share==='function'){
-  var txt=grupos[0].jogos.map(function(j){return numsJogo(j).map(function(n){return String(n).padStart(2,'0')}).join(' ')}).join('\n');
-  try{
-   Promise.resolve(navigator.share({title:grupos[0].nome,text:txt})).catch(function(e){if(!e||e.name!=='AbortError')abrirPainelCompartilharJogos()});
-  }catch(e){abrirPainelCompartilharJogos()}
-  return;
- }
- abrirPainelCompartilharJogos();
-}
+function jogosSalvosParaExportar(){return banco().flatMap(g=>Array.isArray(g.jogos)?g.jogos:[]).map(numsJogo).filter(j=>j.length)}
+function compartilharJogos(){abrirPainelCompartilharJogos()}
 function abrirPainelCompartilharJogos(){
- var grupos=gruposParaCompartilhar();
+ var jogos=jogosSalvosParaExportar();
  var old=document.getElementById('thorCompartilharSelecao');if(old)old.remove();
  var modal=document.createElement('div');modal.id='thorCompartilharSelecao';
  modal.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#000b;display:flex;align-items:center;justify-content:center;padding:18px';
@@ -106,14 +92,11 @@ function abrirPainelCompartilharJogos(){
  panel.style.cssText='width:min(380px,94vw);max-height:85vh;overflow:auto;background:#fff;color:#13283c;padding:16px;border:2px solid #eda72a;border-radius:14px;font-family:Arial';
  var title=document.createElement('strong');title.textContent='Compartilhar jogos';panel.appendChild(title);
  var status=document.createElement('p');status.setAttribute('role','status');
- var select=document.createElement('select');select.style.cssText='display:block;width:100%;margin:12px 0;padding:10px;font-size:16px';
- if(grupos.length>1){var first=document.createElement('option');first.value='';first.textContent='Escolha os jogos salvos';select.appendChild(first)}
- grupos.forEach(function(g,i){var option=document.createElement('option');option.value=String(i);option.textContent=g.nome;select.appendChild(option)});
  var text=document.createElement('textarea');text.readOnly=true;text.rows=5;text.setAttribute('aria-label','Jogos selecionados');text.style.cssText='width:100%;box-sizing:border-box;font-size:16px;margin-bottom:12px';
  var actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
  function button(label,action){var b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='padding:10px;border:0;border-radius:7px;background:#087c40;color:white;font-weight:bold';b.onclick=action;actions.appendChild(b);return b}
- function selected(){return select.value!==''?grupos[Number(select.value)]:null}
- function refresh(){var g=selected();text.value=g?g.jogos.map(function(j){return numsJogo(j).map(function(n){return String(n).padStart(2,'0')}).join(' ')}).join('\n'):'';copy.disabled=!g;status.textContent=!grupos.length?'Nenhum jogo salvo nesta seleção.':!g?'Selecione acima o conjunto que deseja compartilhar.':'Toque em Copiar jogos.'}
+ text.value=jogos.map(j=>j.map(n=>String(n).padStart(2,'0')).join(' ')).join('\n');
+ status.textContent=jogos.length?jogos.length+' jogos salvos':'Nenhum jogo salvo.';
  var copy=button('Copiar jogos',async function(){
   copy.disabled=true;var ok=false;
   try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text.value);ok=true}}catch(e){}
@@ -122,11 +105,15 @@ function abrirPainelCompartilharJogos(){
   if(ok){modal.remove();var notice=document.createElement('div');notice.setAttribute('role','status');notice.textContent='Jogos copiados!';notice.style.cssText='position:fixed;bottom:25px;left:10%;width:80%;text-align:center;background:#087c40;color:white;padding:12px;z-index:2147483647;border-radius:8px';document.body.appendChild(notice);setTimeout(function(){notice.remove()},2500)}
   else status.textContent='A cópia automática foi bloqueada. Toque e segure o texto selecionado e escolha Copiar.';
  });
+ copy.disabled=!jogos.length;
+ if(jogos.length&&navigator.share)button('Compartilhar',async function(){
+  try{await navigator.share({title:'Jogos salvos',text:text.value});modal.remove()}
+  catch(e){if(e.name!=='AbortError')status.textContent='Use Copiar jogos para levar a lista completa.'}
+ });
  button('Fechar',function(){modal.remove()});
- select.onchange=refresh;panel.appendChild(select);panel.appendChild(text);panel.appendChild(actions);panel.appendChild(status);modal.appendChild(panel);document.body.appendChild(modal);refresh();
+ panel.append(text,actions,status);modal.appendChild(panel);document.body.appendChild(modal);
 }
 
-function salvarTxt(){var blob=new Blob([textoJogos()],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Meus Jogos.txt';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
 function render(){filtros();var box=document.getElementById('thorJsLista'),b=banco(),res=resultadoAtual?dezenas(resultadoAtual).map(Number):[],alvo=loterias[atual][2];if(filtro!=='Todos')b=b.filter(function(g,i){return (g.nome||('Jogos Salvos '+(i+1)))===filtro});if(!b.length){box.innerHTML='<div style="text-align:center;color:#aab7c4;padding:10px">Nenhum jogo salvo neste filtro.</div>';return}box.innerHTML='';b.slice().reverse().forEach(function(g){var card=document.createElement('div');card.className='js-grupo';var jogos=Array.isArray(g.jogos)?g.jogos:[];var tit=document.createElement('div');tit.className='js-grupo-titulo';tit.textContent=(g.nome||'Jogos Salvos')+' · '+jogos.length+' jogo'+(jogos.length===1?'':'s');card.appendChild(tit);jogos.forEach(function(j,i){var ns=numsJogo(j),pontos=res.length?ns.filter(function(n){return res.indexOf(Number(n))>=0}).length:0,premiado=pontos===alvo;var linha=document.createElement('div');linha.className='js-jogo'+(premiado?' js-jogo-premiado':'');linha.innerHTML='<div class="js-jogo-top"><span class="js-jogo-nome">Jogo '+(i+1)+'</span><span class="js-trofeu">🏆 Jogo premiado</span>'+(res.length?'<span class="js-pontos">'+pontos+' pontos</span>':'')+'</div><div class="js-jogo-bolas"></div>';ns.forEach(function(n){var s=document.createElement('span');s.className='js-jogo-ball';s.textContent=String(n).padStart(2,'0');linha.lastChild.appendChild(s)});card.appendChild(linha)});box.appendChild(card)})}
 function dezenas(d){var a=d&&(d.listaDezenas||d.dezenas||d.numeros||d.resultado);return Array.isArray(a)?a:[]}
 async function buscar(slug,num){var url=API+slug+(num?'/'+num:'')+'?_thor='+Date.now(),r=await fetch(url,{cache:'no-store',headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
