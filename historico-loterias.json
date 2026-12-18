@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-17T02:45:18.939899+00:00",
+  "atualizadoEm": "2026-12-18T02:37:04.793713+00:00",
   "fonte": "API oficial Loterias CAIXA",
   "loterias": {
     "megasena": [
@@ -4410,6 +4410,21 @@
     ],
     "diadesorte": [
       {
+        "concurso": 1375,
+        "data": "17/12/2026",
+        "dezenas": [
+          4,
+          7,
+          23,
+          24,
+          26,
+          29,
+          31
+        ],
+        "mesSorte": "Abril",
+        "fonte": "API Loterias CAIXA (guto-alves)"
+      },
+      {
         "concurso": 1374,
         "data": "16/12/2026",
         "dezenas": [
@@ -5722,19 +5737,6 @@
           20,
           23,
           30
-        ]
-      },
-      {
-        "concurso": 1269,
-        "data": "11/08/2026",
-        "dezenas": [
-          6,
-          13,
-          16,
-          21,
-          25,
-          28,
-          29
         ]
       }
     ],
