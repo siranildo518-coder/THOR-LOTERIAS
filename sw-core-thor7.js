@@ -1,7 +1,7 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v549-premios-proximo';
-const HOME_BUILD='Versão V549 ·';
+const CACHE_NAME='thor-loterias-v550-copia-selecionada';
+const HOME_BUILD='Versão V550 ·';
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
 const TURBO_ATUALIZADO=new Set([
@@ -61,6 +61,9 @@ async function baixarPacote(){
       }
       if(['turbo-desdobrador.html','desdobrador-pro-v388.html'].includes(file)&&!(await response.clone().text()).includes('id="thor-desdobrador-tamanhos-v546"')){
         throw new Error('Controle de tamanho do Desdobrador ainda não publicado: '+file);
+      }
+      if(file==='desdobrador-pro-v388.html'&&!(await response.clone().text()).includes('id="thor-desdobrador-copia-selecao-v550"')){
+        throw new Error('Cópia selecionada do Desdobrador ainda não publicada');
       }
       if(file==='turbo-desdobrador.html'&&!(await response.clone().text()).includes("const crNamedStorageKey='thor_turbo_desdobrador_pro_listas_nomeadas_v1'")){
         throw new Error('Armazenamento separado do Turbo ainda não publicado');
@@ -122,7 +125,7 @@ self.addEventListener('fetch',event=>{
       response||buscarESalvar(req,store,key)));
     return;
   }
-  if((file==='desdobrador-pro-v388.html'&&revisao==='546')||(file==='jogos-salvos-home-v538.js'&&revisao==='538')){
+  if((file==='desdobrador-pro-v388.html'&&revisao==='550')||(file==='jogos-salvos-home-v538.js'&&revisao==='538')){
     event.respondWith(Promise.all([cache,saved]).then(([store,response])=>
       response||buscarESalvar(req,store,key)));
     return;

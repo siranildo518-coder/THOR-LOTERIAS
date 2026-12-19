@@ -605,9 +605,32 @@ function renderGames(){
  // Os grupos são usados somente no cálculo; a lista exibe jogos numerados em sequência.
  $('games').innerHTML=games.length?games.map((g,i)=>`<article class="resultCard cross-result"><header><span class="tag">Jogo ${i+1}</span></header><div class="nums">${g.map(n=>`<span class="num${typeof drawnNumbers!=='undefined'&&drawnNumbers.has(n)?' drawn-number':''}">${pad(n)}</span>`).join('')}</div></article>`).join(''):'<p class="notice">Nenhum jogo gerado.</p>';
 }
-function clearGames(){games=[];groupResults=[];if(typeof crSessionGames!=='undefined')delete crSessionGames[configs[idx][0]];if(crOpeningSavedOnly){delete saved[configs[idx][0]];localStorage.setItem('desdobrador_dourado_salvos',JSON.stringify(saved));}renderGames();toast('Jogos apagados definitivamente desta loteria')}function gamesForExport(){
- if(!crOpeningSavedOnly&&crNamedSelected===null)return games;
- return [...Object.values(saved).filter(Array.isArray).flat(),...crNamedRead().flatMap(entry=>Array.isArray(entry.games)?entry.games:[])].filter(Array.isArray);
+function clearGames(){games=[];groupResults=[];if(typeof crSessionGames!=='undefined')delete crSessionGames[configs[idx][0]];if(crOpeningSavedOnly){delete saved[configs[idx][0]];localStorage.setItem('desdobrador_dourado_salvos',JSON.stringify(saved));}renderGames();toast('Jogos apagados definitivamente desta loteria')}// V550: jamais exportar o acervo inteiro. A lista corrente é a única fonte.
+let crCopyGamesRef=null;
+const crCopySelected=new Set();
+function crCopySync(){
+ if(crCopyGamesRef!==games){crCopyGamesRef=games;crCopySelected.clear()}
+}
+function gamesForExport(){
+ crCopySync();
+ if(crOpeningSavedOnly&&crNamedSelected===null)return [];
+ if(crCopySelected.size)return [...crCopySelected].sort((a,b)=>a-b).map(i=>games[i]).filter(Array.isArray);
+ return games.filter(Array.isArray);
+}
+function crCopyRefreshUI(){
+ const btn=document.querySelector('#crossResultsScreen .cr-action[onclick="copyGames()"]');
+ if(btn)btn.textContent=crCopySelected.size===1?'Copiar 1 jogo':crCopySelected.size>1?'Copiar '+crCopySelected.size+' jogos':'Copiar jogos';
+ document.querySelectorAll('#crGames [data-cr-copy-index]').forEach(card=>{
+  const marked=crCopySelected.has(Number(card.dataset.crCopyIndex));
+  card.classList.toggle('cr-copy-selected',marked);
+  card.setAttribute('aria-pressed',String(marked));
+ });
+}
+function crToggleCopyGame(i){
+ crCopySync();
+ if(!Number.isInteger(i)||!Array.isArray(games[i])||(crOpeningSavedOnly&&crNamedSelected===null))return;
+ if(crCopySelected.has(i))crCopySelected.delete(i);else crCopySelected.add(i);
+ crCopyRefreshUI();
 }
 function gameText(rows=gamesForExport()){return rows.map(g=>g.map(pad).join(' ')).join('\n')}
 async function copyGames(){
@@ -886,10 +909,10 @@ function crossSelectLottery(i){
  document.getElementById('crStatus').textContent='';
  crossRenderTabs();crossCheckGames();crossLoadContest(null);
 }
-function crossRenderGames(){const el=document.getElementById('crGames');document.getElementById('crCount').textContent=`${games.length} jogos${games.length?' de '+games[0].length+' dezenas':''}`;const drawn=new Set(crDrawn);const rows=games.map((g,i)=>({g,i,hits:g.filter(n=>drawn.has(n)).length})).filter(x=>crScoreFilter===null||x.hits===crScoreFilter);el.innerHTML=rows.length?rows.map(({g,i,hits})=>`<div class="cr-game"><span class="cr-game-title">Jogo ${i+1}</span>${crDrawn.length?`<span class="cr-game-hits">${hits} pontos</span>`:''}<div class="cr-game-nums">${g.map(n=>`<span class="cr-num ${drawn.has(n)?'hit':''}">${String(n).padStart(2,'0')}</span>`).join('')}</div></div>`).join(''):'<p>Nenhum jogo para mostrar.</p>'}
+function crossRenderGames(){crCopySync();const el=document.getElementById('crGames');document.getElementById('crCount').textContent=`${games.length} jogos${games.length?' de '+games[0].length+' dezenas':''}`;const drawn=new Set(crDrawn);const rows=games.map((g,i)=>({g,i,hits:g.filter(n=>drawn.has(n)).length})).filter(x=>crScoreFilter===null||x.hits===crScoreFilter);el.innerHTML=rows.length?rows.map(({g,i,hits})=>`<div class="cr-game" data-cr-copy-index="${i}" role="button" tabindex="0" aria-pressed="false" onclick="crToggleCopyGame(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();crToggleCopyGame(${i})}"><span class="cr-game-title">Jogo ${i+1}</span>${crDrawn.length?`<span class="cr-game-hits">${hits} pontos</span>`:''}<div class="cr-game-nums">${g.map(n=>`<span class="cr-num ${drawn.has(n)?'hit':''}">${String(n).padStart(2,'0')}</span>`).join('')}</div></div>`).join(''):'<p>Nenhum jogo para mostrar.</p>';crCopyRefreshUI()}
 function crossIsWinner(hits,size){if(idx===0)return size===15?hits>=11:hits===15;if(idx===1)return size===6?hits>=4:hits===6;if(idx===2)return hits>=2;if(idx===3)return hits===20||hits===0;if(idx===4)return size===7?hits>=4:hits===7;return hits>=3}
 function crossOnlyWinners(){if(!crDrawn.length){toast('Carregue um resultado antes de filtrar.');return}crFiltered=!crFiltered;crossRenderGames()}
-function crossSetScoreFilter(value){crScoreFilter=value;crossCheckGames()}
+function crossSetScoreFilter(value){if(crScoreFilter!==value)crCopySelected.clear();crScoreFilter=value;crossCheckGames()}
 function crossCheckGames(){
  const el=document.getElementById('crScores');
  const all=games.map(g=>g.filter(n=>crDrawn.includes(n)).length);
@@ -1414,6 +1437,11 @@ function confirmarFixasImportadas(play){
 }
 </style>
 
+<style id="thor-desdobrador-copia-selecao-v550">
+#crossResultsScreen #crGames .cr-game[data-cr-copy-index]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#crossResultsScreen #crGames .cr-game.cr-copy-selected{outline:2px solid #1674cd!important;outline-offset:-2px;box-shadow:inset 0 0 0 2px #1674cd!important}
+#crossResultsScreen #crGames .cr-game.cr-copy-selected .cr-game-title::after{content:" ✓";color:#1674cd;font-weight:900}
+</style>
 <style id="thor-desdobrador-tamanhos-v546">
 #crossResultsScreen .thorTamanhoPainel{display:grid;grid-template-columns:126px 39px;gap:2px 3px;align-items:center;width:max-content;max-width:100%;box-sizing:border-box;padding:2px;border:.8px solid #b9bec6;border-radius:6px;background:#fafbfc;color:#24221c;flex:0 0 auto}
 #crossResultsScreen .thorTamanhoLinha{display:grid;grid-template-columns:19px minmax(0,1fr) 19px;gap:1px;align-items:center;padding:1px;border:.7px solid #c8bddc;border-radius:4px;background:#f1eaf9;box-sizing:border-box}
