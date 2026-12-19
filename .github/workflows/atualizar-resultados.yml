@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/atualizar-resultados.yml'
       - '.github/scripts/atualizar-historico.py'
+      - '.github/scripts/mesclar-matriz.py'
   schedule:
     - cron: '2-59/5 * * * *'
 permissions:
@@ -123,6 +124,8 @@ jobs:
                       print(slug, "resultado indisponível:", erro)
           doc={"atualizadoEm":datetime.datetime.now(datetime.timezone.utc).isoformat(),"fonte":"API oficial Loterias CAIXA","resultados":out}
           p.write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+      - name: Integrar resultados da Matriz MacroDroid
+        run: python .github/scripts/mesclar-matriz.py latest
       - name: Publicar resultados da rodada
         shell: python
         env:
@@ -148,6 +151,7 @@ jobs:
                       if current.get("resultados")==json.loads(pathlib.Path(name).read_text())["resultados"]:
                           continue
                       current["atualizadoEm"]=max(current.get("atualizadoEm",""),incoming.get("atualizadoEm",""))
+                      current["fonte"]="CAIXA e Matriz MacroDroid — resultados por modalidade"
                   else:
                       # O histórico gerado já usa o resultado numerado da mesma execução.
                       # Preserve a versão remota se ela foi alterada por outro processo.
@@ -168,7 +172,10 @@ jobs:
               time.sleep(2)
 
       - name: Atualizar histórico real de até 100 concursos por loteria
-        run: python .github/scripts/atualizar-historico.py
+        run: |
+          python .github/scripts/mesclar-matriz.py history
+          python .github/scripts/atualizar-historico.py
+          python .github/scripts/mesclar-matriz.py history
       - name: Publicar histórico
         shell: python
         env:

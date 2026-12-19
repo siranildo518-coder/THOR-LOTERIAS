@@ -1,0 +1,79 @@
+"""Integra a matriz do MacroDroid à base oficial sem substituir concursos iguais ou mais novos da CAIXA."""
+import datetime
+import json
+import pathlib
+import sys
+import time
+import urllib.request
+
+URL = "https://raw.githubusercontent.com/siranildo518-coder/Matriz-Tor-Loterias/main/resultados.json"
+MODALIDADES = {
+    "lotofacil": ("LF", 15, 1, 25),
+    "megasena": ("MS", 6, 1, 60),
+    "quina": ("QN", 5, 1, 80),
+    "lotomania": ("LM", 20, 0, 99),
+    "diadesorte": ("DI", 7, 1, 31),
+}
+
+def ler_matriz():
+    req = urllib.request.Request(URL + "?_thor=" + str(time.time_ns()), headers={"Accept": "application/json", "Cache-Control": "no-cache", "User-Agent": "Thor-Loterias"})
+    with urllib.request.urlopen(req, timeout=12) as response:
+        raw = json.load(response)
+    loterias = {}
+    for slug, (chave, qtd, minimo, maximo) in MODALIDADES.items():
+        rows = []
+        for concurso, item in raw.get(chave, {}).items():
+            try:
+                if not isinstance(item, dict) or not concurso.isdigit() or int(concurso) < 1:
+                    continue
+                dezenas = item.get("dezenas", [])
+                if not isinstance(dezenas, list) or any(not str(n).strip().isdigit() or len(str(n).strip()) > 2 for n in dezenas):
+                    continue
+                dezenas = list(map(int, dezenas))
+                if len(dezenas) != qtd or len(set(dezenas)) != qtd or not all(minimo <= n <= maximo for n in dezenas):
+                    continue
+                row = {"concurso": int(concurso), "dezenas": dezenas, "fonte": "Matriz MacroDroid"}
+                for campo in ("data", "mesSorte"):
+                    if isinstance(item.get(campo), str) and item[campo].strip():
+                        row[campo] = item[campo]
+                if isinstance(item.get("dataApuracao"), str) and item["dataApuracao"].strip():
+                    row["data"] = item["dataApuracao"]
+                rows.append(row)
+            except (TypeError, ValueError):
+                continue
+        loterias[slug] = sorted(rows, key=lambda x: x["concurso"], reverse=True)
+    return loterias
+
+def integrar(mode):
+    try:
+        matriz = ler_matriz()
+    except (OSError, ValueError, TypeError, AttributeError) as exc:
+        print("MacroDroid indisponível; bases oficiais preservadas:", exc)
+        return
+    path = pathlib.Path("resultados-atualizados.json" if mode == "latest" else "historico-loterias.json")
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    mudou = False
+    for slug, rows in matriz.items():
+        if not rows:
+            continue
+        if mode == "latest":
+            current = doc.setdefault("resultados", {}).get(slug, {})
+            if rows[0]["concurso"] > int(current.get("concurso", 0)):
+                doc["resultados"][slug] = rows[0]
+                mudou = True
+                print(slug, "MacroDroid:", rows[0]["concurso"])
+        else:
+            anteriores = doc.setdefault("loterias", {}).get(slug, [])
+            joined = {int(row["concurso"]): row for row in rows}
+            joined.update({int(row["concurso"]): row for row in anteriores})
+            merged = sorted(joined.values(), key=lambda x: int(x["concurso"]), reverse=True)[:100]
+            if merged != anteriores:
+                doc["loterias"][slug] = merged
+                mudou = True
+    if mudou:
+        doc["atualizadoEm"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        doc["fonte"] = "CAIXA e Matriz MacroDroid — resultados reais por modalidade"
+        path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+if __name__ == "__main__":
+    integrar(sys.argv[1])

@@ -1,50 +1,50 @@
 {
-  "atualizadoEm": "2026-12-18T02:37:02.557786+00:00",
-  "fonte": "CAIXA e fontes complementares identificadas por modalidade",
+  "atualizadoEm": "2026-12-19T00:29:35.613Z",
+  "fonte": "CAIXA e Matriz MacroDroid — resultados por modalidade",
   "resultados": {
     "megasena": {
-      "concurso": 3091,
-      "data": "26/11/2026",
+      "concurso": 3099,
       "dezenas": [
-        4,
-        19,
-        22,
-        23,
         28,
-        37
-      ]
+        30,
+        33,
+        43,
+        51,
+        57
+      ],
+      "fonte": "Matriz MacroDroid"
     },
     "lotofacil": {
-      "concurso": 3846,
-      "data": "04/12/2026",
+      "concurso": 3858,
       "dezenas": [
-        1,
         2,
+        5,
         6,
-        8,
-        10,
+        9,
         11,
         12,
-        15,
+        13,
         16,
         17,
-        20,
+        18,
         21,
         22,
         23,
-        24
-      ]
+        24,
+        25
+      ],
+      "fonte": "Matriz MacroDroid"
     },
     "quina": {
-      "concurso": 7172,
-      "data": "19/11/2026",
+      "concurso": 7190,
       "dezenas": [
-        4,
-        11,
-        40,
-        45,
-        48
-      ]
+        24,
+        38,
+        60,
+        65,
+        67
+      ],
+      "fonte": "Matriz MacroDroid"
     },
     "diadesorte": {
       "concurso": 1375,
@@ -62,30 +62,30 @@
       "fonte": "API Loterias CAIXA (guto-alves)"
     },
     "lotomania": {
-      "concurso": 3004,
-      "data": "27/11/2026",
+      "concurso": 3012,
       "dezenas": [
-        10,
+        4,
+        7,
+        15,
         17,
-        18,
-        28,
+        19,
+        27,
+        29,
+        31,
         32,
-        34,
-        35,
+        39,
         43,
-        46,
-        51,
-        54,
-        58,
-        60,
-        61,
-        65,
-        77,
+        44,
+        47,
+        48,
+        55,
+        63,
         79,
-        82,
-        87,
-        94
-      ]
+        86,
+        91,
+        96
+      ],
+      "fonte": "Matriz MacroDroid"
     },
     "supersete": {
       "concurso": 927,
