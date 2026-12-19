@@ -1,6 +1,6 @@
 {
-  "atualizadoEm": "2026-12-19T00:38:26.236Z",
-  "fonte": "CAIXA e Matriz MacroDroid — concursos reais",
+  "atualizadoEm": "2026-12-19T00:42:11.844241+00:00",
+  "fonte": "API oficial Loterias CAIXA",
   "loterias": {
     "megasena": [
       {
@@ -4475,7 +4475,8 @@
         ],
         "mesSorte": "Abril",
         "fonte": "API Loterias CAIXA (guto-alves)",
-        "dataColeta": "18/12/2026"
+        "dataColeta": "18/12/2026",
+        "fonteData": "InfoMoney"
       },
       {
         "concurso": 1374,
