@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="thor-abertura">
 <head>
-<script src="./thor-matriz-macrodroid.js?v=547"></script>
+<script src="./thor-matriz-macrodroid.js?v=548&thor_force_update=548"></script>
 <style id="thor-toque-sem-selecao">
 html body, html body * {
  -webkit-user-select:none!important;
@@ -370,7 +370,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v547-matriz-macrodroid'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v548-datas-concursos'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4648,7 +4648,7 @@ html body #overlayGeradorFiltro[data-thor-resultado-numero] #geradorFiltroUltimo
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V547 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V548 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -11777,6 +11777,9 @@ function thorSalvarResultadoCompartilhado(g,data){
  if(prev&&prev.concurso<data.concurso)void thorGuardarConcurso(g,prev).catch(()=>{});
  if(prev?.concurso===data.concurso){
   data={...data,
+   data:data.data||prev.data||'',
+   dataColeta:data.dataColeta||prev.dataColeta,
+   fonteData:data.fonteData||prev.fonteData,
    acumuladaProxConcurso:Number(data.acumuladaProxConcurso)>0||!prev.acumuladaProxConcurso?data.acumuladaProxConcurso:prev.acumuladaProxConcurso,
    dataProxConcurso:data.dataProxConcurso||prev.dataProxConcurso,
    acumulou:data.acumulou??prev.acumulou};
@@ -11814,7 +11817,10 @@ async function thorRenovarResultado(g,base){
    thorHomeFonte('https://servicebus3.caixa.gov.br/portaldeloterias/api/'+g.altSlug+'?_thor='+Date.now()),
    thorHomeFonte('https://loteriascaixa-api.herokuapp.com/api/'+g.altSlug+'/latest')
   ];
-  if(best?.concurso)for(const host of ['https://servicebus3.caixa.gov.br/portaldeloterias','https://servicebus2.caixa.gov.br/portaldeloterias'])requests.push(thorHomeFonte(host+'/api/'+g.altSlug+'/'+(best.concurso+1)+'?_thor='+Date.now()));
+  if(best?.concurso)for(const host of ['https://servicebus3.caixa.gov.br/portaldeloterias','https://servicebus2.caixa.gov.br/portaldeloterias']){
+   if(!best.data)requests.push(thorHomeFonte(host+'/api/'+g.altSlug+'/'+best.concurso+'?_thor='+Date.now()));
+   requests.push(thorHomeFonte(host+'/api/'+g.altSlug+'/'+(best.concurso+1)+'?_thor='+Date.now()));
+  }
   await Promise.allSettled(requests.map(async p=>{
    const x=thorNormalizarHome(g,await p);
    if(x&&(!best||x.concurso>=best.concurso)){best=thorSalvarResultadoCompartilhado(g,x)}
@@ -11950,7 +11956,7 @@ function montarHomeHero(g,data){
       <div class="hh-premio-val">${Number(data?.acumuladaProxConcurso)>0?formatBRL(data.acumuladaProxConcurso):'—'}</div>
       <div class="hh-last-draw">
         <div class="hh-ultimo-lbl">🕒 Último Sorteio</div>
-        <div class="hh-row" style="margin-bottom:0;">📅 ${data?.data || '—'}</div>
+        <div class="hh-row" style="margin-bottom:0;">📅 ${data?.data || (data?.dataColeta?'Coleta: '+data.dataColeta:'—')}</div>
         <div class="hh-row" style="margin-bottom:0;">🎟️ Concurso ${data?.concurso||'—'}</div>
         ${duplaSorteiosHtml}
       </div>

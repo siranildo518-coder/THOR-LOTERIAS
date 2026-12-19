@@ -33,7 +33,7 @@ def ler_matriz():
                 if len(dezenas) != qtd or len(set(dezenas)) != qtd or not all(minimo <= n <= maximo for n in dezenas):
                     continue
                 row = {"concurso": int(concurso), "dezenas": dezenas, "fonte": "Matriz MacroDroid"}
-                for campo in ("data", "mesSorte"):
+                for campo in ("data", "mesSorte", "dataColeta", "fonteData"):
                     if isinstance(item.get(campo), str) and item[campo].strip():
                         row[campo] = item[campo]
                 if isinstance(item.get("dataApuracao"), str) and item["dataApuracao"].strip():
@@ -43,6 +43,18 @@ def ler_matriz():
                 continue
         loterias[slug] = sorted(rows, key=lambda x: x["concurso"], reverse=True)
     return loterias
+
+def completar_data(destino, origem):
+    item = dict(destino)
+    if int(item.get("concurso", 0)) != int(origem.get("concurso", -1)):
+        return item
+    if not item.get("data") and origem.get("data"):
+        item["data"] = origem["data"]
+        if origem.get("fonteData"):
+            item["fonteData"] = origem["fonteData"]
+    if not item.get("dataColeta") and origem.get("dataColeta"):
+        item["dataColeta"] = origem["dataColeta"]
+    return item
 
 def integrar(mode):
     try:
@@ -62,10 +74,17 @@ def integrar(mode):
                 doc["resultados"][slug] = rows[0]
                 mudou = True
                 print(slug, "MacroDroid:", rows[0]["concurso"])
+            elif rows[0]["concurso"] == int(current.get("concurso", 0)):
+                item = completar_data(current, rows[0])
+                if item != current:
+                    doc["resultados"][slug] = item
+                    mudou = True
         else:
             anteriores = doc.setdefault("loterias", {}).get(slug, [])
             joined = {int(row["concurso"]): row for row in rows}
-            joined.update({int(row["concurso"]): row for row in anteriores})
+            for row in anteriores:
+                n = int(row["concurso"])
+                joined[n] = completar_data(row, joined.get(n, {}))
             merged = sorted(joined.values(), key=lambda x: int(x["concurso"]), reverse=True)[:100]
             if merged != anteriores:
                 doc["loterias"][slug] = merged

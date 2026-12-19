@@ -70,16 +70,20 @@
   var memory = null;
   var loadedAt = 0;
   var sizes = {megasena:6,lotofacil:15,quina:5,diadesorte:7,lotomania:20,supersete:7,timemania:7,duplasena:6};
+  function completarData(row, extra) {
+    if(!row || !extra || Number(row.concurso)!==Number(extra.concurso))return row;
+    var data=row.dataApuracao||row.data||extra.dataApuracao||extra.data||'';
+    return {...row,data,dataColeta:row.dataColeta||extra.dataColeta,fonteData:row.fonteData||extra.fonteData};
+  }
   function valid(slug, rows) {
     if (!Array.isArray(rows)) return [];
-    var seen = new Set();
-    return rows.filter(function (r) {
-      var n = Number(r && r.concurso);
-      var a = r && r.dezenas;
-      if (!Number.isInteger(n) || n < 1 || seen.has(n) || !Array.isArray(a) || a.length !== sizes[slug] || !a.every(Number.isInteger)) return false;
-      seen.add(n);
-      return true;
-    }).sort(function (a,b) {return b.concurso-a.concurso;});
+    var seen = new Map();
+    rows.forEach(function(r) {
+      var n = Number(r && r.concurso), a = r && r.dezenas;
+      if (!Number.isInteger(n) || n < 1 || !Array.isArray(a) || a.length !== sizes[slug] || !a.every(Number.isInteger)) return;
+      seen.set(n,seen.has(n)?completarData(seen.get(n),r):r);
+    });
+    return [...seen.values()].sort(function(a,b){return b.concurso-a.concurso;});
   }
   async function database() {
     if (memory && Date.now()-loadedAt < 60000) return memory;
@@ -149,7 +153,8 @@
     try{return normalizarUltimo(slug,JSON.parse(localStorage.getItem('thor_home_resultado_'+(slugsHome[slug]||slug))))}catch(_){return null}
   }
   function maisNovo(resultados) {
-    return resultados.filter(Boolean).sort((a,b)=>b.concurso-a.concurso)[0]||null;
+    var ordenados=resultados.filter(Boolean).sort((a,b)=>b.concurso-a.concurso);
+    return ordenados.slice(1).reduce(completarData,ordenados[0]||null);
   }
   function ultimoResultado(slug){
     var local=lerUltimoLocal(slug), anterior=consultas.get(slug);
@@ -179,13 +184,16 @@
       numero=Number(numero);
       if(!Number.isSafeInteger(numero)||numero<1)return null;
       var arquivo=await lerArquivo(slug,numero);
-      if(arquivo)return arquivo;
       var ultimo=lerUltimoLocal(slug);
-      if(ultimo?.concurso===numero)return ultimo;
-      var salvo=procurar(memory,slug,numero)||procurar(lerBaseSalva(),slug,numero)||procurar(baseEmbutida(),slug,numero);
-      if(salvo)return normalizarUltimo(slug,salvo,numero);
-      try{return normalizarUltimo(slug,procurar(await database(),slug,numero),numero);}
-      catch(_){return null;}
+      var candidatos=[arquivo,ultimo?.concurso===numero?ultimo:null,procurar(memory,slug,numero),procurar(lerBaseSalva(),slug,numero),procurar(baseEmbutida(),slug,numero)].map(row=>normalizarUltimo(slug,row,numero)).filter(Boolean);
+      var salvo=candidatos.slice(1).reduce(completarData,candidatos[0]||null);
+      if(salvo?.data)return salvo;
+      try{
+        var remoto=normalizarUltimo(slug,procurar(await database(),slug,numero),numero);
+        var resultado=salvo?completarData(salvo,remoto):remoto;
+        if(resultado?.data)void guardar(slug,resultado);
+        return resultado;
+      }catch(_){return salvo;}
     },
     carregar: async function (slug, quantity) {
       if (!sizes[slug]) throw Error('Loteria inválida');

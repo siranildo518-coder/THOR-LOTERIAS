@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-19T00:29:35.613Z",
+  "atualizadoEm": "2026-12-19T00:38:26.236Z",
   "fonte": "CAIXA e Matriz MacroDroid — concursos reais",
   "loterias": {
     "megasena": [
@@ -13,7 +13,10 @@
           51,
           57
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "data": "15/12/2026",
+        "fonteData": "Folha de S.Paulo",
+        "dataColeta": "15/12/2026"
       },
       {
         "concurso": 3098,
@@ -25,7 +28,8 @@
           34,
           35
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "13/12/2026"
       },
       {
         "concurso": 3097,
@@ -37,7 +41,8 @@
           39,
           60
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "10/12/2026"
       },
       {
         "concurso": 3096,
@@ -49,7 +54,8 @@
           53,
           59
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "08/12/2026"
       },
       {
         "concurso": 3095,
@@ -61,7 +67,8 @@
           47,
           60
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "06/12/2026"
       },
       {
         "concurso": 3094,
@@ -73,7 +80,8 @@
           28,
           53
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "03/12/2026"
       },
       {
         "concurso": 3093,
@@ -85,7 +93,8 @@
           40,
           49
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "01/12/2026"
       },
       {
         "concurso": 3092,
@@ -97,7 +106,8 @@
           44,
           51
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "29/11/2026"
       },
       {
         "concurso": 3091,
@@ -109,7 +119,8 @@
           23,
           28,
           37
-        ]
+        ],
+        "dataColeta": "26/11/2026"
       },
       {
         "concurso": 3090,
@@ -1224,7 +1235,10 @@
           24,
           25
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "data": "18/12/2026",
+        "fonteData": "UOL",
+        "dataColeta": "18/12/2026"
       },
       {
         "concurso": 3857,
@@ -1245,7 +1259,8 @@
           22,
           25
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "17/12/2026"
       },
       {
         "concurso": 3856,
@@ -1266,7 +1281,8 @@
           24,
           25
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "16/12/2026"
       },
       {
         "concurso": 3855,
@@ -1287,7 +1303,8 @@
           23,
           25
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "15/12/2026"
       },
       {
         "concurso": 3854,
@@ -1308,7 +1325,8 @@
           24,
           25
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "14/12/2026"
       },
       {
         "concurso": 3853,
@@ -1329,7 +1347,8 @@
           23,
           24
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "13/12/2026"
       },
       {
         "concurso": 3852,
@@ -1350,7 +1369,8 @@
           22,
           23
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "11/12/2026"
       },
       {
         "concurso": 3851,
@@ -1371,7 +1391,8 @@
           23,
           24
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "10/12/2026"
       },
       {
         "concurso": 3850,
@@ -1392,7 +1413,8 @@
           20,
           24
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "09/12/2026"
       },
       {
         "concurso": 3849,
@@ -1413,7 +1435,8 @@
           21,
           23
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "08/12/2026"
       },
       {
         "concurso": 3848,
@@ -1434,7 +1457,8 @@
           23,
           25
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "07/12/2026"
       },
       {
         "concurso": 3847,
@@ -1455,7 +1479,8 @@
           23,
           24
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "06/12/2026"
       },
       {
         "concurso": 3846,
@@ -1476,7 +1501,8 @@
           22,
           23,
           24
-        ]
+        ],
+        "dataColeta": "04/12/2026"
       },
       {
         "concurso": 3845,
@@ -1497,7 +1523,8 @@
           21,
           23,
           25
-        ]
+        ],
+        "dataColeta": "03/12/2026"
       },
       {
         "concurso": 3844,
@@ -1518,7 +1545,8 @@
           22,
           23,
           24
-        ]
+        ],
+        "dataColeta": "02/12/2026"
       },
       {
         "concurso": 3843,
@@ -1539,7 +1567,8 @@
           21,
           24,
           25
-        ]
+        ],
+        "dataColeta": "01/12/2026"
       },
       {
         "concurso": 3842,
@@ -1560,7 +1589,8 @@
           21,
           23,
           24
-        ]
+        ],
+        "dataColeta": "30/11/2026"
       },
       {
         "concurso": 3841,
@@ -1581,7 +1611,8 @@
           22,
           23,
           25
-        ]
+        ],
+        "dataColeta": "29/11/2026"
       },
       {
         "concurso": 3840,
@@ -1602,7 +1633,8 @@
           18,
           23,
           25
-        ]
+        ],
+        "dataColeta": "27/11/2026"
       },
       {
         "concurso": 3839,
@@ -1623,7 +1655,8 @@
           19,
           21,
           24
-        ]
+        ],
+        "dataColeta": "26/11/2026"
       },
       {
         "concurso": 3838,
@@ -3316,7 +3349,10 @@
           65,
           67
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "data": "18/12/2026",
+        "fonteData": "UOL",
+        "dataColeta": "18/12/2026"
       },
       {
         "concurso": 7189,
@@ -3327,7 +3363,8 @@
           64,
           75
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "18/12/2026"
       },
       {
         "concurso": 7188,
@@ -3338,7 +3375,8 @@
           27,
           50
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "16/12/2026"
       },
       {
         "concurso": 7186,
@@ -3349,7 +3387,8 @@
           41,
           72
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "14/12/2026"
       },
       {
         "concurso": 7185,
@@ -3360,7 +3399,8 @@
           76,
           78
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "13/12/2026"
       },
       {
         "concurso": 7184,
@@ -3371,7 +3411,8 @@
           42,
           79
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "11/12/2026"
       },
       {
         "concurso": 7183,
@@ -3382,7 +3423,8 @@
           50,
           71
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "10/12/2026"
       },
       {
         "concurso": 7182,
@@ -3393,7 +3435,8 @@
           18,
           29
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "09/12/2026"
       },
       {
         "concurso": 7181,
@@ -3404,7 +3447,8 @@
           63,
           76
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "08/12/2026"
       },
       {
         "concurso": 7180,
@@ -3415,7 +3459,8 @@
           30,
           74
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "07/12/2026"
       },
       {
         "concurso": 7179,
@@ -3426,7 +3471,8 @@
           35,
           68
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "06/12/2026"
       },
       {
         "concurso": 7178,
@@ -3437,7 +3483,8 @@
           48,
           79
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "04/12/2026"
       },
       {
         "concurso": 7177,
@@ -3448,7 +3495,8 @@
           59,
           71
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "03/12/2026"
       },
       {
         "concurso": 7176,
@@ -3459,7 +3507,8 @@
           37,
           61
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "02/12/2026"
       },
       {
         "concurso": 7175,
@@ -3470,7 +3519,8 @@
           59,
           69
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "01/12/2026"
       },
       {
         "concurso": 7174,
@@ -3481,7 +3531,8 @@
           35,
           76
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "30/11/2026"
       },
       {
         "concurso": 7173,
@@ -3492,7 +3543,8 @@
           54,
           63
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "29/11/2026"
       },
       {
         "concurso": 7172,
@@ -4422,7 +4474,8 @@
           31
         ],
         "mesSorte": "Abril",
-        "fonte": "API Loterias CAIXA (guto-alves)"
+        "fonte": "API Loterias CAIXA (guto-alves)",
+        "dataColeta": "18/12/2026"
       },
       {
         "concurso": 1374,
@@ -4437,7 +4490,8 @@
           29
         ],
         "mesSorte": "Janeiro",
-        "fonte": "API Loterias CAIXA (guto-alves)"
+        "fonte": "API Loterias CAIXA (guto-alves)",
+        "dataColeta": "17/12/2026"
       },
       {
         "concurso": 1373,
@@ -4450,7 +4504,8 @@
           20,
           24
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "16/12/2026"
       },
       {
         "concurso": 1372,
@@ -4465,7 +4520,8 @@
           29
         ],
         "mesSorte": "Novembro",
-        "fonte": "API Loterias CAIXA (guto-alves)"
+        "fonte": "API Loterias CAIXA (guto-alves)",
+        "dataColeta": "15/12/2026"
       },
       {
         "concurso": 1371,
@@ -4480,7 +4536,8 @@
           24
         ],
         "mesSorte": "Setembro",
-        "fonte": "API Loterias CAIXA (guto-alves)"
+        "fonte": "API Loterias CAIXA (guto-alves)",
+        "dataColeta": "13/12/2026"
       },
       {
         "concurso": 1369,
@@ -4495,7 +4552,8 @@
           23
         ],
         "mesSorte": "Março",
-        "fonte": "API Loterias CAIXA (guto-alves)"
+        "fonte": "API Loterias CAIXA (guto-alves)",
+        "dataColeta": "10/12/2026"
       },
       {
         "concurso": 1368,
@@ -4508,7 +4566,8 @@
           30,
           31
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "10/12/2026"
       },
       {
         "concurso": 1367,
@@ -4523,7 +4582,8 @@
           26
         ],
         "mesSorte": "Novembro",
-        "fonte": "API Loterias CAIXA (guto-alves)"
+        "fonte": "API Loterias CAIXA (guto-alves)",
+        "dataColeta": "08/12/2026"
       },
       {
         "concurso": 1365,
@@ -4536,7 +4596,8 @@
           24,
           28
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "07/12/2026"
       },
       {
         "concurso": 1364,
@@ -4551,7 +4612,8 @@
           30
         ],
         "mesSorte": "Dezembro",
-        "fonte": "API Loterias CAIXA (guto-alves)"
+        "fonte": "API Loterias CAIXA (guto-alves)",
+        "dataColeta": "04/12/2026"
       },
       {
         "concurso": 1363,
@@ -4566,7 +4628,8 @@
           29
         ],
         "mesSorte": "Novembro",
-        "fonte": "API Loterias CAIXA (guto-alves)"
+        "fonte": "API Loterias CAIXA (guto-alves)",
+        "dataColeta": "04/12/2026"
       },
       {
         "concurso": 1362,
@@ -4581,7 +4644,8 @@
           29
         ],
         "mesSorte": "Fevereiro",
-        "fonte": "API Loterias CAIXA (guto-alves)"
+        "fonte": "API Loterias CAIXA (guto-alves)",
+        "dataColeta": "02/12/2026"
       },
       {
         "concurso": 1361,
@@ -4596,7 +4660,8 @@
           28
         ],
         "mesSorte": "Outubro",
-        "fonte": "API Loterias CAIXA (guto-alves)"
+        "fonte": "API Loterias CAIXA (guto-alves)",
+        "dataColeta": "01/12/2026"
       },
       {
         "concurso": 1360,
@@ -4611,7 +4676,8 @@
           30
         ],
         "mesSorte": "Outubro",
-        "fonte": "API Loterias CAIXA (guto-alves)"
+        "fonte": "API Loterias CAIXA (guto-alves)",
+        "dataColeta": "30/11/2026"
       },
       {
         "concurso": 1359,
@@ -4624,7 +4690,8 @@
           25,
           27
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "30/11/2026"
       },
       {
         "concurso": 1358,
@@ -4638,7 +4705,8 @@
           21,
           31
         ],
-        "mesSorte": "Maio"
+        "mesSorte": "Maio",
+        "dataColeta": "28/11/2026"
       },
       {
         "concurso": 1357,
@@ -4651,7 +4719,8 @@
           20,
           26,
           28
-        ]
+        ],
+        "dataColeta": "26/11/2026"
       },
       {
         "concurso": 1356,
@@ -5765,7 +5834,10 @@
           91,
           96
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "data": "16/12/2026",
+        "fonteData": "InfoMoney / UOL",
+        "dataColeta": "16/12/2026"
       },
       {
         "concurso": 3011,
@@ -5791,7 +5863,8 @@
           95,
           96
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "15/12/2026"
       },
       {
         "concurso": 3010,
@@ -5817,7 +5890,8 @@
           91,
           99
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "11/12/2026"
       },
       {
         "concurso": 3009,
@@ -5843,7 +5917,8 @@
           89,
           96
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "09/12/2026"
       },
       {
         "concurso": 3008,
@@ -5869,7 +5944,8 @@
           96,
           99
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "07/12/2026"
       },
       {
         "concurso": 3007,
@@ -5895,7 +5971,8 @@
           95,
           99
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "04/12/2026"
       },
       {
         "concurso": 3006,
@@ -5921,7 +5998,8 @@
           91,
           97
         ],
-        "fonte": "Matriz MacroDroid"
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "02/12/2026"
       },
       {
         "concurso": 3004,
@@ -5947,7 +6025,8 @@
           82,
           87,
           94
-        ]
+        ],
+        "dataColeta": "27/11/2026"
       },
       {
         "concurso": 3003,

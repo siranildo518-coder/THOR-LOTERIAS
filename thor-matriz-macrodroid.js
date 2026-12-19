@@ -1,4 +1,4 @@
-/* THOR V547 — fonte adicional de resultados oficiais, nunca Loterias Turbo. */
+/* THOR V548 — fonte adicional de resultados oficiais, nunca Loterias Turbo. */
 (function () {
   'use strict';
   if (window.ThorMatriz) return;
@@ -25,6 +25,8 @@
         // A matriz pode não fornecer data, prêmio ou mês da sorte. Nunca inventar.
         if (typeof item.data === 'string' && item.data.trim()) row.data = item.data;
         if (typeof item.dataApuracao === 'string' && item.dataApuracao.trim()) row.data = item.dataApuracao;
+        if (typeof item.dataColeta === 'string' && /^\d{2}\/\d{2}\/\d{4}$/.test(item.dataColeta)) row.dataColeta = item.dataColeta;
+        if (typeof item.fonteData === 'string' && item.fonteData.trim()) row.fonteData = item.fonteData;
         if (typeof item.mesSorte === 'string' && item.mesSorte.trim()) row.mesSorte = item.mesSorte;
         rows.push(row);
       }
@@ -58,6 +60,18 @@
     return Number.isSafeInteger(number(row)) && number(row)>0 && (!id||number(row)===id) &&
       Array.isArray(a) && a.length===count && a.every(x=>/^\d{1,2}$/.test(String(x).trim())&&Number(x)>=min&&Number(x)<=max) &&
       new Set(a.map(Number)).size===count;
+  }
+  // Metadados de data só podem ser combinados entre registros do MESMO concurso.
+  function completarData(destino,origem) {
+    if (!destino || !origem || number(destino)!==number(origem)) return destino;
+    const copy={...destino};
+    const data=origem.dataApuracao||origem.data;
+    if (!(copy.dataApuracao||copy.data) && data) {
+      copy.data=data; copy.dataApuracao=data;
+      if(origem.fonteData)copy.fonteData=origem.fonteData;
+    }
+    if(!copy.dataColeta&&origem.dataColeta)copy.dataColeta=origem.dataColeta;
+    return copy;
   }
   function apiRow(row) {
     return {...row, numero:row.concurso, listaDezenas:row.dezenas.map(x=>String(x).padStart(2,'0')), dataApuracao:row.data||'', nomeTimeCoracaoMesSorte:row.mesSorte};
@@ -94,13 +108,14 @@
       for(const [slug,rows] of Object.entries(matrix)){
         const row=rows[0], anterior=resultados[slug];
         if(row && row.concurso>number(anterior)) resultados[slug]=row;
+        else if(row && row.concurso===number(anterior)) resultados[slug]=completarData(anterior,row);
       }
       return {...base,resultados};
     }
     const loterias={...base.loterias};
     for(const [slug,rows] of Object.entries(matrix)){
       const indexed=new Map(rows.map(r=>[r.concurso,r]));
-      for(const row of loterias[slug]||[]) indexed.set(number(row),row);
+      for(const row of loterias[slug]||[]) indexed.set(number(row),completarData(row,indexed.get(number(row))));
       loterias[slug]=[...indexed.values()].sort((a,b)=>number(b)-number(a)).slice(0,100);
     }
     return {...base,loterias};
@@ -129,6 +144,7 @@
     if(signal?.aborted)throw new DOMException('Consulta cancelada','AbortError');
     if(target.base && result.body) return jsonResponse(mergeBase(result.body,matrix,target.base));
     if(candidate && (!validRemote(result.body,target.slug,target.id) || number(result.body)<candidate.concurso))return jsonResponse(apiRow(candidate));
+    if(candidate && validRemote(result.body,target.slug,target.id) && number(result.body)===candidate.concurso) return jsonResponse(completarData(result.body,candidate));
     if(result.r)return result.r;
     if(result.error)throw result.error;
     const original=await remote;

@@ -147,6 +147,10 @@ jobs:
                   if name=="resultados-atualizados.json":
                       for slug,item in incoming.get("resultados",{}).items():
                           if int(item.get("concurso",0))>=int(current.get("resultados",{}).get(slug,{}).get("concurso",0)):
+                              anterior=current.get("resultados",{}).get(slug,{})
+                              if int(item.get("concurso",0))==int(anterior.get("concurso",0)):
+                                  for campo in ("data","fonteData","dataColeta"):
+                                      if not item.get(campo) and anterior.get(campo): item[campo]=anterior[campo]
                               current.setdefault("resultados",{})[slug]=item
                       if current.get("resultados")==json.loads(pathlib.Path(name).read_text())["resultados"]:
                           continue
