@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-19T00:38:26.236Z",
+  "atualizadoEm": "2026-12-19T00:42:08.330038+00:00",
   "fonte": "CAIXA e Matriz MacroDroid — resultados por modalidade",
   "resultados": {
     "megasena": {
@@ -14,7 +14,8 @@
       ],
       "fonte": "Matriz MacroDroid",
       "data": "15/12/2026",
-      "fonteData": "Folha de S.Paulo"
+      "fonteData": "Folha de S.Paulo",
+      "dataColeta": "15/12/2026"
     },
     "lotofacil": {
       "concurso": 3858,
@@ -37,7 +38,8 @@
       ],
       "fonte": "Matriz MacroDroid",
       "data": "18/12/2026",
-      "fonteData": "UOL"
+      "fonteData": "UOL",
+      "dataColeta": "18/12/2026"
     },
     "quina": {
       "concurso": 7190,
@@ -50,7 +52,8 @@
       ],
       "fonte": "Matriz MacroDroid",
       "data": "18/12/2026",
-      "fonteData": "UOL"
+      "fonteData": "UOL",
+      "dataColeta": "18/12/2026"
     },
     "diadesorte": {
       "concurso": 1375,
@@ -66,6 +69,7 @@
       ],
       "mesSorte": "Abril",
       "fonte": "API Loterias CAIXA (guto-alves)",
+      "dataColeta": "18/12/2026",
       "fonteData": "InfoMoney"
     },
     "lotomania": {
@@ -94,7 +98,8 @@
       ],
       "fonte": "Matriz MacroDroid",
       "data": "16/12/2026",
-      "fonteData": "InfoMoney / UOL"
+      "fonteData": "InfoMoney / UOL",
+      "dataColeta": "16/12/2026"
     },
     "supersete": {
       "concurso": 927,
