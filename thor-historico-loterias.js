@@ -73,7 +73,16 @@
   function completarData(row, extra) {
     if(!row || !extra || Number(row.concurso)!==Number(extra.concurso))return row;
     var data=row.dataApuracao||row.data||extra.dataApuracao||extra.data||'';
-    return {...row,data,dataColeta:row.dataColeta||extra.dataColeta,fonteData:row.fonteData||extra.fonteData};
+    const copy={...row,data,dataColeta:row.dataColeta||extra.dataColeta,fonteData:row.fonteData||extra.fonteData};
+    if(extra.corrigidoPelaCaixa===true&&Array.isArray(extra.dezenas)){
+      copy.dezenas=extra.dezenas.map(Number);copy.listaDezenas=copy.dezenas.map(x=>String(x).padStart(2,'0'));copy.corrigidoPelaCaixa=true;
+    }
+    if(extra.numeroConcursoProximo&&(!copy.numeroConcursoProximo||copy.numeroConcursoProximo===extra.numeroConcursoProximo)){
+      for(const campo of ['numeroConcursoProximo','dataProximoConcurso','valorEstimadoProximoConcurso','fontePremio','acumulado']){
+        if((copy[campo]==null||(campo!=='acumulado'&&!copy[campo]))&&extra[campo]!=null)copy[campo]=extra[campo];
+      }
+    }
+    return copy;
   }
   function valid(slug, rows) {
     if (!Array.isArray(rows)) return [];

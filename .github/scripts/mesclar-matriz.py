@@ -38,6 +38,15 @@ def ler_matriz():
                         row[campo] = item[campo]
                 if isinstance(item.get("dataApuracao"), str) and item["dataApuracao"].strip():
                     row["data"] = item["dataApuracao"]
+                if isinstance(item.get("numeroConcursoProximo"),int) and item["numeroConcursoProximo"]>row["concurso"]:
+                    row["numeroConcursoProximo"]=item["numeroConcursoProximo"]
+                    if isinstance(item.get("dataProximoConcurso"),str) and item["dataProximoConcurso"]:
+                        row["dataProximoConcurso"]=item["dataProximoConcurso"]
+                    if isinstance(item.get("valorEstimadoProximoConcurso"),(int,float)) and item["valorEstimadoProximoConcurso"]>0:
+                        row["valorEstimadoProximoConcurso"]=item["valorEstimadoProximoConcurso"]
+                        row["fontePremio"]=item.get("fontePremio","CAIXA API")
+                    if isinstance(item.get("acumulado"),bool): row["acumulado"]=item["acumulado"]
+                if item.get("corrigidoPelaCaixa") is True: row["corrigidoPelaCaixa"]=True
                 rows.append(row)
             except (TypeError, ValueError):
                 continue
@@ -54,6 +63,15 @@ def completar_data(destino, origem):
             item["fonteData"] = origem["fonteData"]
     if not item.get("dataColeta") and origem.get("dataColeta"):
         item["dataColeta"] = origem["dataColeta"]
+    prox=origem.get("numeroConcursoProximo")
+    if prox and (not item.get("numeroConcursoProximo") or item["numeroConcursoProximo"]==prox):
+        for campo in ("numeroConcursoProximo","dataProximoConcurso","valorEstimadoProximoConcurso","fontePremio","acumulado"):
+            if (item.get(campo) is None or (campo!="acumulado" and not item.get(campo))) and origem.get(campo) is not None:
+                item[campo]=origem[campo]
+    if origem.get("corrigidoPelaCaixa") is True and origem.get("dezenas"):
+        item["dezenas"]=origem["dezenas"]
+        if "listaDezenas" in item: item["listaDezenas"]=[f"{n:02d}" for n in origem["dezenas"]]
+        item["corrigidoPelaCaixa"]=True
     return item
 
 def integrar(mode):

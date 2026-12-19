@@ -1,4 +1,4 @@
-/* THOR V548 — fonte adicional de resultados oficiais, nunca Loterias Turbo. */
+/* THOR V549 — fonte adicional de resultados oficiais, nunca Loterias Turbo. */
 (function () {
   'use strict';
   if (window.ThorMatriz) return;
@@ -28,6 +28,13 @@
         if (typeof item.dataColeta === 'string' && /^\d{2}\/\d{2}\/\d{4}$/.test(item.dataColeta)) row.dataColeta = item.dataColeta;
         if (typeof item.fonteData === 'string' && item.fonteData.trim()) row.fonteData = item.fonteData;
         if (typeof item.mesSorte === 'string' && item.mesSorte.trim()) row.mesSorte = item.mesSorte;
+        if(Number(item.numeroConcursoProximo)>concurso){
+          row.numeroConcursoProximo=Number(item.numeroConcursoProximo);
+          if(/^\d{2}\/\d{2}\/\d{4}$/.test(item.dataProximoConcurso||''))row.dataProximoConcurso=item.dataProximoConcurso;
+          if(Number(item.valorEstimadoProximoConcurso)>0){row.valorEstimadoProximoConcurso=Number(item.valorEstimadoProximoConcurso);row.fontePremio=item.fontePremio;}
+          if(typeof item.acumulado==='boolean')row.acumulado=item.acumulado;
+        }
+        if(item.corrigidoPelaCaixa===true)row.corrigidoPelaCaixa=true;
         rows.push(row);
       }
       loterias[slug] = rows.sort((a,b)=>b.concurso-a.concurso);
@@ -71,6 +78,22 @@
       if(origem.fonteData)copy.fonteData=origem.fonteData;
     }
     if(!copy.dataColeta&&origem.dataColeta)copy.dataColeta=origem.dataColeta;
+    const prox=Number(origem.numeroConcursoProximo||origem.proximoConcurso||0);
+    const atual=Number(copy.numeroConcursoProximo||copy.proximoConcurso||0);
+    if(prox>number(copy)&&(!atual||atual===prox)){
+      copy.numeroConcursoProximo=prox;
+      if(!(copy.dataProximoConcurso||copy.dataProxConcurso)&&origem.dataProximoConcurso)copy.dataProximoConcurso=origem.dataProximoConcurso;
+      if(!(Number(copy.valorEstimadoProximoConcurso||copy.acumuladaProxConcurso)>0)&&Number(origem.valorEstimadoProximoConcurso)>0){
+        copy.valorEstimadoProximoConcurso=origem.valorEstimadoProximoConcurso;
+        copy.fontePremio=origem.fontePremio;
+      }
+      if(copy.acumulado==null&&copy.acumulou==null&&typeof origem.acumulado==='boolean')copy.acumulado=origem.acumulado;
+    }
+    if(origem.corrigidoPelaCaixa===true&&Array.isArray(origem.dezenas)){
+      copy.dezenas=origem.dezenas.map(Number);
+      copy.listaDezenas=copy.dezenas.map(x=>String(x).padStart(2,'0'));
+      copy.corrigidoPelaCaixa=true;
+    }
     return copy;
   }
   function apiRow(row) {

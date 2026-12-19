@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-19T00:42:08.330038+00:00",
+  "atualizadoEm": "2026-12-19T00:53:56.049Z",
   "fonte": "CAIXA e Matriz MacroDroid — resultados por modalidade",
   "resultados": {
     "megasena": {
@@ -15,7 +15,12 @@
       "fonte": "Matriz MacroDroid",
       "data": "15/12/2026",
       "fonteData": "Folha de S.Paulo",
-      "dataColeta": "15/12/2026"
+      "dataColeta": "15/12/2026",
+      "numeroConcursoProximo": 3100,
+      "dataProximoConcurso": "01/01/2027",
+      "valorEstimadoProximoConcurso": 1000000000,
+      "acumulado": false,
+      "fontePremio": "CAIXA API oficial"
     },
     "lotofacil": {
       "concurso": 3858,
@@ -39,7 +44,12 @@
       "fonte": "Matriz MacroDroid",
       "data": "18/12/2026",
       "fonteData": "UOL",
-      "dataColeta": "18/12/2026"
+      "dataColeta": "18/12/2026",
+      "numeroConcursoProximo": 3859,
+      "dataProximoConcurso": "19/12/2026",
+      "valorEstimadoProximoConcurso": 2000000,
+      "acumulado": false,
+      "fontePremio": "CAIXA API oficial"
     },
     "quina": {
       "concurso": 7190,
@@ -53,7 +63,12 @@
       "fonte": "Matriz MacroDroid",
       "data": "18/12/2026",
       "fonteData": "UOL",
-      "dataColeta": "18/12/2026"
+      "dataColeta": "18/12/2026",
+      "numeroConcursoProximo": 7191,
+      "dataProximoConcurso": "19/12/2026",
+      "valorEstimadoProximoConcurso": 1200000,
+      "acumulado": true,
+      "fontePremio": "CAIXA API oficial"
     },
     "diadesorte": {
       "concurso": 1375,
@@ -70,7 +85,12 @@
       "mesSorte": "Abril",
       "fonte": "API Loterias CAIXA (guto-alves)",
       "dataColeta": "18/12/2026",
-      "fonteData": "InfoMoney"
+      "fonteData": "InfoMoney",
+      "numeroConcursoProximo": 1376,
+      "dataProximoConcurso": "18/12/2026",
+      "valorEstimadoProximoConcurso": 450000,
+      "acumulado": true,
+      "fontePremio": "CAIXA API oficial"
     },
     "lotomania": {
       "concurso": 3012,
@@ -93,59 +113,86 @@
         63,
         79,
         86,
-        91,
-        96
+        96,
+        99
       ],
-      "fonte": "Matriz MacroDroid",
+      "fonte": "CAIXA API oficial",
       "data": "16/12/2026",
-      "fonteData": "InfoMoney / UOL",
-      "dataColeta": "16/12/2026"
+      "fonteData": "CAIXA API oficial",
+      "dataColeta": "16/12/2026",
+      "numeroConcursoProximo": 3013,
+      "dataProximoConcurso": "18/12/2026",
+      "valorEstimadoProximoConcurso": 4700000,
+      "acumulado": true,
+      "fontePremio": "CAIXA API oficial",
+      "corrigidoPelaCaixa": true
     },
     "supersete": {
-      "concurso": 927,
-      "data": "27/11/2026",
+      "concurso": 935,
+      "data": "16/12/2026",
       "dezenas": [
-        9,
-        4,
+        6,
+        8,
         1,
-        2,
-        2,
         0,
-        1
-      ]
+        1,
+        9,
+        8
+      ],
+      "numeroConcursoProximo": 936,
+      "dataProximoConcurso": "18/12/2026",
+      "valorEstimadoProximoConcurso": 1600000,
+      "acumulado": true,
+      "fontePremio": "Correio do Estado / Guia da Loteria / MinhaSortezinha (API CAIXA retornou erro)",
+      "fonte": "Correio do Estado / Guia da Loteria / MinhaSortezinha (API CAIXA retornou erro)",
+      "fonteData": "Correio do Estado / Guia da Loteria / MinhaSortezinha (API CAIXA retornou erro)"
     },
     "timemania": {
-      "concurso": 2473,
-      "data": "26/11/2026",
+      "concurso": 2482,
+      "data": "17/12/2026",
       "dezenas": [
-        7,
         11,
-        16,
-        20,
-        23,
-        41,
-        42
+        18,
+        36,
+        53,
+        61,
+        64,
+        66
       ],
-      "timeCoracao": "SAO JOSE         /RS"
+      "numeroConcursoProximo": 2483,
+      "dataProximoConcurso": "20/12/2026",
+      "valorEstimadoProximoConcurso": 400000,
+      "acumulado": true,
+      "fontePremio": "CAIXA API oficial",
+      "fonte": "CAIXA API oficial",
+      "fonteData": "CAIXA API oficial",
+      "timeCoracao": "ASA /AL"
     },
     "duplasena": {
-      "concurso": 3037,
-      "data": "27/11/2026",
+      "concurso": 3045,
+      "data": "16/12/2026",
       "dezenas": [
-        5,
         23,
-        27,
-        28,
-        33,
-        42
+        31,
+        35,
+        39,
+        41,
+        45
       ],
+      "numeroConcursoProximo": 3046,
+      "dataProximoConcurso": "18/12/2026",
+      "valorEstimadoProximoConcurso": 500000,
+      "acumulado": true,
+      "fontePremio": "CAIXA API oficial",
+      "fonte": "CAIXA API oficial",
+      "fonteData": "CAIXA API oficial",
       "dezenasSegundoSorteio": [
         6,
-        20,
-        23,
+        22,
+        25,
         32,
-        33,
-        41
+        39,
+        47
       ]
     }
   }

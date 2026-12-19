@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="thor-abertura">
 <head>
-<script src="./thor-matriz-macrodroid.js?v=548&thor_force_update=548"></script>
+<script src="./thor-matriz-macrodroid.js?v=549&thor_force_update=549"></script>
 <style id="thor-toque-sem-selecao">
 html body, html body * {
  -webkit-user-select:none!important;
@@ -370,7 +370,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v548-datas-concursos'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v549-premios-proximo'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4648,7 +4648,7 @@ html body #overlayGeradorFiltro[data-thor-resultado-numero] #geradorFiltroUltimo
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V548 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V549 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -7283,6 +7283,17 @@ async function thorResultadosRapidos(){
     Object.entries(f.value).forEach(([slug,d])=>{
      if(d&&Number(d.concurso)>0&&Array.isArray(d.dezenas)&&d.dezenas.length&&
         (!resultados[slug]||Number(d.concurso)>Number(resultados[slug].concurso)))resultados[slug]=d;
+     else if(d&&resultados[slug]&&Number(d.concurso)===Number(resultados[slug].concurso)){
+      const a=resultados[slug], b=d, sameNext=!a.numeroConcursoProximo||!b.numeroConcursoProximo||a.numeroConcursoProximo===b.numeroConcursoProximo;
+      if(sameNext){
+       const c={...a};
+       for(const k of ['data','dataApuracao','numeroConcursoProximo','dataProximoConcurso','valorEstimadoProximoConcurso','acumulado','fontePremio']){
+        if((c[k]==null||(k!=='acumulado'&&!c[k]))&&b[k]!=null)c[k]=b[k];
+       }
+       if(b.corrigidoPelaCaixa===true){c.dezenas=b.dezenas;c.listaDezenas=b.dezenas.map(x=>String(x).padStart(2,'0'));c.corrigidoPelaCaixa=true;}
+       resultados[slug]=c;
+      }
+     }
     });
    });
    if(!ok)throw new Error('Base indisponível');
@@ -11776,13 +11787,21 @@ function thorSalvarResultadoCompartilhado(g,data){
  if(!data||prev&&prev.concurso>data.concurso)return prev;
  if(prev&&prev.concurso<data.concurso)void thorGuardarConcurso(g,prev).catch(()=>{});
  if(prev?.concurso===data.concurso){
+  const n=Number(data.numeroConcursoProximo||data.proximoConcurso||0),p=Number(prev.numeroConcursoProximo||prev.proximoConcurso||0);
+  const sameNext=!n||!p||n===p;
   data={...data,
    data:data.data||prev.data||'',
    dataColeta:data.dataColeta||prev.dataColeta,
-   fonteData:data.fonteData||prev.fonteData,
-   acumuladaProxConcurso:Number(data.acumuladaProxConcurso)>0||!prev.acumuladaProxConcurso?data.acumuladaProxConcurso:prev.acumuladaProxConcurso,
-   dataProxConcurso:data.dataProxConcurso||prev.dataProxConcurso,
-   acumulou:data.acumulou??prev.acumulou};
+   fonteData:data.fonteData||prev.fonteData};
+  if(sameNext){
+   const premio=Number(data.acumuladaProxConcurso)>0?data.acumuladaProxConcurso:prev.acumuladaProxConcurso;
+   const dia=data.dataProxConcurso||prev.dataProxConcurso;
+   const acumulado=data.acumulou??prev.acumulou;
+   Object.assign(data,{numeroConcursoProximo:n||p||undefined,acumuladaProxConcurso:premio,valorEstimadoProximoConcurso:premio,dataProxConcurso:dia,dataProximoConcurso:dia,acumulou:acumulado,acumulado,fontePremio:Number(data.acumuladaProxConcurso)>0?data.fontePremio:prev.fontePremio});
+  }
+  if(prev.corrigidoPelaCaixa&&!data.corrigidoPelaCaixa){
+   data.dezenas=prev.dezenas;data.listaDezenas=prev.dezenas.map(x=>String(x).padStart(2,'0'));data.corrigidoPelaCaixa=true;
+  }
  }
  THOR_RESULTADOS_ATUAIS.set(g.code,data);
  CONCURSO_CACHE_LOTERIA.set(chaveCacheConcurso(g,data.concurso),data);
@@ -11818,7 +11837,7 @@ async function thorRenovarResultado(g,base){
    thorHomeFonte('https://loteriascaixa-api.herokuapp.com/api/'+g.altSlug+'/latest')
   ];
   if(best?.concurso)for(const host of ['https://servicebus3.caixa.gov.br/portaldeloterias','https://servicebus2.caixa.gov.br/portaldeloterias']){
-   if(!best.data)requests.push(thorHomeFonte(host+'/api/'+g.altSlug+'/'+best.concurso+'?_thor='+Date.now()));
+   if(!best.data||!best.dataProxConcurso||!(Number(best.acumuladaProxConcurso)>0))requests.push(thorHomeFonte(host+'/api/'+g.altSlug+'/'+best.concurso+'?_thor='+Date.now()));
    requests.push(thorHomeFonte(host+'/api/'+g.altSlug+'/'+(best.concurso+1)+'?_thor='+Date.now()));
   }
   await Promise.allSettled(requests.map(async p=>{
@@ -11877,7 +11896,8 @@ async function thorHomeResultadoAtual(g){
  if(navigator.onLine===false){
   const historico=await thorArquivoOficial();
   const salvo=thorNormalizarHome(g,await historico?.obter(g.altSlug));
-  return [data,salvo].filter(Boolean).sort((a,b)=>b.concurso-a.concurso)[0]||null;
+  if(salvo&&(!data||salvo.concurso>=data.concurso))return thorSalvarResultadoCompartilhado(g,salvo);
+  return data||null;
  }
  try{
   const banco=await thorResultadosRapidos(),x=thorNormalizarHome(g,banco[g.altSlug]);
@@ -11951,7 +11971,7 @@ function montarHomeHero(g,data){
     <div class="home-hero" style="--hero-accent:${g.color};--hero-accent-deep:${g.color};">
       <h2>${g.nome}</h2>
       <div class="hh-row">📅 Próximo sorteio: ${data?.dataProxConcurso || '—'}</div>
-      <div class="hh-row">🎟️ Concurso ${data?data.concurso+1:'—'}</div>
+      <div class="hh-row">🎟️ Concurso ${data?.numeroConcursoProximo||data?.proximoConcurso||(data?data.concurso+1:'—')}</div>
       <div class="hh-premio-lbl">${data?.acumulou ? 'ESTIMATIVA ACUMULADA' : 'PRÊMIO ESTIMADO'}</div>
       <div class="hh-premio-val">${Number(data?.acumuladaProxConcurso)>0?formatBRL(data.acumuladaProxConcurso):'—'}</div>
       <div class="hh-last-draw">

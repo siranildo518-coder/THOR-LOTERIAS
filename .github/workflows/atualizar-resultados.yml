@@ -27,6 +27,20 @@ jobs:
           except: base={"resultados":{}}
           jogos=["megasena","lotofacil","quina","diadesorte","lotomania","supersete","timemania","duplasena"]
           out=dict(base.get("resultados",{}))
+          def metadados(item,d):
+              prox=d.get("numeroConcursoProximo")
+              if isinstance(prox,int) and prox>item["concurso"]:
+                  item["numeroConcursoProximo"]=prox
+                  dia=d.get("dataProximoConcurso")
+                  try:
+                      if datetime.datetime.strptime(dia,"%d/%m/%Y")>=datetime.datetime.strptime(item["data"],"%d/%m/%Y"):
+                          item["dataProximoConcurso"]=dia
+                  except (TypeError,ValueError): pass
+                  premio=d.get("valorEstimadoProximoConcurso")
+                  if isinstance(premio,(int,float)) and premio>0:
+                      item.update(valorEstimadoProximoConcurso=premio,fontePremio="CAIXA API")
+                  if isinstance(d.get("acumulado"),bool): item["acumulado"]=d["acumulado"]
+              return item
           def buscar_dia_de_sorte(anterior):
               meses = "Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro".split()
               proximo = anterior + 1
@@ -54,7 +68,7 @@ jobs:
                   item = {"concurso":numero, "data":data, "dezenas":dezenas, "mesSorte":mes}
                   if url.startswith(espelho):
                       item["fonte"] = "API Loterias CAIXA (guto-alves)"
-                  return item
+                  return metadados(item,dado)
 
               melhor = None
               with concurrent.futures.ThreadPoolExecutor(max_workers=len(fontes)) as pool:
@@ -110,7 +124,7 @@ jobs:
                       if slug=="diadesorte" and d.get("nomeTimeCoracaoMesSorte"): item["mesSorte"]=d["nomeTimeCoracaoMesSorte"]
                       if slug=="timemania" and d.get("nomeTimeCoracaoMesSorte"): item["timeCoracao"]=d["nomeTimeCoracaoMesSorte"]
                       if int(item["concurso"]) >= int(out.get(slug,{}).get("concurso",0)):
-                          return item
+                          return metadados(item,d)
               else:
                   print(slug, "CAIXA indisponível após 4 tentativas; será tentado novamente na próxima execução:", erro)
           with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
@@ -151,6 +165,12 @@ jobs:
                               if int(item.get("concurso",0))==int(anterior.get("concurso",0)):
                                   for campo in ("data","fonteData","dataColeta"):
                                       if not item.get(campo) and anterior.get(campo): item[campo]=anterior[campo]
+                                  if not item.get("numeroConcursoProximo") or item.get("numeroConcursoProximo")==anterior.get("numeroConcursoProximo"):
+                                      for campo in ("numeroConcursoProximo","dataProximoConcurso","valorEstimadoProximoConcurso","fontePremio","acumulado"):
+                                          if (item.get(campo) is None or (campo!="acumulado" and not item.get(campo))) and anterior.get(campo) is not None: item[campo]=anterior[campo]
+                                  if anterior.get("corrigidoPelaCaixa") is True and not item.get("corrigidoPelaCaixa"):
+                                      item["dezenas"]=anterior["dezenas"]
+                                      item["corrigidoPelaCaixa"]=True
                               current.setdefault("resultados",{})[slug]=item
                       if current.get("resultados")==json.loads(pathlib.Path(name).read_text())["resultados"]:
                           continue
