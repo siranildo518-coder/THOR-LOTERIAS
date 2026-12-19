@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-19T00:53:56.049Z",
+  "atualizadoEm": "2026-12-19T02:22:07.486351+00:00",
   "fonte": "CAIXA e Matriz MacroDroid — resultados por modalidade",
   "resultados": {
     "megasena": {
@@ -71,26 +71,19 @@
       "fontePremio": "CAIXA API oficial"
     },
     "diadesorte": {
-      "concurso": 1375,
-      "data": "17/12/2026",
+      "concurso": 1376,
+      "data": "18/12/2026",
       "dezenas": [
+        1,
         4,
         7,
-        23,
+        13,
+        19,
         24,
-        26,
-        29,
-        31
+        29
       ],
       "mesSorte": "Abril",
-      "fonte": "API Loterias CAIXA (guto-alves)",
-      "dataColeta": "18/12/2026",
-      "fonteData": "InfoMoney",
-      "numeroConcursoProximo": 1376,
-      "dataProximoConcurso": "18/12/2026",
-      "valorEstimadoProximoConcurso": 450000,
-      "acumulado": true,
-      "fontePremio": "CAIXA API oficial"
+      "fonte": "API Loterias CAIXA (guto-alves)"
     },
     "lotomania": {
       "concurso": 3012,
