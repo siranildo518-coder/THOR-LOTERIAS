@@ -217,6 +217,31 @@ jobs:
                   }
               }
 
+              private boolean menuSomenteColar;
+
+              @Override public void onActionModeStarted(android.view.ActionMode mode) {
+                  super.onActionModeStarted(mode);
+                  if (!menuSomenteColar) return;
+                  android.view.Menu menu = mode.getMenu();
+                  if (menu == null) return;
+                  android.view.MenuItem paste = menu.findItem(android.R.id.paste);
+                  if (paste == null) {
+                      String label = getString(android.R.string.paste);
+                      for (int i = 0; i < menu.size(); i++) {
+                          android.view.MenuItem item = menu.getItem(i);
+                          if (label.contentEquals(item.getTitle() == null ? "" : item.getTitle())) {
+                              paste = item;
+                              break;
+                          }
+                      }
+                  }
+                  if (paste == null) return;
+                  for (int i = 0; i < menu.size(); i++) {
+                      android.view.MenuItem item = menu.getItem(i);
+                      if (item != paste) item.setVisible(false);
+                  }
+              }
+
               private void configurarColagem() {
                   if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return;
                   WebViewCompat.addWebMessageListener(webView, "ThorClipboardAndroid",
@@ -226,6 +251,15 @@ jobs:
                           if (!"https".equals(page.getScheme()) || !HOST.equals(page.getHost())
                                   || page.getPath() == null || !page.getPath().startsWith(ROOT)) return;
                           String action = message.getData();
+                          if ("menu-colagem-simples".equals(action) || "menu-colagem-padrao".equals(action)) {
+                              menuSomenteColar = "menu-colagem-simples".equals(action);
+                              if (android.os.Build.VERSION.SDK_INT >= 24) {
+                                  view.getSettings().setDisabledActionModeMenuItems(menuSomenteColar
+                                      ? WebSettings.MENU_ITEM_PROCESS_TEXT | WebSettings.MENU_ITEM_SHARE | WebSettings.MENU_ITEM_WEB_SEARCH
+                                      : WebSettings.MENU_ITEM_NONE);
+                              }
+                              return;
+                          }
                           if (!"colar-jogos".equals(action)) return;
                           try {
                               ClipboardManager manager = getSystemService(ClipboardManager.class);
