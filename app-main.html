@@ -370,7 +370,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v571-conferidor-abre-nos-salvos'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v572-abertura-conferidor-e-abas'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4648,7 +4648,7 @@ html body #overlayGeradorFiltro[data-thor-resultado-numero] #geradorFiltroUltimo
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V571 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V572 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -4837,7 +4837,7 @@ html body #overlayGeradorFiltro[data-thor-resultado-numero] #geradorFiltroUltimo
   if(pronta)mostrar();
   try{history.pushState({thorTabelasMovimentacoes:true},'',location.href)}catch(_){}
  }
- window.addEventListener('load',()=>thorPrepararTelaEmSegundoPlano(preparar,950),{once:true});
+ window.addEventListener('load',()=>thorPrepararTelaEmSegundoPlano(preparar,2500),{once:true});
  document.addEventListener('click',function(e){
   var botao=e.target.closest&&e.target.closest('#homeSideTabelas');
   if(!botao)return;
@@ -4929,7 +4929,7 @@ html body #overlayGeradorFiltro[data-thor-resultado-numero] #geradorFiltroUltimo
 <button type="button" class="home-feature-card" id="btnDesdobradorProHome" style="--fc:#087cff"><span class="hfc-icon">⚙</span><span><strong>Desdobrador Pro</strong></span></button>
 <button type="button" class="home-feature-card" id="btnLinhasColunasProHome" style="--fc:#16a085"><span class="hfc-icon">▦</span><span><strong>Linhas e Colunas Pro</strong></span></button>
 <button type="button" class="home-feature-card" id="btnFalhasIntervaloHome" style="--fc:#c48a24" onclick="thorAbrirFalhasIntervalo(event)" title="Abrir Falhas por Intervalo"><span class="hfc-icon">▥</span><span><strong>Falhas por Intervalo</strong></span></button>
-<button type="button" class="home-feature-card" id="btnConferidorAcertosHome" style="--fc:#c48a24;order:1"><span class="hfc-icon" aria-hidden="true">✓</span><span><strong>Conferidor de Acertos</strong><small>Confira os acertos dos jogos salvos</small></span></button>
+<button type="button" class="home-feature-card" id="btnConferidorAcertosHome" style="--fc:#c48a24;order:1"><span class="hfc-icon" aria-hidden="true">✓</span><span><strong>Conferidor de Jogos</strong><small>Confira o acerto dos seus jogos</small></span></button>
 </div>
   <div class="home-premium-card" id="homePremiumCardTendencia" style="cursor:pointer;">
     <span class="home-premium-tag">TENDÊNCIA</span>
@@ -17359,8 +17359,14 @@ function thorPrepararTelaEmSegundoPlano(preparar, atraso=600, limite){
   function agendar(){
     setTimeout(()=>{
       if(document.hidden||!document.querySelector('#overlayListaResultados.show'))return;
-      if('requestIdleCallback' in window)requestIdleCallback(preparar,limite?{timeout:limite}:undefined);
-      else preparar();
+      const executar=()=>{
+        const state=history.state;
+        if(document.hidden||!document.querySelector('#overlayListaResultados.show')||
+          state?.thorConferidorAcertos||state?.thorTelaSobreHome||state?.thorRastreadorIntegrado||state?.thorDesdobradorIntegrado)return;
+        preparar();
+      };
+      if('requestIdleCallback' in window)requestIdleCallback(executar,limite?{timeout:limite}:undefined);
+      else executar();
     },atraso);
   }
   if(document.readyState==='complete')agendar();
@@ -17427,7 +17433,7 @@ function thorPrepararTelaEmSegundoPlano(preparar, atraso=600, limite){
   document.addEventListener('pointerup',function(e){if(e.pointerType==='touch')acionar(e)},true);
   document.addEventListener('click',acionar,true);
   window.addEventListener('popstate',fechar);
-  thorPrepararTelaEmSegundoPlano(function(){preparar('./gerador.html?thor_force_update=570')});
+  thorPrepararTelaEmSegundoPlano(function(){preparar('./gerador.html?thor_force_update=570')},1500);
 })();
 </script>
 
@@ -18239,7 +18245,7 @@ renderAtraso = function(linhas, numeroUltimo, concursosAnalisados){
   // O retorno do Pro deve permanecer dentro do Rastreador de Tendência.
   if(aberta)mostrar()
  });
- thorPrepararTelaEmSegundoPlano(preparar,1200);
+ thorPrepararTelaEmSegundoPlano(preparar,3300);
 })();
 </script><script id="thorDesdobradorIntegradoV283">
 (function(){
@@ -18268,7 +18274,7 @@ renderAtraso = function(linhas, numeroUltimo, concursosAnalisados){
   fechar();
  },true);
  window.addEventListener('message',e=>{if(frame&&e.source===frame.contentWindow&&e.origin===location.origin&&e.data?.thorDesdobradorVoltar){let saved=false;try{const d=frame.contentDocument;saved=!!(d&&(d.body.classList.contains('savedView')||d.getElementById('savedGamesDialog')?.open));}catch(_){}if(!saved)fechar()}});
- thorPrepararTelaEmSegundoPlano(preparar,2000);
+ thorPrepararTelaEmSegundoPlano(preparar,4300);
 })();
 </script>
 
@@ -18309,23 +18315,41 @@ renderAtraso = function(linhas, numeroUltimo, concursosAnalisados){
 (function(){
  const card=document.getElementById('btnConferidorAcertosHome');
  if(!card)return;
- let screen;
- card.addEventListener('click',()=>{
-  if(history.state?.thorConferidorAcertos)return;
-  history.pushState({...history.state,thorConferidorAcertos:true},'');
-  if(!screen){
-   screen=document.createElement('section');
-   screen.id='thorConferidorAcertosTela';
-   screen.style.cssText='position:fixed;inset:0;z-index:2147483001;box-sizing:border-box;background:#eef2f8;padding:0;margin:0';
-   screen.setAttribute('aria-label','Conferidor de Acertos');
-   screen.innerHTML='<iframe title="Conferidor de Acertos" allow="clipboard-read; clipboard-write" src="./conferidor-de-acertos.html?thor_force_update=571" style="display:block!important;width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important"></iframe>';
-   document.body.appendChild(screen);
-  }
-  screen.hidden=false;
-  const conferidor=screen.querySelector('iframe').contentWindow;
+ let screen,frame,loading,ready=false;
+ function preparar(){
+  if(screen)return;
+  screen=document.createElement('section');
+  screen.id='thorConferidorAcertosTela';
+  screen.hidden=true;
+  screen.style.cssText='position:fixed;inset:0;z-index:2147483001;box-sizing:border-box;background:#eef2f8;padding:0;margin:0';
+  screen.setAttribute('aria-label','Conferidor de Acertos');
+  screen.innerHTML='<div role="status" style="position:absolute;inset:0;display:grid;place-items:center;color:#173353;font:600 15px system-ui">Abrindo Conferidor de Acertos…</div><iframe title="Conferidor de Acertos" allow="clipboard-read; clipboard-write" style="visibility:hidden;display:block!important;width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important"></iframe>';
+  frame=screen.querySelector('iframe');
+  loading=screen.querySelector('[role=status]');
+  thorQuandoTelaPronta(frame,()=>{
+   ready=true;
+   frame.style.visibility='visible';
+   loading.remove();
+   if(!screen.hidden)ativar();
+  });
+  frame.src='./conferidor-de-acertos.html?thor_force_update=572';
+  document.body.appendChild(screen);
+ }
+ function ativar(){
+  if(!ready)return;
+  const conferidor=frame.contentWindow;
   conferidor?.thorResetConferidorView?.();
   conferidor?.thorRefreshConferidorSaved?.();
+  conferidor?.thorConferidorAtualizarVisivel?.();
+ }
+ card.addEventListener('click',()=>{
+  if(history.state?.thorConferidorAcertos)return;
+  preparar();
+  history.pushState({...history.state,thorConferidorAcertos:true},'');
+  screen.hidden=false;
+  ativar();
  });
+ thorPrepararTelaEmSegundoPlano(preparar,400,1200);
  window.thorLerAreaConferidor=(source)=>{
   if(source!==screen?.querySelector('iframe').contentWindow||!history.state?.thorConferidorAcertos)
    return Promise.reject(Error('Tela do conferidor inativa'));
@@ -18371,6 +18395,7 @@ renderAtraso = function(linhas, numeroUltimo, concursosAnalisados){
   const conferidor=screen.querySelector('iframe').contentWindow;
   conferidor?.thorSetConferidorPanels?.(event.state?.thorConferidorPanels||[]);
   if(screen.hidden)conferidor?.thorResetConferidorView?.();
+  else conferidor?.thorConferidorAtualizarVisivel?.();
   closingPanel=false;
  });
 })();
