@@ -398,6 +398,49 @@ let savedSelectionMode=false;const selectedSavedSetIds=new Set();
 function legacySavedSets(){try{const x=JSON.parse(localStorage.getItem(SAVED_SETS_KEY)||'[]');return Array.isArray(x)?x:[]}catch{return[]}}
 let savedCache=legacySavedSets(), savedDB=null, savedBusy=false;
 function readSavedSets(){return JSON.parse(JSON.stringify(savedCache))}
+const legacyHomeMigration='thor-conferidor-meus-jogos-v1';
+function importarJogosDaHome(items){
+ let groups;
+ try{groups=JSON.parse(localStorage.getItem('thor_grupos_salvos_v1')||localStorage.getItem('thor_meus_jogos')||'[]');}
+ catch(_){return items;}
+ if(!Array.isArray(groups))return items;
+ const signature=(name,date,games)=>JSON.stringify([name,date,games.map(row=>row.map(n=>Number(n)===100?0:Number(n)))]);
+ const known=new Set(items.map(item=>signature(item.name,item.savedAt,(item.games||[]).map(game=>game.nums||[]))));
+ const namedModes={lf:'lf',ms:'mega',qn:'quina',lm:'lotomania',dia:'dia',ds:'dupla',tm:'timemania',s7:'super',lotofacil:'lf',megasena:'mega',quina:'quina',lotomania:'lotomania',diadesorte:'dia',duplasena:'dupla',timemania:'timemania',supersete:'super'};
+ const normalize=value=>String(value||'').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const added=[];
+ groups.forEach((group,index)=>{
+  if(!Array.isArray(group?.jogos))return;
+  const rows=group.jogos.map(row=>Array.isArray(row)?row:row?.j||row?.numeros||row?.dezenas)
+   .filter(row=>Array.isArray(row)&&row.length&&row.every(n=>Number.isInteger(Number(n))&&Number(n)>=0&&Number(n)<=100))
+   .map(row=>row.map(Number));
+  if(!rows.length)return;
+  const name=group.nome||'Jogos salvos';
+  const savedAt=group.data||group.savedAt||'';
+  const key=signature(name,savedAt,rows);
+  if(known.has(key))return;
+  let mode=namedModes[normalize(group.gameCode||group.loteria)];
+  if(!mode){
+   const label=normalize(name);
+   mode=Object.entries(namedModes).find(([term])=>term.length>3&&label.includes(term))?.[1];
+  }
+  if(!mode){
+   const size=rows[0].length;
+   const max=rows.reduce((largest,row)=>Math.max(largest,...row),0);
+   if(size>=50||max>80)mode='lotomania';
+   else if(size===7&&max<=9)mode='super';
+   else if(size>=15&&max<=25)mode='lf';
+   else if(size===5||max>60&&size<10)mode='quina';
+   else if(size===7&&max<=31)mode='dia';
+   else if(max>60||size===10)mode='timemania';
+   else mode=size===6||max>25?'mega':'lf';
+  }
+  known.add(key);
+  added.push({id:'home-v1-'+index+'-'+savedAt,name,mode,savedAt,source:'combinacoes',
+   games:rows.map(row=>({selected:mode,nums:row.map(n=>mode==='lotomania'&&n===100?0:n)}))});
+ });
+ return [...items,...added].sort((a,b)=>String(b.savedAt||'').localeCompare(String(a.savedAt||'')));
+}
 function readSavedDatabase(initialize=false){
  return new Promise((resolve,reject)=>{
   const tx=savedDB.transaction('sets',initialize?'readwrite':'readonly');
@@ -406,13 +449,31 @@ function readSavedDatabase(initialize=false){
   let items;
   req.onsuccess=()=>{
    items=Array.isArray(req.result)?req.result:legacySavedSets();
-   if(initialize&&!Array.isArray(req.result))store.put(items,'all');
+   if(!initialize)return;
+   const imported=store.get(legacyHomeMigration);
+   imported.onsuccess=()=>{
+    if(!imported.result){
+     items=importarJogosDaHome(items);
+     store.put(true,legacyHomeMigration);
+    }
+    store.put(items,'all');
+   };
   };
   tx.oncomplete=()=>resolve(items);
   tx.onabort=()=>reject(tx.error||new Error('Armazenamento indisponível'));
  });
 }
-const savedReady=(async()=>{try{savedDB=await new Promise((resolve,reject)=>{const req=indexedDB.open('thor_jogos_mobile_v2',1);req.onupgradeneeded=()=>req.result.createObjectStore('sets');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error('Banco bloqueado'));});savedCache=await readSavedDatabase(true);try{localStorage.removeItem(SAVED_SETS_KEY)}catch{} }catch(e){savedDB=null;console.warn(e)}renderSavedSets();})();
+const savedReady=(async()=>{try{savedDB=await new Promise((resolve,reject)=>{const req=indexedDB.open('thor_jogos_mobile_v2',1);req.onupgradeneeded=()=>req.result.createObjectStore('sets');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error('Banco bloqueado'));});savedCache=await readSavedDatabase(true);try{localStorage.removeItem(SAVED_SETS_KEY)}catch{} }catch(e){
+ savedDB=null;
+ try{
+  if(!localStorage.getItem(legacyHomeMigration)){
+   savedCache=importarJogosDaHome(savedCache);
+   localStorage.setItem(SAVED_SETS_KEY,JSON.stringify(savedCache));
+   localStorage.setItem(legacyHomeMigration,'1');
+  }
+ }catch(_){}
+ console.warn(e);
+ }renderSavedSets();})();
 window.thorRefreshConferidorSaved=async()=>{
  await savedReady;
  try{
@@ -476,7 +537,7 @@ function updateSavedManageButton(total){
   const savedOpen=!document.getElementById('savedSets').hidden;
   button.disabled=savedOpen?total===0:!games.length;
   const check=document.querySelector('.saved-banner button:nth-child(4)');
-  check.disabled=document.getElementById('mode').value==='dupla'||!games.length;button.classList.toggle('is-delete',savedSelectionMode);
+  check.disabled=savedOpen||document.getElementById('mode').value==='dupla'||!games.length;button.classList.toggle('is-delete',savedSelectionMode);
   button.querySelector("span").textContent=!savedSelectionMode?'Limpar':selectedSavedSetIds.size?'Excluir ('+selectedSavedSetIds.size+')':'Excluir';
 }
 function renderSavedSets(){
@@ -744,7 +805,7 @@ function syncDuplaPicker(){
  if(duplaPickerOpen){const menu=document.createElement('div');menu.className='dupla-local-menu';for(const i of [1,2]){const b=document.createElement('button');b.type='button';b.textContent=i+'º sorteio';b.setAttribute('aria-pressed',String(duplaDrawChoice===i));b.onclick=()=>{if(!games.length){noGamesToast();return;}duplaDrawChoice=i;duplaPickerOpen=false;savedAutoCheck=false;checkedGamesKey=gameCheckKey();syncDuplaPicker();renderGames()};menu.append(b)}host.append(menu)}
 }
 function renderGames(){
- const checkBtn=document.querySelector('.saved-banner button:nth-child(4)');if(checkBtn)checkBtn.setAttribute('aria-pressed',String(document.getElementById('mode').value!=='dupla' && checkedGamesKey===gameCheckKey()));
+ const checkBtn=document.querySelector('.saved-banner button:nth-child(4)');if(checkBtn)checkBtn.setAttribute('aria-pressed',String(document.getElementById('savedSets').hidden&&document.getElementById('mode').value!=='dupla'&&checkedGamesKey===gameCheckKey()));
   const mode=document.getElementById('mode').value,lines=document.getElementById('input').value.split(/\r?\n/);games=[];let errors=[];duplicateGameWarnings=[];const seen=new Map();
   const combinationLot=loadedSavedSetId&&savedCache.some(item=>item.id===loadedSavedSetId&&item.mode===mode&&item.source==='combinacoes');
   lines.forEach((line,i)=>{
@@ -766,7 +827,7 @@ function renderGames(){
     seen.set(signature,i+1);
     games.push({nums,selected});
   });
-  if(checkBtn)checkBtn.disabled=mode==='dupla'||!games.length;
+  if(checkBtn)checkBtn.disabled=!document.getElementById('savedSets').hidden||mode==='dupla'||!games.length;
   const sizes=[...new Set(games.map(g=>g.nums.length))].sort((a,b)=>a-b);
   document.getElementById('stats').textContent=games.length?(games.length+' jogos de '+(sizes.length===1?sizes[0]:sizes.join('/'))+' dezenas'):'0 jogos';
   document.getElementById('errors').textContent='';
@@ -1077,7 +1138,7 @@ section.card:has(#official)> #official{margin-top:0!important}
  }
  renderSavedSets();
 }
-function checkSavedGames(){if(document.getElementById('mode').value==='dupla'){return;}if(!games.length){noGamesToast();return}if(!officialResult||officialResult.mode!==document.getElementById('mode').value){alert('Resultado ainda indisponível.');return}savedAutoCheck=false;checkedGamesKey=gameCheckKey();renderGames()}document.getElementById('savedSets').hidden=false;</script><style>#workspace .saved-banner{align-items:stretch!important;overflow:visible!important;height:auto!important;min-height:0!important}#workspace .saved-banner button{inset:auto!important;transform:none!important;align-self:stretch!important;display:flex!important;align-items:center!important;justify-content:center!important;height:36px!important;min-height:36px!important;max-height:36px!important;padding:2px 1px!important;font-size:clamp(8px,2.35vw,12px)!important;line-height:1.05!important;box-sizing:border-box!important}#workspace .saved-banner button:nth-child(3){background:linear-gradient(#a65dc0,#52116e)!important}#workspace .saved-banner button:nth-child(4){background:linear-gradient(#46a965,#176b35)!important}#workspace .saved-banner button:nth-child(5){background:linear-gradient(#e65c5c,#a11b1b)!important}</style><style id="final-fixed-actions">
+function checkSavedGames(){if(!document.getElementById('savedSets').hidden||document.getElementById('mode').value==='dupla'){return;}if(!games.length){noGamesToast();return}if(!officialResult||officialResult.mode!==document.getElementById('mode').value){alert('Resultado ainda indisponível.');return}savedAutoCheck=false;checkedGamesKey=gameCheckKey();renderGames()}document.getElementById('savedSets').hidden=false;</script><style>#workspace .saved-banner{align-items:stretch!important;overflow:visible!important;height:auto!important;min-height:0!important}#workspace .saved-banner button{inset:auto!important;transform:none!important;align-self:stretch!important;display:flex!important;align-items:center!important;justify-content:center!important;height:36px!important;min-height:36px!important;max-height:36px!important;padding:2px 1px!important;font-size:clamp(8px,2.35vw,12px)!important;line-height:1.05!important;box-sizing:border-box!important}#workspace .saved-banner button:nth-child(3){background:linear-gradient(#a65dc0,#52116e)!important}#workspace .saved-banner button:nth-child(4){background:linear-gradient(#46a965,#176b35)!important}#workspace .saved-banner button:nth-child(5){background:linear-gradient(#e65c5c,#a11b1b)!important}</style><style id="final-fixed-actions">
 #workspace .saved-card{padding:5px!important;}
 #workspace .saved-card::before,#workspace .saved-card::after{display:none!important;}
 #workspace .saved-banner{border:0!important;outline:0!important;padding:0!important;margin:0 0 8px!important;gap:3px!important;border-radius:0!important;}

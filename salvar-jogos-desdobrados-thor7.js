@@ -10,7 +10,7 @@
 })();
 // THOR 7 V100 - pede nome do grupo antes de salvar e abre Jogos Salvos.
 (function(){'use strict';
-function abrirSalvos(){var b=document.getElementById('thorJogosSalvosHome');if(b){b.click();return}var t=document.getElementById('thorJogosSalvosTelaIndependente');if(t)t.style.display='block'}
+function abrirSalvos(){document.getElementById('btnConferidorAcertosHome')?.click()}
 function pedirNome(cb){var fundo=document.createElement('div');fundo.id='thorNomeJogoModal';fundo.style.cssText='position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px';fundo.innerHTML='<div style="width:min(340px,92vw);background:#fff;border:3px solid #eda72a;border-radius:16px;padding:15px;font-family:Arial;color:#13283c"><div style="font-size:17px;font-weight:900;text-align:center;margin-bottom:10px">Nome do jogo</div><input id="thorNomeJogoInput" maxlength="40" placeholder="Ex.: Quarta-feira" style="box-sizing:border-box;width:100%;height:38px;border:1.5px solid #8295a7;border-radius:9px;padding:0 10px;font-size:15px;outline:none"><div style="display:flex;gap:8px;margin-top:12px"><button id="thorNomeCancelar" style="flex:1;height:34px;border:0;border-radius:9px;background:#dfe5ea;font-weight:800;color:#34495b">Cancelar</button><button id="thorNomeSalvar" style="flex:1;height:34px;border:2px solid #e7ad29;border-radius:9px;background:linear-gradient(#20c866,#078f3b);color:#fff;font-weight:900">Salvar</button></div></div>';document.body.appendChild(fundo);var inp=document.getElementById('thorNomeJogoInput');setTimeout(function(){inp.focus()},80);document.getElementById('thorNomeCancelar').onclick=function(){fundo.remove()};document.getElementById('thorNomeSalvar').onclick=function(){var nome=inp.value.trim();if(!nome){inp.style.borderColor='#e32636';return}fundo.remove();cb(nome)};inp.onkeydown=function(e){if(e.key==='Enter')document.getElementById('thorNomeSalvar').click()}}
 function instalar(){if(document.getElementById('thorSalvarJogosCompacto'))return true;var label=document.getElementById('gamesCountLabel2');if(!label)return false;var faixa=label.parentElement;if(!faixa||!faixa.parentElement)return false;var btn=document.createElement('button');btn.id='thorSalvarJogosCompacto';btn.type='button';btn.innerHTML='▣ &nbsp; SALVAR JOGOS';btn.style.cssText='display:block;width:calc(100% - 28px);height:32px;margin:0 auto 12px;padding:0 10px;border:2px solid #f1b82d;border-radius:10px;background:linear-gradient(180deg,#22c85b,#07923b);color:#fff;font-weight:900;font-size:12px;line-height:28px;text-align:center;box-shadow:0 3px 0 #066a2e;cursor:pointer;';faixa.insertAdjacentElement('afterend',btn);btn.onclick=function(){if(btn.disabled)return;var jogos=(typeof lastGames!=='undefined'&&Array.isArray(lastGames))?lastGames:[];if(!jogos.length){btn.textContent='NENHUM JOGO PARA SALVAR';setTimeout(function(){btn.innerHTML='▣ &nbsp; SALVAR JOGOS'},1300);return}const loteria=lastGamesLottery||combinacoesGameAtual;
  const rows=jogos.map(j=>j.slice());
@@ -30,7 +30,7 @@ function instalar(){if(document.getElementById('thorSalvarJogosCompacto'))return
    let banco;
    try{banco=JSON.parse(localStorage.getItem(chave)||'[]');}catch(_){banco=[];}
    if(!Array.isArray(banco))banco=[];
-   banco.push({nome,data,jogos:rows});
+   banco.push({nome,data,loteria:loteria.altSlug,jogos:rows});
    localStorage.setItem(chave,JSON.stringify(banco));
    btn.textContent='✓ SALVO NO CONFERIDOR';
    setTimeout(abrirSalvos,180);

@@ -1,4 +1,4 @@
-// THOR_JOGOS_SALVOS_BUILD_538
+// THOR_JOGOS_SALVOS_BUILD_575
 (function(){
  // V143: acervos separados, sem vencimento por data ou limite de quantidade.
  try{
@@ -130,4 +130,5 @@ function mudarConcurso(delta){var n=resultadoAtual&&Number(resultadoAtual.numero
 function garantirBotaoCompartilhar(){var tela=document.getElementById('thorJogosSalvosTelaIndependente');if(!tela)return;var acoes=tela.querySelector('.js-actions');if(!acoes)return;var btn=document.getElementById('thorJsCompartilhar');if(!btn){btn=document.createElement('button');btn.id='thorJsCompartilhar';btn.className='js-action js-compartilhar';btn.textContent='↗ Compartilhar Jogos';acoes.insertAdjacentElement('afterend',btn);btn.style.cssText='display:block;width:calc(100% - 20px);margin:0 10px 12px;height:43px;border:2px solid #56f9a4;border-radius:12px;background:linear-gradient(#24e57c,#087b3b);color:#fff;font-weight:900;box-shadow:0 4px 0 #064b26'}btn.onclick=compartilharJogos;btn.style.display='block'}
 function abrir(){var t=montarTela();t.style.display='block';garantirBotaoCompartilhar();carregarResultado();render();if(!t.__hist){t.__hist=1;try{history.pushState({thorJogosSalvos:true},'')}catch(e){}}}
 window.addEventListener('popstate',function(){var t=document.getElementById('thorJogosSalvosTelaIndependente');if(t&&t.style.display==='block')voltarInicio()});
-function add(){var g=document.getElementById('homeFeatureGrid');if(!g)return false;var a=document.getElementById('thorJogosSalvosHome');if(a)a.remove();var x=document.createElement('button');x.className='home-feature-card';x.id='thorJogosSalvosHome';x.style.setProperty('--fc','#00a66a');x.innerHTML='<span class="hfc-icon">★</span><span><strong>Jogos Salvos</strong><small>Acesse seus jogos salvos</small></span>';x.onclick=function(e){e.preventDefault();e.stopPropagation();abrir()};g.appendChild(x);return true}var n=0;function init(){if(!add()&&++n<60)setTimeout(init,200)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();})();
+document.getElementById('thorJogosSalvosHome')?.remove();
+})();

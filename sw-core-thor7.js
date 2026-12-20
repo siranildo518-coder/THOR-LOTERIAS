@@ -1,7 +1,7 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v574-combinacoes-no-conferidor';
-const HOME_BUILD='Versão V574 ·';
+const CACHE_NAME='thor-loterias-v575-conferidor-no-lugar-dos-salvos';
+const HOME_BUILD='Versão V575 ·';
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
 const TURBO_ATUALIZADO=new Set([
@@ -46,7 +46,7 @@ async function baixarPacote(){
         if(!(await response.clone().text()).includes(HOME_BUILD))throw new Error('Home ainda não publicada');
         await cache.put(HOME_CACHE_KEY,response.clone());
       }
-      if(file==='jogos-salvos-home-v538.js'&&!(await response.clone().text()).includes('THOR_JOGOS_SALVOS_BUILD_538')){
+      if(file==='jogos-salvos-home-v538.js'&&!(await response.clone().text()).includes('THOR_JOGOS_SALVOS_BUILD_575')){
         throw new Error('Jogos Salvos ainda não publicados');
       }
       if(file==='exportar-jogos-oficial-v539.js'&&!(await response.clone().text()).includes('THOR_FECHAMENTO_ACOES_BUILD_539')){
@@ -125,7 +125,7 @@ self.addEventListener('fetch',event=>{
       response||buscarESalvar(req,store,key)));
     return;
   }
-  if((file==='desdobrador-pro-v388.html'&&revisao==='550')||(file==='jogos-salvos-home-v538.js'&&revisao==='538')){
+  if((file==='desdobrador-pro-v388.html'&&revisao==='550')||(file==='jogos-salvos-home-v538.js'&&revisao==='575')){
     event.respondWith(Promise.all([cache,saved]).then(([store,response])=>
       response||buscarESalvar(req,store,key)));
     return;
