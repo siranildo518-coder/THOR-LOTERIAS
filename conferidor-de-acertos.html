@@ -2278,18 +2278,19 @@ html body #workspace .saved-grid .saved-load .savedset-info {flex:0 0 auto!impor
 <div id="pasteConfirmation" class="save-modal" role="dialog" aria-modal="true" aria-labelledby="pasteConfirmationTitle" hidden>
  <div class="save-dialog" tabindex="-1">
   <h3 id="pasteConfirmationTitle">Colar jogos</h3>
-  <textarea id="pasteConfirmationText" rows="3" aria-label="Jogos para colar" placeholder="Toque e segure aqui e escolha Colar"></textarea>
+  <textarea id="pasteConfirmationText" rows="1" aria-label="Jogos para colar" placeholder="Segure para colar"></textarea>
   <p id="pasteConfirmationHint" role="status" hidden>Cole os jogos no campo antes de tocar em OK.</p>
   <div class="actions">
-   <button type="button" onclick="closePasteConfirmation()">Cancelar</button>
    <button type="button" data-paste-ok onclick="confirmPasteFromClipboard()">OK</button>
   </div>
  </div>
 </div>
 <style>
 #pasteConfirmation {display:block;background:#101a2538;backdrop-filter:none}
-#pasteConfirmation .save-dialog {position:absolute;width:min(270px,calc(100% - 12px));padding:12px;box-sizing:border-box}
-#pasteConfirmationText {box-sizing:border-box;width:100%;height:4.5em;min-height:0!important;resize:vertical;font-size:16px}
+html[data-thor-theme] body #topGameMenu:not([hidden]) {width:43px!important;min-width:0!important;padding:0!important;border:0!important;border-radius:50%!important}
+html[data-thor-theme] body #topGameMenu button {width:43px!important;height:43px!important;min-height:0!important;border-radius:50%!important;padding:0!important;font-size:11px!important}
+#pasteConfirmation .save-dialog {position:absolute;width:min(190px,calc(100% - 12px));padding:8px;box-sizing:border-box}
+#pasteConfirmation textarea#pasteConfirmationText {box-sizing:border-box;width:100%;height:34px!important;min-height:0!important;resize:none;padding:6px!important;font-size:16px!important}
 #pasteConfirmationHint {font-size:12px;margin:4px 0}
 @media(max-width:767px) {
  html[data-thor-theme].thor-conferidor-integrado body > header.top.novo-topo {
@@ -2297,14 +2298,21 @@ html body #workspace .saved-grid .saved-load .savedset-info {flex:0 0 auto!impor
   background:var(--navy,#101a25)!important;
  }
 }
-#pasteConfirmation h3 {margin:0 0 10px}
+#pasteConfirmation h3 {margin:0 0 5px;font-size:13px}
 #pasteConfirmation .actions {display:flex;justify-content:flex-end;gap:7px}
-#pasteConfirmation .actions button {min-height:32px;padding:5px 12px!important}
+#pasteConfirmation .actions button {min-height:26px!important;padding:3px 10px!important}
 </style>
 <script>
 (()=>{
  const ids=['savedSets','clipboardAlternative','saveModal','pasteConfirmation','topGameMenu','mobileThemeMenu','prizeFilterMenu'];
  const toggles={topGameMenu:'#topPlus',mobileThemeMenu:'.mobileThemeToggle',prizeFilterMenu:'#prizeFilterToggle'};
+ const confirmation=document.getElementById('pasteConfirmation');
+ confirmation.addEventListener('click',event=>{if(event.target===confirmation)closePasteConfirmation();});
+ confirmation.addEventListener('keydown',event=>{if(event.key==='Escape')closePasteConfirmation();});
+ new MutationObserver(()=>{
+  const bridge=window.ThorClipboardAndroid||(parent!==window?parent.ThorClipboardAndroid:null);
+  bridge?.postMessage(confirmation.hidden?'menu-colagem-padrao':'menu-colagem-simples');
+ }).observe(confirmation,{attributes:true,attributeFilter:['hidden']});
  if(parent===window)return;
  document.documentElement.classList.add('thor-conferidor-integrado');
  const observer=new MutationObserver(()=>{

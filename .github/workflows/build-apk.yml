@@ -224,8 +224,17 @@ jobs:
                       (view, message, origin, isMainFrame, reply) -> {
                           Uri page = Uri.parse(view.getUrl() == null ? "" : view.getUrl());
                           if (!"https".equals(page.getScheme()) || !HOST.equals(page.getHost())
-                                  || page.getPath() == null || !page.getPath().startsWith(ROOT)
-                                  || !"colar-jogos".equals(message.getData())) return;
+                                  || page.getPath() == null || !page.getPath().startsWith(ROOT)) return;
+                          String action = message.getData();
+                          if ("menu-colagem-simples".equals(action) || "menu-colagem-padrao".equals(action)) {
+                              if (android.os.Build.VERSION.SDK_INT >= 24) {
+                                  view.getSettings().setDisabledActionModeMenuItems("menu-colagem-simples".equals(action)
+                                      ? WebSettings.MENU_ITEM_PROCESS_TEXT | WebSettings.MENU_ITEM_SHARE | WebSettings.MENU_ITEM_WEB_SEARCH
+                                      : WebSettings.MENU_ITEM_NONE);
+                              }
+                              return;
+                          }
+                          if (!"colar-jogos".equals(action)) return;
                           try {
                               ClipboardManager manager = getSystemService(ClipboardManager.class);
                               ClipData clip = manager == null ? null : manager.getPrimaryClip();
