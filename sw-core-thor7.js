@@ -1,7 +1,7 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v576-temas-premium-falhas-pro';
-const HOME_BUILD='Versão V576 ·';
+const CACHE_NAME='thor-loterias-v577-falhas-premium-contornos';
+const HOME_BUILD='Versão V577 ·';
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
 const TURBO_ATUALIZADO=new Set([
@@ -52,7 +52,7 @@ async function baixarPacote(){
       if(file==='exportar-jogos-oficial-v539.js'&&!(await response.clone().text()).includes('THOR_FECHAMENTO_ACOES_BUILD_539')){
         throw new Error('Fechamento personalizado ainda não publicado');
       }
-      const falhasBuild=file==='turbo-falhas-pro.html'?'530':file==='falhas-pro.html'?'576':null;
+      const falhasBuild=file==='turbo-falhas-pro.html'?'530':file==='falhas-pro.html'?'577':null;
       if(falhasBuild&&!(await response.clone().text()).includes('name="thor-falhas-build" content="'+falhasBuild+'"')){
         throw new Error('Falhas Pro ainda não publicada: '+file);
       }
