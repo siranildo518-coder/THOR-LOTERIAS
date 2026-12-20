@@ -573,11 +573,12 @@ function clipboardBlockedToast(error){
 function savePastedGames(){if(!games.length){noGamesToast();return}if(duplicateGameWarnings.length){notifyDuplicateGames();return}document.getElementById('saveName').value=titles[document.getElementById('mode').value]||'Meus jogos';confirmSaveCurrentGames()}
 function acceptClipboardGames(txt){
  savedAutoCheck=false;checkedGamesKey="";
- const input=document.getElementById('input'), previous=input.value;
+ const input=document.getElementById('input'), previous=input.value, previousSet=loadedSavedSetId;
  if(!String(txt||'').trim()){noGamesToast();return false}
+ loadedSavedSetId='';
  input.value=String(txt).replace(/\r\n?/g,'\n');renderGames();
- if(!games.length){input.value=previous;renderGames();noGamesToast();return false}
- if(duplicateGameWarnings.length){notifyDuplicateGames();input.value=previous;renderGames();return false}
+ if(!games.length){loadedSavedSetId=previousSet;input.value=previous;renderGames();noGamesToast();return false}
+ if(duplicateGameWarnings.length){notifyDuplicateGames();loadedSavedSetId=previousSet;input.value=previous;renderGames();return false}
  setPrizeFilter('all');
  loadedSavedSetId='';;savedSelectionMode=false;selectedSavedSetIds.clear();document.getElementById('savedSets').hidden=true;renderSavedSets();
  return true;
@@ -745,6 +746,7 @@ function syncDuplaPicker(){
 function renderGames(){
  const checkBtn=document.querySelector('.saved-banner button:nth-child(4)');if(checkBtn)checkBtn.setAttribute('aria-pressed',String(document.getElementById('mode').value!=='dupla' && checkedGamesKey===gameCheckKey()));
   const mode=document.getElementById('mode').value,lines=document.getElementById('input').value.split(/\r?\n/);games=[];let errors=[];duplicateGameWarnings=[];const seen=new Map();
+  const combinationLot=loadedSavedSetId&&savedCache.some(item=>item.id===loadedSavedSetId&&item.mode===mode&&item.source==='combinacoes');
   lines.forEach((line,i)=>{
     if(!line.trim())return;
     let nums=mode==='lf'?parseLFLine(line):parseLine(line);if(!nums.length){errors.push('Linha '+(i+1)+': nenhuma dezena encontrada.');return}
@@ -753,11 +755,11 @@ function renderGames(){
     const [min,max]=configs[selected];
     if(nums.some(n=>n<min||n>max)){errors.push('Linha '+(i+1)+': dezena fora do intervalo '+String(min).padStart(2,'0')+'–'+max+'.');return}
     if(selected!=='super'&&new Set(nums).size!==nums.length){errors.push('Linha '+(i+1)+': dezenas repetidas.');return}
-    if(selected==='lf' && (nums.length<15 || nums.length>25)){errors.push('Lotofácil: informe de 15 a 25 dezenas.');return}
-    if(selected==='lotomania' && nums.length<50){errors.push('ATENÇÃO! Linha '+(i+1)+': Lotomania exige no mínimo 50 dezenas. Jogo com '+nums.length+' dezenas rejeitado.');return}
+    if(!combinationLot&&selected==='lf' && (nums.length<15 || nums.length>25)){errors.push('Lotofácil: informe de 15 a 25 dezenas.');return}
+    if(!combinationLot&&selected==='lotomania' && nums.length<50){errors.push('ATENÇÃO! Linha '+(i+1)+': Lotomania exige no mínimo 50 dezenas. Jogo com '+nums.length+' dezenas rejeitado.');return}
     if(selected==='lotomania'){nums=nums.filter(n=>n!==0).sort((a,b)=>a-b);if(parseLine(line).includes(0))nums.push(0)}
     const signature=gameSignature(nums,selected);
-    if(seen.has(signature)){
+    if(!combinationLot&&seen.has(signature)){
       const warning='Jogo da linha '+(i+1)+' repetido (igual à linha '+seen.get(signature)+').';
       errors.push('ATENÇÃO, JOGO REPETIDO! '+warning);duplicateGameWarnings.push(warning);return;
     }

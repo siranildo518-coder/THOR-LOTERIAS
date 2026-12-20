@@ -370,7 +370,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v573-reinicia-conferencia'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v574-combinacoes-no-conferidor'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4648,7 +4648,7 @@ html body #overlayGeradorFiltro[data-thor-resultado-numero] #geradorFiltroUltimo
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V573 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V574 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -6046,6 +6046,7 @@ let targetCount = 0;
 let gameSize = 15;
 let guaranteeLevel = 14;
 let lastGames = []; // for download
+let lastGamesLottery;
 let confResult = new Set(); // dezenas sorteadas marcadas no conferidor (reflete a aba ativa: Sortear ou Manual)
 let confResultSorteio = new Set(); // resultado guardado só da aba Sortear
 let confResultSorteio2 = new Set(); // resultado guardado só da 2ª aba Sortear
@@ -14096,6 +14097,7 @@ function statsForGame(g){
 
 function showResultsScreen(summaryHtml, games, skipHistorico){
   lastGames = games;
+  lastGamesLottery = combinacoesGameAtual;
   document.getElementById('summaryBox2').innerHTML = summaryHtml;
   const countLbl = document.getElementById('gamesCountLabel');
   const countLbl2 = document.getElementById('gamesCountLabel2');
@@ -17428,12 +17430,12 @@ function thorPrepararTelaEmSegundoPlano(preparar, atraso=600, limite){
     if(e.type==='click'&&Date.now()-ultimoToque<650){e.preventDefault();e.stopImmediatePropagation();return}
     if(e.type==='pointerup'&&e.pointerType==='touch')ultimoToque=Date.now();
     e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-    abrir(b.id==='btnFalhasProHome'?'./falhas-pro.html?thor_force_update=530':'./gerador.html?thor_force_update=570');
+    abrir(b.id==='btnFalhasProHome'?'./falhas-pro.html?thor_force_update=530':'./gerador.html?thor_force_update=574');
   }
   document.addEventListener('pointerup',function(e){if(e.pointerType==='touch')acionar(e)},true);
   document.addEventListener('click',acionar,true);
   window.addEventListener('popstate',fechar);
-  thorPrepararTelaEmSegundoPlano(function(){preparar('./gerador.html?thor_force_update=570')},1500);
+  thorPrepararTelaEmSegundoPlano(function(){preparar('./gerador.html?thor_force_update=574')},1500);
 })();
 </script>
 
@@ -18311,6 +18313,7 @@ renderAtraso = function(linhas, numeroUltimo, concursosAnalisados){
 </script>
 
 
+<script defer src="./salvar-lotes-conferidor.js?thor_force_update=574"></script>
 <script id="thorConferidorAcertosHome">
 (function(){
  const card=document.getElementById('btnConferidorAcertosHome');
@@ -18332,7 +18335,7 @@ renderAtraso = function(linhas, numeroUltimo, concursosAnalisados){
    loading.remove();
    if(!screen.hidden)ativar();
   });
-  frame.src='./conferidor-de-acertos.html?thor_force_update=573';
+  frame.src='./conferidor-de-acertos.html?thor_force_update=574';
   document.body.appendChild(screen);
  }
  function ativar(){
