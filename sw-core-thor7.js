@@ -1,7 +1,7 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v560-conferidor-colar-janela-principal';
-const HOME_BUILD='Versão V560 ·';
+const CACHE_NAME='thor-loterias-v561-conferidor-confirmar-colagem';
+const HOME_BUILD='Versão V561 ·';
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
 const TURBO_ATUALIZADO=new Set([
