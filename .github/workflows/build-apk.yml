@@ -244,8 +244,7 @@ jobs:
 
               private void configurarColagem() {
                   if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return;
-                  WebViewCompat.addWebMessageListener(webView, "ThorClipboardAndroid",
-                      java.util.Collections.singleton("https://" + HOST),
+                  WebViewCompat.WebMessageListener listener =
                       (view, message, origin, isMainFrame, reply) -> {
                           Uri page = Uri.parse(view.getUrl() == null ? "" : view.getUrl());
                           if (!"https".equals(page.getScheme()) || !HOST.equals(page.getHost())
@@ -274,7 +273,10 @@ jobs:
                           } catch (RuntimeException error) {
                               reply.postMessage("null");
                           }
-                      });
+                      };
+                  java.util.Set<String> origins = java.util.Collections.singleton("https://" + HOST);
+                  WebViewCompat.addWebMessageListener(webView, "ThorClipboardAndroid", origins, listener);
+                  WebViewCompat.addWebMessageListener(webView, "ThorPasteOnlyAndroid", origins, listener);
               }
 
               @Override public void onCreate(Bundle savedInstanceState) {

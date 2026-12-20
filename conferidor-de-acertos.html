@@ -571,7 +571,15 @@ function positionPasteConfirmation(){
 }
 function openPasteConfirmation(){
  const confirmation=document.getElementById('pasteConfirmation');
- document.getElementById('pasteConfirmationText').value='';
+ const field=document.getElementById('pasteConfirmationText');
+ const trigger=document.getElementById('pasteOnlyTrigger');
+ const nativeMenu=!!window.ThorPasteOnlyAndroid;
+ field.readOnly=nativeMenu;
+ field.tabIndex=nativeMenu?-1:0;
+ trigger.hidden=!nativeMenu;
+ document.getElementById('pasteOnlyAction').hidden=true;
+ trigger.textContent='Toque e segure para colar';
+ field.value='';
  document.getElementById('pasteConfirmationHint').hidden=true;
  confirmation.hidden=false;
  document.getElementById('topPlus').setAttribute('aria-expanded','true');
@@ -582,6 +590,33 @@ function closePasteConfirmation(){
  document.getElementById('pasteConfirmation').hidden=true;
  document.getElementById('topPlus').setAttribute('aria-expanded','false');
  document.getElementById('topPlus').focus({preventScroll:true});
+}
+function showPasteOnlyAction(){
+ document.getElementById('pasteOnlyAction').hidden=false;
+}
+async function pasteOnlyFromAndroid(button){
+ const field=document.getElementById('pasteConfirmationText');
+ const dialog=document.getElementById('pasteConfirmation');
+ const hint=document.getElementById('pasteConfirmationHint');
+ button.disabled=true;
+ hint.hidden=true;
+ try{
+  const text=await readAndroidClipboard(window.ThorPasteOnlyAndroid);
+  if(dialog.hidden)return;
+  if(!text.trim()){
+   hint.textContent='A área de transferência está vazia.';
+   hint.hidden=false;
+   return;
+  }
+  field.value=text;
+  document.getElementById('pasteOnlyTrigger').textContent='Texto colado';
+  button.hidden=true;
+  dialog.querySelector('[data-paste-ok]').focus({preventScroll:true});
+ }catch(_){
+  if(dialog.hidden)return;
+  hint.textContent='O Android não conseguiu ler o texto copiado.';
+  hint.hidden=false;
+ }finally{button.disabled=false;}
 }
 function confirmPasteFromClipboard(){
  const field=document.getElementById('pasteConfirmationText');
@@ -2280,6 +2315,8 @@ html body #workspace .saved-grid .saved-load .savedset-info {flex:0 0 auto!impor
   <h3 id="pasteConfirmationTitle">Colar jogos</h3>
   <div class="paste-field-wrap">
    <textarea id="pasteConfirmationText" rows="1" aria-label="Jogos para colar" placeholder="Toque e segure para colar"></textarea>
+   <button type="button" id="pasteOnlyTrigger" onclick="showPasteOnlyAction()" onpointerdown="showPasteOnlyAction()" oncontextmenu="event.preventDefault()" hidden>Toque e segure para colar</button>
+   <button type="button" id="pasteOnlyAction" onclick="pasteOnlyFromAndroid(this)" hidden>Colar</button>
   </div>
   <p id="pasteConfirmationHint" role="status" hidden>Cole os jogos no campo antes de tocar em OK.</p>
   <div class="actions">
@@ -2293,6 +2330,9 @@ html body #workspace .saved-grid .saved-load .savedset-info {flex:0 0 auto!impor
 #pasteConfirmation .save-dialog {position:absolute;width:min(190px,calc(100% - 12px));padding:8px;box-sizing:border-box;border-radius:8px!important}
 #pasteConfirmation textarea#pasteConfirmationText {box-sizing:border-box;width:100%;height:34px!important;min-height:0!important;resize:none;padding:6px!important;font-size:16px!important;border-radius:4px!important}
 #pasteConfirmation .paste-field-wrap {position:relative}
+#pasteOnlyTrigger[hidden],#pasteOnlyAction[hidden] {display:none!important}
+#pasteConfirmation #pasteOnlyTrigger:not([hidden]) {position:absolute;inset:0 0 auto;width:100%;height:34px!important;min-height:0!important;padding:4px!important;border-radius:4px!important;font-size:11px;user-select:none;-webkit-user-select:none}
+#pasteConfirmation #pasteOnlyAction:not([hidden]) {position:absolute;bottom:calc(100% + 4px);left:0;z-index:1;width:auto!important;min-height:30px!important;padding:4px 14px!important;border-radius:999px!important;background:#efedf5!important;color:#17151d!important;text-shadow:none!important}
 #pasteConfirmationHint {font-size:12px;margin:4px 0}
 @media(max-width:767px) {
  html[data-thor-theme].thor-conferidor-integrado body > header.top.novo-topo {
@@ -2312,6 +2352,7 @@ html body #workspace .saved-grid .saved-load .savedset-info {flex:0 0 auto!impor
  confirmation.addEventListener('click',event=>{if(event.target===confirmation)closePasteConfirmation();});
  confirmation.addEventListener('keydown',event=>{if(event.key==='Escape')closePasteConfirmation();});
  new MutationObserver(()=>{
+  if(window.ThorPasteOnlyAndroid)return;
   const bridge=window.ThorClipboardAndroid||(parent!==window?parent.ThorClipboardAndroid:null);
   bridge?.postMessage(confirmation.hidden?'menu-colagem-padrao':'menu-colagem-simples');
  }).observe(confirmation,{attributes:true,attributeFilter:['hidden']});
