@@ -398,9 +398,50 @@ let savedSelectionMode=false;const selectedSavedSetIds=new Set();
 function legacySavedSets(){try{const x=JSON.parse(localStorage.getItem(SAVED_SETS_KEY)||'[]');return Array.isArray(x)?x:[]}catch{return[]}}
 let savedCache=legacySavedSets(), savedDB=null, savedBusy=false;
 function readSavedSets(){return JSON.parse(JSON.stringify(savedCache))}
-function dbWrite(items){return new Promise((resolve,reject)=>{const tx=savedDB.transaction('sets','readwrite');tx.objectStore('sets').put(items,'all');tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||new Error('Armazenamento indisponível'));})}
-const savedReady=(async()=>{try{savedDB=await new Promise((resolve,reject)=>{const req=indexedDB.open('thor_jogos_mobile_v2',1);req.onupgradeneeded=()=>req.result.createObjectStore('sets');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error('Banco bloqueado'));});const stored=await new Promise((resolve,reject)=>{const req=savedDB.transaction('sets').objectStore('sets').get('all');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});if(Array.isArray(stored)){savedCache=stored}else{await dbWrite(savedCache)}try{localStorage.removeItem(SAVED_SETS_KEY)}catch{} }catch(e){savedDB=null;console.warn(e)}renderSavedSets();})();
-async function persistSavedSets(items){if(savedDB){await dbWrite(items)}else{localStorage.setItem(SAVED_SETS_KEY,JSON.stringify(items))}savedCache=items;}
+function readSavedDatabase(initialize=false){
+ return new Promise((resolve,reject)=>{
+  const tx=savedDB.transaction('sets',initialize?'readwrite':'readonly');
+  const store=tx.objectStore('sets');
+  const req=store.get('all');
+  let items;
+  req.onsuccess=()=>{
+   items=Array.isArray(req.result)?req.result:legacySavedSets();
+   if(initialize&&!Array.isArray(req.result))store.put(items,'all');
+  };
+  tx.oncomplete=()=>resolve(items);
+  tx.onabort=()=>reject(tx.error||new Error('Armazenamento indisponível'));
+ });
+}
+const savedReady=(async()=>{try{savedDB=await new Promise((resolve,reject)=>{const req=indexedDB.open('thor_jogos_mobile_v2',1);req.onupgradeneeded=()=>req.result.createObjectStore('sets');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error('Banco bloqueado'));});savedCache=await readSavedDatabase(true);try{localStorage.removeItem(SAVED_SETS_KEY)}catch{} }catch(e){savedDB=null;console.warn(e)}renderSavedSets();})();
+window.thorRefreshConferidorSaved=async()=>{
+ await savedReady;
+ try{
+  savedCache=savedDB?await readSavedDatabase():legacySavedSets();
+  renderSavedSets();
+ }catch(error){console.warn(error);}
+};
+async function persistSavedSets(items){
+ if(!savedDB){
+  localStorage.setItem(SAVED_SETS_KEY,JSON.stringify(items));
+  savedCache=items;
+  return;
+ }
+ const known=new Set(savedCache.map(item=>item.id));
+ const updated=new Set(items.map(item=>item.id));
+ savedCache=await new Promise((resolve,reject)=>{
+  const tx=savedDB.transaction('sets','readwrite');
+  const store=tx.objectStore('sets');
+  const request=store.get('all');
+  let merged;
+  request.onsuccess=()=>{
+   const current=Array.isArray(request.result)?request.result:[];
+   merged=[...current.filter(item=>!known.has(item.id)&&!updated.has(item.id)),...items];
+   store.put(merged,'all');
+  };
+  tx.oncomplete=()=>resolve(merged);
+  tx.onabort=()=>reject(tx.error||new Error('Armazenamento indisponível'));
+ });
+}
 
 function formatSavedDate(value){
   if(!value)return 'Data não disponível';
@@ -649,7 +690,7 @@ async function pasteAndMount(fromMenu=false){
  acceptClipboardGames(String(text));
 }
 
-const configs={lf:[1,25],mega:[1,60],quina:[1,80],lotomania:[0,99],dupla:[1,50],dia:[1,31],timemania:[1,80],super:[0,9]};let games=[];let officialResult=null;let lastMode='';const apiModes={lf:'lotofacil',mega:'megasena',quina:'quina',lotomania:'lotomania',dupla:'duplasena',dia:'diadesorte',timemania:'timemania',super:'supersete'};function parseLine(line){let s=line.trim().replace(/^\s*(?:jogo|aposta|palpite)\s*#?\s*\d+(?:\s*[:.)-]\s*|\s+)/i,'');return (s.match(/\d+/g)||[]).map(Number)}function gameSignature(nums,mode){return mode+':'+nums.map(Number).sort((a,b)=>a-b).join(',')}
+const configs={lf:[1,25],mega:[1,60],quina:[1,80],lotomania:[0,99],dupla:[1,50],dia:[1,31],timemania:[1,80],super:[0,9]};let games=[];let officialResult=null;let lastMode='';const apiModes={lf:'lotofacil',mega:'megasena',quina:'quina',lotomania:'lotomania',dupla:'duplasena',dia:'diadesorte',timemania:'timemania',super:'supersete'};function parseLine(line){let s=line.trim().replace(/^\s*(?:jogo|aposta|palpite)\s*#?\s*\d+(?:\s*[:.)-]\s*|\s+)/i,'');return (s.match(/\d+/g)||[]).map(Number)}function gameSignature(nums,mode){return mode+':'+(mode==='super'?nums.map(Number):nums.map(Number).sort((a,b)=>a-b)).join(',')}
 let duplicateGameWarnings=[];
 function notifyDuplicateGames(){if(duplicateGameWarnings.length)alert('⚠️ ATENÇÃO, JOGO REPETIDO!\n\n'+duplicateGameWarnings.slice(0,8).join('\n')+(duplicateGameWarnings.length>8?'\n...':''));}
 function parseLFLine(line){
@@ -710,7 +751,7 @@ function renderGames(){
     if(selected==='auto'){const max=Math.max(...nums);selected=nums.length>=40?'lotomania':nums.length>=15&&max<=25?'lf':nums.length===7&&max<=31?'dia':nums.length===5?'quina':'mega'}
     const [min,max]=configs[selected];
     if(nums.some(n=>n<min||n>max)){errors.push('Linha '+(i+1)+': dezena fora do intervalo '+String(min).padStart(2,'0')+'–'+max+'.');return}
-    if(new Set(nums).size!==nums.length){errors.push('Linha '+(i+1)+': dezenas repetidas.');return}
+    if(selected!=='super'&&new Set(nums).size!==nums.length){errors.push('Linha '+(i+1)+': dezenas repetidas.');return}
     if(selected==='lf' && (nums.length<15 || nums.length>25)){errors.push('Lotofácil: informe de 15 a 25 dezenas.');return}
     if(selected==='lotomania' && nums.length<50){errors.push('ATENÇÃO! Linha '+(i+1)+': Lotomania exige no mínimo 50 dezenas. Jogo com '+nums.length+' dezenas rejeitado.');return}
     if(selected==='lotomania'){nums=nums.filter(n=>n!==0).sort((a,b)=>a-b);if(parseLine(line).includes(0))nums.push(0)}
@@ -730,10 +771,10 @@ function renderGames(){
     const result=officialResult&&officialResult.mode===g.selected&&(savedAutoCheck||checkedGamesKey===gameCheckKey())&&(g.selected!=='dupla'||duplaDrawChoice!==0)?officialResult:null;
     let hits=0,firstHits=0,secondHits=0;
     const dual=g.selected==='dupla';
-    if(result){firstHits=g.nums.filter(n=>result.nums.includes(n)).length;secondHits=g.nums.filter(n=>(result.secondNums||[]).includes(n)).length;hits=dual&&duplaDrawChoice===1?firstHits:dual&&duplaDrawChoice===2?secondHits:Math.max(firstHits,secondHits)}
+    if(result){firstHits=g.nums.filter((n,i)=>g.selected==='super'?n===result.nums[i]:result.nums.includes(n)).length;secondHits=g.nums.filter(n=>(result.secondNums||[]).includes(n)).length;hits=dual&&duplaDrawChoice===1?firstHits:dual&&duplaDrawChoice===2?secondHits:Math.max(firstHits,secondHits)}
     const winner=!!result&&(g.selected==='lf'?hits>=14:hits===(prizeLimit[g.selected]||Infinity));
     const drawn=new Set(result?(dual&&duplaDrawChoice===1?result.nums:dual&&duplaDrawChoice===2?result.secondNums||[]:[...result.nums,...(result.secondNums||[])]):[]);
-    return '<div data-game-order="'+i+'" style="--score-strength:'+(result?Math.round((.08+.47*hits/(prizeLimit[g.selected]||15))*100):0)+'%" data-checked="'+(result?1:0)+'" data-mode="'+g.selected+'" data-hits="'+(result?hits:0)+'" class="game'+(winner?' game-winner':'')+(result&&g.selected==='lf'&&hits>=11&&hits<=13?' game-score-'+hits:'')+'"><div class="game-main"><div class="game-head"><b class="game-title">Jogo '+String(i+1)+'</b>'+'</div><div class="balls" style="--thor-cols:'+(g.selected==='lf'?Math.ceil(g.nums.length/2):Math.min(10,g.nums.length))+'">'+g.nums.map(n=>'<span class="ball '+(result&&drawn.has(n)?'hit':'')+'">'+String(n).padStart(2,'0')+'</span>').join('')+'</div></div><div class="game-side">'+(result?(dual&&!duplaDrawChoice?'<div class="dual-score"><small>1º sorteio</small><strong>'+firstHits+'</strong><small>2º sorteio</small><strong>'+secondHits+'</strong></div>':'<strong class="side-score" aria-label="'+hits+' acertos">'+hits+'</strong>'):'')+'</div></div>';
+    return '<div data-game-order="'+i+'" style="--score-strength:'+(result?Math.round((.08+.47*hits/(prizeLimit[g.selected]||15))*100):0)+'%" data-checked="'+(result?1:0)+'" data-mode="'+g.selected+'" data-hits="'+(result?hits:0)+'" class="game'+(winner?' game-winner':'')+(result&&g.selected==='lf'&&hits>=11&&hits<=13?' game-score-'+hits:'')+'"><div class="game-main"><div class="game-head"><b class="game-title">Jogo '+String(i+1)+'</b>'+'</div><div class="balls" style="--thor-cols:'+(g.selected==='lf'?Math.ceil(g.nums.length/2):Math.min(10,g.nums.length))+'">'+g.nums.map((n,i)=>'<span class="ball '+(result&&(g.selected==='super'?n===result.nums[i]:drawn.has(n))?'hit':'')+'">'+String(n).padStart(2,'0')+'</span>').join('')+'</div></div><div class="game-side">'+(result?(dual&&!duplaDrawChoice?'<div class="dual-score"><small>1º sorteio</small><strong>'+firstHits+'</strong><small>2º sorteio</small><strong>'+secondHits+'</strong></div>':'<strong class="side-score" aria-label="'+hits+' acertos">'+hits+'</strong>'):'')+'</div></div>';
   }).join(''):'<div class="empty">Nenhum jogo válido encontrado.</div>';
  applyPrizeFilter();
  updateSavedManageButton(savedCache.filter(x=>x.mode===mode).length);

@@ -1,7 +1,7 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v569-restaura-conferidor-v567';
-const HOME_BUILD='Versão V569 ·';
+const CACHE_NAME='thor-loterias-v570-escolha-salva-no-conferidor';
+const HOME_BUILD='Versão V570 ·';
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
 const TURBO_ATUALIZADO=new Set([
@@ -68,7 +68,7 @@ async function baixarPacote(){
       if(file==='turbo-desdobrador.html'&&!(await response.clone().text()).includes("const crNamedStorageKey='thor_turbo_desdobrador_pro_listas_nomeadas_v1'")){
         throw new Error('Armazenamento separado do Turbo ainda não publicado');
       }
-      if(file==='gerador.html'&&!(await response.clone().text()).includes('v511-limites-dezenas')){
+      if(file==='gerador.html'&&!(await response.clone().text()).includes('v570-salvar-no-conferidor')){
         throw new Error('Gerador atualizado ainda não publicado');
       }
       await cache.put(chaveCache(url),response);
@@ -119,7 +119,7 @@ self.addEventListener('fetch',event=>{
   const key=chaveCache(url);
   const saved=cache.then(store=>home?store.match(HOME_CACHE_KEY):store.match(key));
   const revisao=url.searchParams.get('thor_force_update');
-  if((TURBO_ATUALIZADO.has(file)&&revisao==='546')||(GERADOR_ATUALIZADO.has(file)&&revisao==='511')){
+  if((TURBO_ATUALIZADO.has(file)&&revisao==='546')||(GERADOR_ATUALIZADO.has(file)&&['511','570'].includes(revisao))){
     // Um worker antigo consulta a rede para esta URL. O worker atual já tem a cópia conferida.
     event.respondWith(Promise.all([cache,saved]).then(([store,response])=>
       response||buscarESalvar(req,store,key)));
