@@ -842,7 +842,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v552-conferidor-acertos'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v553-conferidor-tela-cheia'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -5651,7 +5651,7 @@ html body #overlayGeradorFiltro[data-thor-resultado-numero] #geradorFiltroUltimo
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V552 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V553 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -19302,22 +19302,37 @@ renderAtraso = function(linhas, numeroUltimo, concursosAnalisados){
  if(!card)return;
  let screen;
  card.addEventListener('click',()=>{
-  if(!screen){
-   screen=document.createElement('section');
-   screen.style.cssText='position:fixed;inset:0;z-index:2147483001;background:#eef2f6';
-   screen.setAttribute('aria-label','Conferidor de Acertos');
-   screen.innerHTML='<div style="display:flex;flex-direction:column;height:100%;height:100dvh;width:100%;max-width:640px;margin:auto"><button type="button" style="align-self:flex-start;margin:6px 8px;padding:8px 12px;border:1px solid #bac7d4;border-radius:8px;background:#fff;color:#142d49;font:600 14px system-ui">← Voltar</button><iframe title="Conferidor de Acertos" src="./conferidor-de-acertos.html?thor_force_update=552" style="flex:1;min-height:0;width:100%;border:0"></iframe></div>';
-   screen.querySelector('button').addEventListener('click',()=>history.back());
-   document.body.appendChild(screen);
-  }
   if(history.state?.thorConferidorAcertos)return;
   history.pushState({...history.state,thorConferidorAcertos:true},'');
+  if(!screen){
+   screen=document.createElement('section');
+   screen.style.cssText='position:fixed;inset:0;z-index:2147483001;background:#effbef;padding:0;margin:0';
+   screen.setAttribute('aria-label','Conferidor de Acertos');
+   screen.innerHTML='<iframe title="Conferidor de Acertos" src="./conferidor-de-acertos.html?thor_force_update=553" style="display:block!important;width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important"></iframe>';
+   document.body.appendChild(screen);
+  }
   screen.hidden=false;
-  screen.querySelector('button').focus({preventScroll:true});
  });
+ let closingPanel=false;
+ window.thorConferidorPanelsChanged=(source,visible)=>{
+  if(source!==screen?.querySelector('iframe').contentWindow||!history.state?.thorConferidorAcertos||closingPanel)return;
+  const current=history.state.thorConferidorPanels||[];
+  const next=current.filter(id=>visible.includes(id)).concat(visible.filter(id=>!current.includes(id)));
+  if(next.join()===current.join())return;
+  if(next.length<current.length&&next.every((id,i)=>id===current[i])){
+   closingPanel=true;
+   history.go(next.length-current.length);
+  }else{
+   const state={...history.state,thorConferidorPanels:next};
+   if(next.length>current.length)history.pushState(state,'');
+   else history.replaceState(state,'');
+  }
+ };
  window.addEventListener('popstate',event=>{
   if(!screen)return;
   screen.hidden=!event.state?.thorConferidorAcertos;
+  screen.querySelector('iframe').contentWindow?.thorSetConferidorPanels?.(event.state?.thorConferidorPanels||[]);
+  closingPanel=false;
  });
 })();
 </script>
