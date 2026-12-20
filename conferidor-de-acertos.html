@@ -538,20 +538,46 @@ function openPasteAlternative(){
  const d=document.getElementById('clipboardAlternative'), t=document.getElementById('clipboardText');
  t.value='';d.hidden=false;t.focus();
 }
+function showInlinePaste(){
+ let field=document.getElementById('inlineClipboardGames');
+ if(!field){
+  field=document.createElement('textarea');
+  field.id='inlineClipboardGames';
+  field.rows=2;
+  field.placeholder='Toque e segure aqui e escolha Colar';
+  field.setAttribute('aria-label','Colar jogos na lista');
+  document.querySelector('.saved-banner').after(field);
+  field.addEventListener('paste',event=>{
+   const text=event.clipboardData?.getData('text/plain');
+   if(!text)return;
+   event.preventDefault();
+   field.remove();
+   acceptClipboardGames(text);
+  });
+  field.addEventListener('keydown',event=>{if(event.key==='Escape')field.remove();});
+ }
+ field.focus({preventScroll:true});
+}
 async function pasteAndMount(fromMenu=false){
  let text;
  try{
   const bridge=window.TorClipboard||window.parent.TorClipboard;
-  text=typeof bridge?.readText==='function'?await bridge.readText():await navigator.clipboard.readText();
+  if(typeof bridge?.readText==='function')text=await bridge.readText();
+  else {
+   if(fromMenu){
+    const permission=await navigator.permissions?.query({name:'clipboard-read'});
+    if(permission?.state!=='granted')throw Error('Colagem pelo sistema');
+   }
+   text=await navigator.clipboard.readText();
+  }
  }catch(_){
-  if(fromMenu){toggleTopMenu(false);clipboardBlockedToast();}
+  if(fromMenu){toggleTopMenu(false);showInlinePaste();}
   else openPasteAlternative();
   return;
  }
  if(fromMenu)toggleTopMenu(false);
  acceptClipboardGames(String(text??''));
 }
-
 
 const configs={lf:[1,25],mega:[1,60],quina:[1,80],lotomania:[0,99],dupla:[1,50],dia:[1,31],timemania:[1,80],super:[0,9]};let games=[];let officialResult=null;let lastMode='';const apiModes={lf:'lotofacil',mega:'megasena',quina:'quina',lotomania:'lotomania',dupla:'duplasena',dia:'diadesorte',timemania:'timemania',super:'supersete'};function parseLine(line){let s=line.trim().replace(/^\s*(?:jogo|aposta|palpite)\s*#?\s*\d+(?:\s*[:.)-]\s*|\s+)/i,'');return (s.match(/\d+/g)||[]).map(Number)}function gameSignature(nums,mode){return mode+':'+nums.map(Number).sort((a,b)=>a-b).join(',')}
 let duplicateGameWarnings=[];
@@ -2207,8 +2233,14 @@ html body #workspace #official.resultbar .contest-nav .contest-control {height:3
 html body #workspace #official.resultbar .contest-nav .contest-arrow {width:34px!important;min-width:34px!important;min-height:0!important;height:100%!important}
 html body #workspace #official.resultbar .contest-nav .contest-refresh {width:28px!important;height:28px!important;min-height:0!important}
 html body #workspace #official.resultbar .contest-nav .contest-refresh svg {width:18px;height:18px}
-html body #workspace .saved-grid .saved-load {min-height:62px!important}
+html body #workspace .saved-grid .saved-load {min-height:52px!important}
 html body #workspace .saved-grid .savedset-name {font-size:12px!important}
+html body #workspace .saved-card .saved-banner > button#savedManageBtn {
+ box-sizing:border-box!important;height:34px!important;min-height:34px!important;max-height:34px!important;
+ padding:3px 1px!important;align-self:start!important;
+}
+html body #workspace .saved-grid .saved-load .savedset-info {flex:0 0 auto!important;min-height:29px!important;padding:2px!important}
+#inlineClipboardGames {display:block;box-sizing:border-box;width:100%;margin:6px 0;padding:7px;font-size:16px}
 </style>
 <script>
 (()=>{
