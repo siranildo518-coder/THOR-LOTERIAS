@@ -1,3 +1,3 @@
 // THOR V402 — cadastro: mostrar senha e copiar credenciais
-importScripts('./sw-core-thor7.js?v=thor-v555-conferidor-colar');
+importScripts('./sw-core-thor7.js?v=thor-v556-conferidor-colagem-direta');
 
