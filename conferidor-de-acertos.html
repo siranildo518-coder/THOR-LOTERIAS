@@ -538,40 +538,13 @@ function openPasteAlternative(){
  const d=document.getElementById('clipboardAlternative'), t=document.getElementById('clipboardText');
  t.value='';d.hidden=false;t.focus();
 }
-function showInlinePaste(){
- let field=document.getElementById('inlineClipboardGames');
- if(!field){
-  field=document.createElement('textarea');
-  field.id='inlineClipboardGames';
-  field.rows=2;
-  field.placeholder='Toque e segure aqui e escolha Colar';
-  field.setAttribute('aria-label','Colar jogos na lista');
-  document.querySelector('.saved-banner').after(field);
-  field.addEventListener('paste',event=>{
-   const text=event.clipboardData?.getData('text/plain');
-   if(!text)return;
-   event.preventDefault();
-   field.remove();
-   acceptClipboardGames(text);
-  });
-  field.addEventListener('keydown',event=>{if(event.key==='Escape')field.remove();});
- }
- field.focus({preventScroll:true});
-}
 async function pasteAndMount(fromMenu=false){
  let text;
  try{
   const bridge=window.TorClipboard||window.parent.TorClipboard;
-  if(typeof bridge?.readText==='function')text=await bridge.readText();
-  else {
-   if(fromMenu){
-    const permission=await navigator.permissions?.query({name:'clipboard-read'});
-    if(permission?.state!=='granted')throw Error('Colagem pelo sistema');
-   }
-   text=await navigator.clipboard.readText();
-  }
+  text=await (typeof bridge?.readText==='function'?bridge.readText():navigator.clipboard.readText());
  }catch(_){
-  if(fromMenu){toggleTopMenu(false);showInlinePaste();}
+  if(fromMenu){toggleTopMenu(false);clipboardBlockedToast();}
   else openPasteAlternative();
   return;
  }
@@ -2240,7 +2213,6 @@ html body #workspace .saved-card .saved-banner > button#savedManageBtn {
  padding:3px 1px!important;align-self:start!important;
 }
 html body #workspace .saved-grid .saved-load .savedset-info {flex:0 0 auto!important;min-height:29px!important;padding:2px!important}
-#inlineClipboardGames {display:block;box-sizing:border-box;width:100%;margin:6px 0;padding:7px;font-size:16px}
 </style>
 <script>
 (()=>{
