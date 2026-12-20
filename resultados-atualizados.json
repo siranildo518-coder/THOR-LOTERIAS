@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-19T02:22:07.486351+00:00",
+  "atualizadoEm": "2026-12-20T04:40:04.582590+00:00",
   "fonte": "CAIXA e Matriz MacroDroid — resultados por modalidade",
   "resultados": {
     "megasena": {
@@ -23,67 +23,52 @@
       "fontePremio": "CAIXA API oficial"
     },
     "lotofacil": {
-      "concurso": 3858,
+      "concurso": 3859,
       "dezenas": [
         2,
-        5,
+        3,
+        4,
         6,
-        9,
-        11,
-        12,
-        13,
-        16,
+        8,
+        10,
+        14,
         17,
         18,
+        19,
+        20,
         21,
         22,
         23,
-        24,
         25
       ],
       "fonte": "Matriz MacroDroid",
-      "data": "18/12/2026",
-      "fonteData": "UOL",
-      "dataColeta": "18/12/2026",
-      "numeroConcursoProximo": 3859,
-      "dataProximoConcurso": "19/12/2026",
-      "valorEstimadoProximoConcurso": 2000000,
-      "acumulado": false,
-      "fontePremio": "CAIXA API oficial"
+      "dataColeta": "19/12/2026"
     },
     "quina": {
-      "concurso": 7190,
+      "concurso": 7191,
       "dezenas": [
+        4,
         24,
-        38,
-        60,
-        65,
-        67
+        45,
+        54,
+        66
       ],
       "fonte": "Matriz MacroDroid",
-      "data": "18/12/2026",
-      "fonteData": "UOL",
-      "dataColeta": "18/12/2026",
-      "numeroConcursoProximo": 7191,
-      "dataProximoConcurso": "19/12/2026",
-      "valorEstimadoProximoConcurso": 1200000,
-      "acumulado": true,
-      "fontePremio": "CAIXA API oficial"
+      "dataColeta": "19/12/2026"
     },
     "diadesorte": {
-      "concurso": 1376,
-      "data": "18/12/2026",
+      "concurso": 1377,
       "dezenas": [
-        1,
-        4,
+        6,
         7,
-        13,
-        19,
-        24,
-        29
+        8,
+        11,
+        27,
+        30,
+        31
       ],
-      "mesSorte": "Abril",
-      "fonte": "API Loterias CAIXA (guto-alves)"
+      "fonte": "Matriz MacroDroid",
+      "dataColeta": "19/12/2026"
     },
     "lotomania": {
       "concurso": 3012,
