@@ -532,12 +532,13 @@ function savePastedGames(){if(!games.length){noGamesToast();return}if(duplicateG
 function acceptClipboardGames(txt){
  savedAutoCheck=false;checkedGamesKey="";
  const input=document.getElementById('input'), previous=input.value;
- if(!String(txt||'').trim()){noGamesToast();return}
+ if(!String(txt||'').trim()){noGamesToast();return false}
  input.value=String(txt).replace(/\r\n?/g,'\n');renderGames();
- if(!games.length){input.value=previous;renderGames();noGamesToast();return}
- if(duplicateGameWarnings.length){notifyDuplicateGames();input.value=previous;renderGames();return}
+ if(!games.length){input.value=previous;renderGames();noGamesToast();return false}
+ if(duplicateGameWarnings.length){notifyDuplicateGames();input.value=previous;renderGames();return false}
  setPrizeFilter('all');
  loadedSavedSetId='';try{localStorage.removeItem(LOADED_SET_KEY)}catch{};savedSelectionMode=false;selectedSavedSetIds.clear();document.getElementById('savedSets').hidden=true;renderSavedSets();
+ return true;
 }
 function openPasteAlternative(){
  const d=document.getElementById('clipboardAlternative'), t=document.getElementById('clipboardText');
@@ -561,20 +562,37 @@ function readAndroidClipboard(bridge){
  }).finally(()=>{bridge.onmessage=null;androidPaste=null;});
  return androidPaste;
 }
+function positionPasteConfirmation(){
+ const confirmation=document.getElementById('pasteConfirmation');
+ const panel=confirmation.querySelector('.save-dialog');
+ const anchor=document.getElementById('topPlus').getBoundingClientRect();
+ panel.style.top=Math.round(anchor.bottom+5)+'px';
+ panel.style.left=Math.round(Math.max(6,Math.min(innerWidth-panel.offsetWidth-6,anchor.right-panel.offsetWidth)))+'px';
+}
 function openPasteConfirmation(){
  toggleTopMenu(false);
  const confirmation=document.getElementById('pasteConfirmation');
+ document.getElementById('pasteConfirmationText').value='';
+ document.getElementById('pasteConfirmationHint').hidden=true;
  confirmation.hidden=false;
- confirmation.querySelector('[data-paste-ok]').focus({preventScroll:true});
+ positionPasteConfirmation();
+ confirmation.querySelector('.save-dialog').focus({preventScroll:true});
 }
 function closePasteConfirmation(){
  document.getElementById('pasteConfirmation').hidden=true;
+ document.getElementById('topPlus').focus({preventScroll:true});
 }
 function confirmPasteFromClipboard(){
- const pending=pasteAndMount(true);
- closePasteConfirmation();
- return pending;
+ const field=document.getElementById('pasteConfirmationText');
+ if(!field.value.trim()){
+  document.getElementById('pasteConfirmationHint').hidden=false;
+  return;
+ }
+ if(acceptClipboardGames(field.value))closePasteConfirmation();
 }
+window.addEventListener('resize',()=>{
+ if(!document.getElementById('pasteConfirmation').hidden)positionPasteConfirmation();
+});
 let pasteInProgress=false;
 async function pasteAndMount(fromMenu=false){
  if(pasteInProgress)return;
@@ -2258,8 +2276,10 @@ html body #workspace .saved-card .saved-banner > button#savedManageBtn {
 html body #workspace .saved-grid .saved-load .savedset-info {flex:0 0 auto!important;min-height:29px!important;padding:2px!important}
 </style>
 <div id="pasteConfirmation" class="save-modal" role="dialog" aria-modal="true" aria-labelledby="pasteConfirmationTitle" hidden>
- <div class="save-dialog">
-  <h3 id="pasteConfirmationTitle">Colar jogos?</h3>
+ <div class="save-dialog" tabindex="-1">
+  <h3 id="pasteConfirmationTitle">Colar jogos</h3>
+  <textarea id="pasteConfirmationText" rows="3" aria-label="Jogos para colar" placeholder="Toque e segure aqui e escolha Colar"></textarea>
+  <p id="pasteConfirmationHint" role="status" hidden>Cole os jogos no campo antes de tocar em OK.</p>
   <div class="actions">
    <button type="button" onclick="closePasteConfirmation()">Cancelar</button>
    <button type="button" data-paste-ok onclick="confirmPasteFromClipboard()">OK</button>
@@ -2267,7 +2287,16 @@ html body #workspace .saved-grid .saved-load .savedset-info {flex:0 0 auto!impor
  </div>
 </div>
 <style>
-#pasteConfirmation .save-dialog {width:min(250px,100%);padding:14px;box-sizing:border-box}
+#pasteConfirmation {display:block;background:#101a2538;backdrop-filter:none}
+#pasteConfirmation .save-dialog {position:absolute;width:min(270px,calc(100% - 12px));padding:12px;box-sizing:border-box}
+#pasteConfirmationText {box-sizing:border-box;width:100%;height:4.5em;min-height:0!important;resize:vertical;font-size:16px}
+#pasteConfirmationHint {font-size:12px;margin:4px 0}
+@media(max-width:767px) {
+ html[data-thor-theme].thor-conferidor-integrado body > header.top.novo-topo {
+  padding-top:29px!important;
+  background:var(--navy,#101a25)!important;
+ }
+}
 #pasteConfirmation h3 {margin:0 0 10px}
 #pasteConfirmation .actions {display:flex;justify-content:flex-end;gap:7px}
 #pasteConfirmation .actions button {min-height:32px;padding:5px 12px!important}
@@ -2277,6 +2306,7 @@ html body #workspace .saved-grid .saved-load .savedset-info {flex:0 0 auto!impor
  const ids=['savedSets','clipboardAlternative','saveModal','pasteConfirmation','topGameMenu','mobileThemeMenu','prizeFilterMenu'];
  const toggles={topGameMenu:'#topPlus',mobileThemeMenu:'.mobileThemeToggle',prizeFilterMenu:'#prizeFilterToggle'};
  if(parent===window)return;
+ document.documentElement.classList.add('thor-conferidor-integrado');
  const observer=new MutationObserver(()=>{
   parent.thorConferidorPanelsChanged?.(window,ids.filter(id=>!document.getElementById(id).hidden));
  });
