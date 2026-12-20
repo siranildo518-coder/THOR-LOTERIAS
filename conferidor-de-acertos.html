@@ -522,7 +522,12 @@ function toggleLoadSavedSet(id){
 async function deleteSavedSet(id){await savedReady;if(savedBusy)return;savedBusy=true;try{const items=readSavedSets().filter(x=>x.id!==id);if(id===loadedSavedSetId){loadedSavedSetId='';try{localStorage.removeItem(LOADED_SET_KEY)}catch{}}try{await persistSavedSets(items)}catch{}renderSavedSets()}finally{savedBusy=false}}
 function confirmPasteGames(){pasteAndMount()}
 let pasteToastTimer; function noGamesToast(){const codes={lf:'LF',mega:'MS',quina:'QN',lotomania:'LM',dia:'DS',dupla:'Dupla Sena',timemania:'Timemania',super:'Super Sete'};let t=document.getElementById('pasteToast');if(!t){t=document.createElement('div');t.id='pasteToast';t.setAttribute('role','status');document.body.append(t)}t.textContent='Nenhum jogo da '+(codes[document.getElementById('mode').value]||'loteria')+' foi encontrado';t.hidden=false;clearTimeout(pasteToastTimer);pasteToastTimer=setTimeout(()=>t.hidden=true,3500)}
-function clipboardBlockedToast(){noGamesToast();document.getElementById("pasteToast").textContent="Permita o acesso à área de transferência para colar os jogos."}
+function clipboardBlockedToast(error){
+ noGamesToast();
+ document.getElementById('pasteToast').textContent=error?.name==='NotAllowedError'||error?.name==='SecurityError'
+  ?'A tela do aplicativo bloqueou a leitura do texto copiado.'
+  :error?.message||'Não foi possível ler a área de transferência.';
+}
 function savePastedGames(){if(!games.length){noGamesToast();return}if(duplicateGameWarnings.length){notifyDuplicateGames();return}document.getElementById('saveName').value=titles[document.getElementById('mode').value]||'Meus jogos';confirmSaveCurrentGames()}
 function acceptClipboardGames(txt){
  savedAutoCheck=false;checkedGamesKey="";
@@ -556,19 +561,24 @@ function readAndroidClipboard(bridge){
  }).finally(()=>{bridge.onmessage=null;androidPaste=null;});
  return androidPaste;
 }
+let pasteInProgress=false;
 async function pasteAndMount(fromMenu=false){
+ if(pasteInProgress)return;
+ pasteInProgress=true;
  let text;
  try{
   const bridge=window.TorClipboard||window.parent.TorClipboard;
-  if(fromMenu&&window.ThorClipboardAndroid)text=await readAndroidClipboard(window.ThorClipboardAndroid);
+  if(fromMenu&&parent!==window&&typeof parent.thorLerAreaConferidor==='function')text=await parent.thorLerAreaConferidor(window);
+  else if(fromMenu&&window.ThorClipboardAndroid)text=await readAndroidClipboard(window.ThorClipboardAndroid);
   else text=await (typeof bridge?.readText==='function'?bridge.readText():navigator.clipboard.readText());
- }catch(_){
-  if(fromMenu){toggleTopMenu(false);clipboardBlockedToast();}
+ }catch(error){
+  if(fromMenu){toggleTopMenu(false);clipboardBlockedToast(error);}
   else openPasteAlternative();
   return;
- }
+ }finally{pasteInProgress=false;}
  if(fromMenu)toggleTopMenu(false);
- acceptClipboardGames(String(text??''));
+ if(!String(text??'').trim()){clipboardBlockedToast(Error('A área de transferência está vazia ou não contém texto.'));return;}
+ acceptClipboardGames(String(text));
 }
 
 const configs={lf:[1,25],mega:[1,60],quina:[1,80],lotomania:[0,99],dupla:[1,50],dia:[1,31],timemania:[1,80],super:[0,9]};let games=[];let officialResult=null;let lastMode='';const apiModes={lf:'lotofacil',mega:'megasena',quina:'quina',lotomania:'lotomania',dupla:'duplasena',dia:'diadesorte',timemania:'timemania',super:'supersete'};function parseLine(line){let s=line.trim().replace(/^\s*(?:jogo|aposta|palpite)\s*#?\s*\d+(?:\s*[:.)-]\s*|\s+)/i,'');return (s.match(/\d+/g)||[]).map(Number)}function gameSignature(nums,mode){return mode+':'+nums.map(Number).sort((a,b)=>a-b).join(',')}

@@ -226,15 +226,19 @@ jobs:
                           if (!"https".equals(page.getScheme()) || !HOST.equals(page.getHost())
                                   || page.getPath() == null || !page.getPath().startsWith(ROOT)
                                   || !"colar-jogos".equals(message.getData())) return;
-                          String text = null;
-                          if (hasWindowFocus()) {
+                          try {
                               ClipboardManager manager = getSystemService(ClipboardManager.class);
                               ClipData clip = manager == null ? null : manager.getPrimaryClip();
-                              CharSequence value = clip == null || clip.getItemCount() == 0
-                                  ? null : clip.getItemAt(0).getText();
-                              text = value == null ? "" : value.toString();
+                              if (clip == null) {
+                                  reply.postMessage(view.hasWindowFocus() ? JSONObject.quote("") : "null");
+                                  return;
+                              }
+                              CharSequence value = clip.getItemCount() == 0 ? null
+                                  : clip.getItemAt(0).getText();
+                              reply.postMessage(JSONObject.quote(value == null ? "" : value.toString()));
+                          } catch (RuntimeException error) {
+                              reply.postMessage("null");
                           }
-                          reply.postMessage(text == null ? "null" : JSONObject.quote(text));
                       });
               }
 
