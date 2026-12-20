@@ -1,3 +1,3 @@
 // THOR V402 — cadastro: mostrar senha e copiar credenciais
-importScripts('./sw-core-thor7.js?v=thor-v551-cartao-conferidor');
+importScripts('./sw-core-thor7.js?v=thor-v552-conferidor-acertos');
 
