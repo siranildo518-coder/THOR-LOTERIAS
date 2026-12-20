@@ -1,3 +1,3 @@
 // THOR V402 — cadastro: mostrar senha e copiar credenciais
-importScripts('./sw-core-thor7.js?v=thor-v553-conferidor-tela-cheia');
+importScripts('./sw-core-thor7.js?v=thor-v554-conferidor-espacamento');
 
