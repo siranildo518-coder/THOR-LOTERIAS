@@ -7,6 +7,7 @@ on:
     paths:
       - 'index.html'
       - 'app-main.html'
+      - 'conferidor-de-acertos.html'
       - 'thor-alerta-sair.mp3'
       - 'THOR-LOTERIAS.html'
       - '*.js'
@@ -70,6 +71,7 @@ jobs:
           rootProject.name = 'ThorLoterias'
           include ':app'
           EOF
+          echo 'android.useAndroidX=true' > android-apk/gradle.properties
 
           cat > android-apk/build.gradle <<'EOF'
           plugins {
@@ -79,6 +81,7 @@ jobs:
 
           cat > android-apk/app/build.gradle <<'EOF'
           plugins { id 'com.android.application' }
+          dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
           android {
               namespace 'com.thorloterias.app'
               compileSdk 35
@@ -150,6 +153,11 @@ jobs:
           package com.thorloterias.app;
 
           import android.app.Activity;
+          import android.content.ClipData;
+          import android.content.ClipboardManager;
+          import androidx.webkit.WebViewCompat;
+          import androidx.webkit.WebViewFeature;
+          import org.json.JSONObject;
           import android.os.Bundle;
           import android.net.ConnectivityManager;
           import android.net.NetworkCapabilities;
@@ -209,6 +217,27 @@ jobs:
                   }
               }
 
+              private void configurarColagem() {
+                  if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return;
+                  WebViewCompat.addWebMessageListener(webView, "ThorClipboardAndroid",
+                      java.util.Collections.singleton("https://" + HOST),
+                      (view, message, origin, isMainFrame, reply) -> {
+                          Uri page = Uri.parse(view.getUrl() == null ? "" : view.getUrl());
+                          if (!"https".equals(page.getScheme()) || !HOST.equals(page.getHost())
+                                  || page.getPath() == null || !page.getPath().startsWith(ROOT)
+                                  || !"colar-jogos".equals(message.getData())) return;
+                          String text = null;
+                          if (hasWindowFocus()) {
+                              ClipboardManager manager = getSystemService(ClipboardManager.class);
+                              ClipData clip = manager == null ? null : manager.getPrimaryClip();
+                              CharSequence value = clip == null || clip.getItemCount() == 0
+                                  ? null : clip.getItemAt(0).getText();
+                              text = value == null ? "" : value.toString();
+                          }
+                          reply.postMessage(text == null ? "null" : JSONObject.quote(text));
+                      });
+              }
+
               @Override public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF07101F));
@@ -253,6 +282,7 @@ jobs:
                           }
                       });
                   }
+                  configurarColagem();
                   webView.loadUrl(HOME);
               }
               @Override protected void onPause() {

@@ -538,11 +538,30 @@ function openPasteAlternative(){
  const d=document.getElementById('clipboardAlternative'), t=document.getElementById('clipboardText');
  t.value='';d.hidden=false;t.focus();
 }
+let androidPaste;
+function readAndroidClipboard(bridge){
+ if(androidPaste)return androidPaste;
+ androidPaste=new Promise((resolve,reject)=>{
+  const timeout=setTimeout(()=>reject(Error('Colagem indisponível')),2500);
+  bridge.onmessage=event=>{
+   clearTimeout(timeout);
+   try{
+    const text=JSON.parse(event.data);
+    if(typeof text!=='string')throw Error('Colagem indisponível');
+    resolve(text);
+   }catch(error){reject(error);}
+  };
+  try{bridge.postMessage('colar-jogos');}
+  catch(error){clearTimeout(timeout);reject(error);}
+ }).finally(()=>{bridge.onmessage=null;androidPaste=null;});
+ return androidPaste;
+}
 async function pasteAndMount(fromMenu=false){
  let text;
  try{
   const bridge=window.TorClipboard||window.parent.TorClipboard;
-  text=await (typeof bridge?.readText==='function'?bridge.readText():navigator.clipboard.readText());
+  if(fromMenu&&window.ThorClipboardAndroid)text=await readAndroidClipboard(window.ThorClipboardAndroid);
+  else text=await (typeof bridge?.readText==='function'?bridge.readText():navigator.clipboard.readText());
  }catch(_){
   if(fromMenu){toggleTopMenu(false);clipboardBlockedToast();}
   else openPasteAlternative();
