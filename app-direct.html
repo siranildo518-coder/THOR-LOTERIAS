@@ -842,7 +842,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v599-inicio-fundos-escuros'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v600-inicio-bordas-douradas'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -5662,7 +5662,7 @@ html body #overlayGeradorFiltro[data-thor-resultado-numero] #geradorFiltroUltimo
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V599 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V600 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -19475,7 +19475,7 @@ renderAtraso = function(linhas, numeroUltimo, concursosAnalisados){
  color:#fff!important;
 }
 html body #overlayListaResultados[data-home-theme] :is(.home-feature-card,.home-tab.active,.home-tab:not(.active),.home-free-banner,.home-upgrade-btn,.hs-item,.hs-menu){
- border:1px solid #000!important;
+ border:1px solid var(--home-menu-gold)!important;
  box-shadow:inset 0 0 0 1px #fff3,0 2px 4px #0004!important;
 }
 #overlayListaResultados[data-home-theme] :is(.home-feature-card strong,.home-feature-card small,.hfb-txt strong,.hfb-txt p){
@@ -19497,10 +19497,6 @@ html body #overlayListaResultados[data-home-theme="limao"]
  color:#fff!important;
  text-shadow:none!important;
 }
-html body #overlayListaResultados[data-home-theme="limao"]
- :is(.home-feature-card,.home-tab.active,.home-tab:not(.active),.home-free-banner,.home-upgrade-btn,.hs-item,.hs-menu){
- border-color:#fff!important;
-}
 html body #overlayListaResultados[data-home-theme="limao"] .home-feature-card .hfc-icon{
  background:linear-gradient(145deg,var(--fc,#198750),color-mix(in srgb,var(--fc,#198750) 45%,#163624))!important;
  color:#fff!important;
@@ -19510,8 +19506,6 @@ html body #overlayListaResultados[data-home-theme="limao"] .home-feature-card .h
 }
 html body #overlayListaResultados[data-home-theme="limao"] #homeTabs .home-tab.active{
  background:var(--ht-cana)!important;
- border-color:#eefac9!important;
- box-shadow:inset 0 0 0 1px #eefac9!important;
 }
 html body #overlayListaResultados[data-home-theme="limao"] :is(.home-hero,.hh-last-draw){
  --ht-surface:linear-gradient(165deg,#62822d,#4e7023);
@@ -19530,9 +19524,6 @@ html body #overlayListaResultados[data-home-theme="limao"] :is(.home-hero,.hh-la
 }
 html body #overlayListaResultados[data-home-theme] :is(.home-feature-card strong,.home-tab,.hs-item,.hs-menu,.hfb-txt strong){
  font-weight:650!important;
-}
-html body #overlayListaResultados #homeSideNav :is(.hs-item,.hs-menu){
- border:1px solid #fff!important;
 }
 html body #overlayListaResultados :is(.home-tab,.home-feature-card strong,.hfb-txt strong,.hh-ultimo-lbl){
  text-transform:uppercase!important;
@@ -19561,11 +19552,26 @@ html body #overlayListaResultados #homeHero .home-hero[data-nome-loteria]::after
  content:none!important;
  display:none!important;
 }
-html body #overlayListaResultados[data-home-theme] #homeSideNav :is(.hs-item,.hs-menu){
- box-shadow:inset 0 1px 1px #ffffff70,inset 0 -2px 2px #0004,0 2px 3px #0004!important;
-}
 html body #overlayListaResultados[data-home-theme] #homeHero .home-hero[data-loteria="DIA"] .hh-last-draw{
  --ht-surface:linear-gradient(160deg,#a9510b,#753207);
+}
+#overlayListaResultados {
+ --home-menu-gold:#d8a64e;
+ --home-menu-orange:#ed922c;
+}
+html body #overlayListaResultados :is(#homeSideNav,#homeTabs)
+ :is(.hs-menu,.hs-item,.home-tab.active,.home-tab:not(.active)),
+html body #overlayListaResultados :is(.home-feature-card,.home-free-banner,.home-upgrade-btn) {
+ border:1px solid var(--home-menu-gold)!important;
+}
+html body #overlayListaResultados :is(#homeSideNav,#homeTabs)
+ :is(.hs-menu,.hs-item,.home-tab.active,.home-tab:not(.active)),
+html body #overlayListaResultados .home-free-banner,
+html body #overlayListaResultados[data-home-theme] .home-free-banner {
+ box-shadow:inset 0 1px 1px #ffffff4d,inset 0 -1px 0 var(--home-menu-orange),0 2px 4px #d973303d!important;
+}
+html body #overlayListaResultados #homeTabs .home-tab.active {
+ border-color:#f1c77d!important;
 }
 </style>
 <script>
