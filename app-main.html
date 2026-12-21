@@ -370,7 +370,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v596-inicio-verde-cana'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v597-inicio-letras-e-resultados'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4659,7 +4659,7 @@ html body #overlayGeradorFiltro[data-thor-resultado-numero] #geradorFiltroUltimo
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V596 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V597 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -18499,12 +18499,12 @@ html body #overlayListaResultados[data-home-theme] :is(.home-feature-card,.home-
 }
 html body #overlayListaResultados[data-home-theme="limao"]{
  --ht-backdrop:linear-gradient(160deg,#8ca960,#829c55);
- --ht-cana:#5f8b26;
+ --ht-cana:#547d22;
 }
 html body #overlayListaResultados[data-home-theme="limao"]
  :is(.home-feature-card,.home-tab.active,.home-tab:not(.active),.home-free-banner,.home-upgrade-btn,.hs-item,.hs-menu){
  background:var(--ht-cana)!important;
- color:#101e06!important;
+ color:#fff!important;
  text-shadow:none!important;
 }
 html body #overlayListaResultados[data-home-theme="limao"] #homeTabs .home-tab.active{
@@ -18559,6 +18559,25 @@ html body #overlayListaResultados #homeHero .home-hero[data-nome-loteria] h2,
 html body #overlayListaResultados #homeHero .home-hero[data-nome-loteria]::after{
  content:none!important;
  display:none!important;
+}
+html body #overlayListaResultados[data-home-theme] #homeSideNav :is(.hs-item,.hs-menu){
+ box-shadow:inset 0 1px 1px #ffffff70,inset 0 -2px 2px #0004,0 2px 3px #0004!important;
+}
+html body #overlayListaResultados[data-home-theme] #homeHero .home-hero[data-loteria="DIA"] .hh-last-draw{
+ --ht-surface:linear-gradient(160deg,#a9510b,#753207);
+}
+html body #overlayListaResultados[data-home-theme] #homeHero .home-hero[data-loteria="LF"] .hh-last-draw{
+ --ht-surface:linear-gradient(160deg,#71369a,#462063);
+}
+html body #overlayListaResultados[data-home-theme="limao"] #homeHero .hh-last-draw .hh-ball:not(.hh-ball-reservada){
+ background:#fff!important;
+ border:.5px solid #30451c!important;
+ color:#243517!important;
+ -webkit-text-fill-color:#243517!important;
+ -webkit-text-stroke:0!important;
+ text-shadow:none!important;
+ box-shadow:none!important;
+ font-weight:650!important;
 }
 </style>
 <script>
