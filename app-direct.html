@@ -842,7 +842,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v593-atalhos-do-inicio'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v594-inicio-dia-de-sorte'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -5662,7 +5662,7 @@ html body #overlayGeradorFiltro[data-thor-resultado-numero] #geradorFiltroUltimo
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V593 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V594 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -12967,7 +12967,7 @@ function montarHomeHero(g,data){
     ? `<div style="font-size:10px;font-weight:900;color:#d9f8ff;margin:6px 0 3px;">1º SORTEIO</div><div class="hh-balls">${balls}</div>${(!data||duplaSegundo.length) ? `<div style="font-size:10px;font-weight:900;color:#d9f8ff;margin:8px 0 3px;">2º SORTEIO</div><div class="hh-balls">${data?pintarBolas(duplaSegundo):reservadas}</div>` : ''}`
     : `<div class="hh-balls">${balls}</div>`;
   return `
-    <div class="home-hero" data-loteria="${g.nome}" style="--hero-accent:${g.color};--hero-accent-deep:${g.color};">
+    <div class="home-hero" data-loteria="${g.code}" style="--hero-accent:${g.color};--hero-accent-deep:${g.color};">
       <div class="hh-row">📅 Próximo sorteio: ${data?.dataProxConcurso || '—'}</div>
       <div class="hh-row">🎟️ Concurso ${data?.numeroConcursoProximo||data?.proximoConcurso||(data?data.concurso+1:'—')}</div>
       <div class="hh-premio-lbl">${data?.acumulou ? 'ESTIMATIVA ACUMULADA' : 'PRÊMIO ESTIMADO'}</div>
@@ -19442,8 +19442,8 @@ renderAtraso = function(linhas, numeroUltimo, concursosAnalisados){
 .home-theme-dot{width:19px;height:19px;flex:none;border-radius:50%;border:1px solid #0005;background:radial-gradient(circle at 30% 24%,#fff9,transparent 57%),var(--swatch,#3474ba)}
 #overlayListaResultados[data-home-theme]{
  --ht-button:linear-gradient(180deg,var(--ht-accent),var(--ht-deep) 58%,var(--ht-accent));
- --ht-panel:radial-gradient(ellipse at 82% 12%,color-mix(in srgb,var(--ht-accent) 88%,black),var(--ht-deep) 76%);
- --ht-backdrop:linear-gradient(#00000029,#00000029),
+ --ht-panel:radial-gradient(ellipse at 82% 12%,color-mix(in srgb,var(--ht-accent) 79%,black),var(--ht-deep) 76%);
+ --ht-backdrop:linear-gradient(#00000045,#00000045),
   radial-gradient(ellipse at 16% 10%,#fff5,transparent 52%),
   radial-gradient(ellipse at 96% 97%,color-mix(in srgb,var(--ht-accent) 45%,var(--ht-page)),transparent 56%),
   var(--ht-page);
@@ -19476,7 +19476,7 @@ renderAtraso = function(linhas, numeroUltimo, concursosAnalisados){
  color:#fff!important;
 }
 html body #overlayListaResultados[data-home-theme] :is(.home-feature-card,.home-tab.active,.home-tab:not(.active),.home-free-banner,.home-upgrade-btn,.hs-item,.hs-menu){
- border:1.5px solid #000!important;
+ border:1px solid #000!important;
  box-shadow:inset 0 0 0 1px #fff3,0 2px 4px #0004!important;
 }
 #overlayListaResultados[data-home-theme] :is(.home-feature-card strong,.home-feature-card small,.hfb-txt strong,.hfb-txt p){
@@ -19503,6 +19503,25 @@ html body #overlayListaResultados[data-home-theme] :is(.home-feature-card,.home-
 }
 #overlayListaResultados[data-home-theme="rubi"] .home-upgrade-btn{
  background:var(--ht-button)!important;
+}
+html body #overlayListaResultados[data-home-theme] :is(.home-feature-card strong,.home-tab,.hs-item,.hs-menu,.hfb-txt strong){
+ font-weight:650!important;
+}
+html body #overlayListaResultados #homeHero .home-hero[data-loteria="DIA"]::before{
+ content:"Dia de Sorte"!important;
+ display:block!important;
+ color:#fff!important;
+ -webkit-text-fill-color:#fff!important;
+ -webkit-text-stroke:0!important;
+ background:none!important;
+ text-decoration:none!important;
+ text-shadow:0 0 5px #ffffff63!important;
+ font-weight:750!important;
+}
+html body #overlayListaResultados #homeHero .home-hero[data-loteria="DIA"] h2,
+html body #overlayListaResultados #homeHero .home-hero[data-loteria="DIA"]::after{
+ content:none!important;
+ display:none!important;
 }
 </style>
 <script>
