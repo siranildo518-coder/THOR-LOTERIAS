@@ -370,7 +370,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v589-falhas-temas-metalicos'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v590-temas-inicio'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4645,10 +4645,21 @@ html body #overlayGeradorFiltro[data-thor-resultado-numero] #geradorFiltroUltimo
   <button class="drawer-item" id="menuAnalisadorJogos"><span class="ic">👁️</span> Analisador de Jogos</button>
       <button class="drawer-item" id="menuPadroes"><span class="ic">▦</span> Padrões</button>
   <div class="drawer-hr"></div>
+  <button class="drawer-item" type="button" id="menuTemaHome" aria-controls="menuTemasHome" aria-expanded="false"><span class="ic" aria-hidden="true">◉</span> Tema</button>
+  <div id="menuTemasHome" role="group" aria-label="Temas da tela inicial" hidden>
+    <button type="button" data-home-choice="" aria-pressed="true"><span class="home-theme-dot"></span>Original</button>
+    <button type="button" data-home-choice="turquesa" aria-pressed="false"><span class="home-theme-dot" style="--swatch:#00767a"></span>Turquesa e Prata<small>♛ PREMIUM</small></button>
+    <button type="button" data-home-choice="limao" aria-pressed="false"><span class="home-theme-dot" style="--swatch:#589505"></span>Verde-limão<small>♛ PREMIUM</small></button>
+    <button type="button" data-home-choice="cobre" aria-pressed="false"><span class="home-theme-dot" style="--swatch:#9b4a17"></span>Cobre<small>♛ PREMIUM</small></button>
+    <button type="button" data-home-choice="rubi" aria-pressed="false"><span class="home-theme-dot" style="--swatch:#b80c35"></span>Rubi<small>♛ PREMIUM</small></button>
+    <button type="button" data-home-choice="safira" aria-pressed="false"><span class="home-theme-dot" style="--swatch:#1551ba"></span>Azul Safira<small>♛ PREMIUM</small></button>
+    <button type="button" data-home-choice="grafite" aria-pressed="false"><span class="home-theme-dot" style="--swatch:#555e69"></span>Grafite e Prata<small>♛ PREMIUM</small></button>
+    <button type="button" data-home-choice="violeta" aria-pressed="false"><span class="home-theme-dot" style="--swatch:#7143a1"></span>Violeta e Prata<small>♛ PREMIUM</small></button>
+  </div>
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V589 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V590 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -18420,6 +18431,77 @@ renderAtraso = function(linhas, numeroUltimo, concursosAnalisados){
   if(screen.hidden)conferidor?.thorResetConferidorView?.();
   else conferidor?.thorConferidorAtualizarVisivel?.();
   closingPanel=false;
+ });
+})();
+</script>
+
+<style>
+#overlayListaResultados[data-home-theme="turquesa"]{--ht-accent:#00767a;--ht-deep:#093b48;--ht-page:#e7f5f7;--ht-edge:#cfffff}
+#overlayListaResultados[data-home-theme="limao"]{--ht-accent:#589505;--ht-deep:#193c02;--ht-page:#f1facb;--ht-edge:#eafc90}
+#overlayListaResultados[data-home-theme="cobre"]{--ht-accent:#9b4a17;--ht-deep:#3c1608;--ht-page:#f8e9d7;--ht-edge:#ffcd91}
+#overlayListaResultados[data-home-theme="rubi"]{--ht-accent:#b80c35;--ht-deep:#4c071b;--ht-page:#fff0f3;--ht-edge:#ffb3c7}
+#overlayListaResultados[data-home-theme="safira"]{--ht-accent:#1551ba;--ht-deep:#081f57;--ht-page:#e9f0fa;--ht-edge:#c1dcff}
+#overlayListaResultados[data-home-theme="grafite"]{--ht-accent:#555e69;--ht-deep:#151a21;--ht-page:#dce0e6;--ht-edge:#edf1f7}
+#overlayListaResultados[data-home-theme="violeta"]{--ht-accent:#7143a1;--ht-deep:#2f174c;--ht-page:#e9e0f6;--ht-edge:#ead7ff}
+#menuTemasHome[hidden]{display:none!important}
+#menuTemasHome{display:grid;gap:3px;padding:6px 9px;background:#edf3fb;color:#152236;border-radius:10px}
+#menuTemasHome button{display:flex;align-items:center;gap:7px;width:100%;padding:6px;border:1px solid transparent;border-radius:7px;background:transparent;color:inherit;text-align:left;font:700 12px system-ui}
+#menuTemasHome button[aria-pressed="true"]{background:#dae7fa;border-color:#6481a6}
+#menuTemasHome button small{margin-left:auto;padding:3px 5px;border-radius:12px;background:#30210e;color:#ffe4a6;font-size:8px}
+.home-theme-dot{width:19px;height:19px;flex:none;border-radius:50%;border:1px solid #0005;background:radial-gradient(circle at 30% 24%,#fff9,transparent 57%),var(--swatch,#3474ba)}
+#overlayListaResultados[data-home-theme]{
+ --ht-button:linear-gradient(160deg,var(--ht-accent),var(--ht-deep) 62%,var(--ht-accent));
+ --ht-panel:linear-gradient(138deg,var(--ht-deep) 18%,var(--ht-accent) 52%,var(--ht-deep) 72%);
+ --ht-backdrop:linear-gradient(145deg,var(--ht-page) 35%,#fff 56%,var(--ht-edge) 65%,var(--ht-page) 82%);
+ background:var(--ht-backdrop)!important;
+}
+#overlayListaResultados[data-home-theme] #homeSideNav{background:var(--ht-backdrop)!important;border-color:var(--ht-edge)!important}
+#overlayListaResultados[data-home-theme] :is(.home-feature-card,.home-tab:not(.active),.home-free-banner,.hs-item,.hs-menu,.home-hero,.hh-last-draw){
+ border:1px solid var(--ht-edge)!important;
+ box-shadow:inset 0 1px 2px #fffc,inset 0 -2px 3px var(--ht-accent),0 2px 5px #0006!important;
+}
+#overlayListaResultados[data-home-theme] :is(.home-feature-card,.home-tab:not(.active),.home-free-banner,.hs-item,.hs-menu){
+ background:var(--ht-button)!important;color:#fff!important;
+}
+#overlayListaResultados[data-home-theme] :is(.home-feature-card strong,.home-feature-card small,.hfb-txt strong,.hfb-txt p){color:inherit!important}
+#overlayListaResultados[data-home-theme] .home-hero{background:var(--ht-panel)!important}
+#overlayListaResultados[data-home-theme] .hh-last-draw{background:color-mix(in srgb,var(--ht-deep) 77%,transparent)!important}
+#overlayListaResultados[data-home-theme="limao"] .home-feature-card{background:linear-gradient(150deg,#ffffe8,#dbf48c)!important;color:#172d03!important}
+#overlayListaResultados[data-home-theme="grafite"] .home-hero{background:linear-gradient(140deg,#211226,#572575 58%,#261334)!important}
+</style>
+<script>
+(()=>{
+ const home=document.getElementById('overlayListaResultados');
+ const toggle=document.getElementById('menuTemaHome');
+ const list=document.getElementById('menuTemasHome');
+ const choices=[...list.querySelectorAll('[data-home-choice]')];
+ const storageKey='thorHomeTheme';
+ function apply(value){
+  const choice=choices.find(button=>button.dataset.homeChoice===value)||choices[0];
+  const theme=choice.dataset.homeChoice;
+  if(theme)home.dataset.homeTheme=theme;
+  else delete home.dataset.homeTheme;
+  choices.forEach(button=>button.setAttribute('aria-pressed',String(button===choice)));
+  return theme;
+ }
+ function show(open){
+  list.hidden=!open;
+  toggle.setAttribute('aria-expanded',String(open));
+ }
+ try{apply(localStorage.getItem(storageKey));}catch(_){apply('');}
+ toggle.addEventListener('click',()=>show(list.hidden));
+ list.addEventListener('click',event=>{
+  const choice=event.target.closest('[data-home-choice]');
+  if(!choice)return;
+  const theme=apply(choice.dataset.homeChoice);
+  try{localStorage.setItem(storageKey,theme);}catch(_){}
+  show(false);
+  closeDrawer();
+ });
+ list.addEventListener('keydown',event=>{
+  if(event.key!=='Escape')return;
+  show(false);
+  toggle.focus();
  });
 })();
 </script>

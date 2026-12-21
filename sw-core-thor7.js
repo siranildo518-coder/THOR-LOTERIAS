@@ -1,7 +1,7 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v589-falhas-temas-metalicos';
-const HOME_BUILD='Versão V589 ·';
+const CACHE_NAME='thor-loterias-v590-temas-inicio';
+const HOME_BUILD='Versão V590 ·';
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
 const TURBO_ATUALIZADO=new Set([
