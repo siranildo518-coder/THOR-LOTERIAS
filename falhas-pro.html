@@ -1104,7 +1104,7 @@ html body #overview .card .ball.p,html body .app .card .ball.p {--ball-light:#ec
 })();
 </script>
 </body></html>
-<script>(function installSize(mode){
+<script>(function installSize(mode){if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))return;
  const home=mode==="home", root=document.querySelector(home?"#overlayListaResultados":".app");if(!root||document.getElementById("thorSize604"))return;
  const key="thorSize604:"+mode;let state={w:100,h:100};try{const x=JSON.parse(localStorage.getItem(key));if(x&&Number.isFinite(x.w)&&Number.isFinite(x.h))state={w:Math.max(40,Math.min(100,x.w)),h:Math.max(60,Math.min(160,x.h))}}catch(e){}
  const style=document.createElement("style");style.textContent="#thorSize604{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;padding:4px 6px;background:#102d4b;color:white;font:600 11px Arial;box-sizing:border-box;flex-shrink:0;z-index:70;border-radius:7px}#thorSize604 button{font:700 14px Arial;color:#102d4b;background:#fff;border:1px solid #b6c9dc;border-radius:5px;min-width:26px;height:25px;padding:0 5px;cursor:pointer}#thorSize604 span{white-space:nowrap}";document.head.appendChild(style);
