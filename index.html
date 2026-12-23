@@ -20,7 +20,7 @@ var forceBoot=new URL(location.href).searchParams.has('thor_force_update');
 
 // Busca o arquivo principal em paralelo ao nucleo para reduzir a espera na abertura.
 function thorBootArquivo(path,key){
- var force=new URL(location.href).searchParams.get('thor_force_update')||'605';
+ var force=new URL(location.href).searchParams.get('thor_force_update')||String(Date.now());
  if(force)path+=(path.includes('?')?'&':'?')+'thor_force_update='+encodeURIComponent(force);
  return fetch(path,{cache:force?'no-store':'default'}).then(function(r){
    if(!r.ok)throw Error('HTTP '+r.status);
@@ -38,7 +38,7 @@ try{
      pagina=await atualizado.text();
    }catch(_){}
  }
- document.open();document.write(pagina);document.close();return;
+ if(!pagina.includes('Versão V609 ·'))throw Error('Versão antiga recebida');document.open();document.write(pagina);document.close();return;
 }catch(_){}
 
 window.__thorAppMainPrefetch=thorBootArquivo('./app-main.html?v=thor7-v609-desktop-global','thor_boot_main_v427').catch(function(){return null});
