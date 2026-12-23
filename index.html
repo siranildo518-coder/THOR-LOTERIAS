@@ -20,7 +20,7 @@ var forceBoot=new URL(location.href).searchParams.has('thor_force_update');
 
 // Busca o arquivo principal em paralelo ao nucleo para reduzir a espera na abertura.
 function thorBootArquivo(path,key){
- var force=new URL(location.href).searchParams.get('thor_force_update');
+ var force=new URL(location.href).searchParams.get('thor_force_update')||'605';
  if(force)path+=(path.includes('?')?'&':'?')+'thor_force_update='+encodeURIComponent(force);
  return fetch(path,{cache:force?'no-store':'default'}).then(function(r){
    if(!r.ok)throw Error('HTTP '+r.status);
