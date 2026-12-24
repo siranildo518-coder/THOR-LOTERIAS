@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-24T16:39:35.488556+00:00",
+  "atualizadoEm": "2026-12-24T21:33:02.585195+00:00",
   "fonte": "CAIXA e Matriz MacroDroid — resultados por modalidade",
   "resultados": {
     "megasena": {
@@ -69,7 +69,8 @@
         26
       ],
       "mesSorte": "Outubro",
-      "fonte": "API Loterias CAIXA (guto-alves)"
+      "fonte": "API Loterias CAIXA (guto-alves)",
+      "dataColeta": "24/12/2026"
     },
     "lotomania": {
       "concurso": 3015,
