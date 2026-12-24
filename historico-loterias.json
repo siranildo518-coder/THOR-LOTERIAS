@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-24T16:39:38.686911+00:00",
+  "atualizadoEm": "2026-12-24T21:33:06.350759+00:00",
   "fonte": "API oficial Loterias CAIXA",
   "loterias": {
     "megasena": [
@@ -4497,7 +4497,8 @@
           26
         ],
         "mesSorte": "Outubro",
-        "fonte": "API Loterias CAIXA (guto-alves)"
+        "fonte": "API Loterias CAIXA (guto-alves)",
+        "dataColeta": "24/12/2026"
       },
       {
         "concurso": 1379,
