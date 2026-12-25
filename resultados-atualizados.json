@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-24T21:33:02.585195+00:00",
+  "atualizadoEm": "2026-12-25T01:43:14.157121+00:00",
   "fonte": "CAIXA e Matriz MacroDroid — resultados por modalidade",
   "resultados": {
     "megasena": {
@@ -45,31 +45,29 @@
       "dataColeta": "23/12/2026"
     },
     "quina": {
-      "concurso": 7194,
+      "concurso": 7195,
       "dezenas": [
-        13,
-        19,
-        31,
-        46,
-        61
+        11,
+        27,
+        42,
+        51,
+        68
       ],
       "fonte": "Matriz MacroDroid",
-      "dataColeta": "23/12/2026"
+      "dataColeta": "24/12/2026"
     },
     "diadesorte": {
-      "concurso": 1380,
-      "data": "23/12/2026",
+      "concurso": 1381,
       "dezenas": [
-        3,
         4,
-        9,
-        17,
-        23,
-        25,
-        26
+        8,
+        15,
+        20,
+        22,
+        26,
+        30
       ],
-      "mesSorte": "Outubro",
-      "fonte": "API Loterias CAIXA (guto-alves)",
+      "fonte": "Matriz MacroDroid",
       "dataColeta": "24/12/2026"
     },
     "lotomania": {
