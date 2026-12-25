@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-25T15:41:36.068311+00:00",
+  "atualizadoEm": "2026-12-25T20:54:11.833854+00:00",
   "fonte": "API oficial Loterias CAIXA",
   "loterias": {
     "megasena": [
@@ -4488,6 +4488,7 @@
     "diadesorte": [
       {
         "concurso": 1381,
+        "data": "24/12/2026",
         "dezenas": [
           4,
           8,
@@ -4497,7 +4498,8 @@
           26,
           30
         ],
-        "fonte": "Matriz MacroDroid",
+        "mesSorte": "Outubro",
+        "fonte": "API Loterias CAIXA (guto-alves)",
         "dataColeta": "24/12/2026"
       },
       {
