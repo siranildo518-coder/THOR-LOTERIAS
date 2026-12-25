@@ -1950,4 +1950,20 @@ document.addEventListener('click',e=>{
 </style><script>
 (()=>{const details=document.getElementById('turbo-update-details'),btn=document.getElementById('turbo-side-update'),home=document.getElementById('home');if(!details||!btn||!home)return;details.open=false;const summary=details.querySelector('summary');summary.textContent='Atualização';const panel=document.createElement('div');panel.id='turbo-footer-window';panel.append(btn);for(const child of [...details.childNodes])if(child!==summary)panel.append(child);details.append(panel);const old=details.parentElement;const title=document.getElementById("resultTitle");if(title){const heading=document.createElement("div");heading.className="turbo-result-heading";title.before(heading);heading.append(title,details);}else home.append(details);if(old&&old!==home&&!old.childNodes.length)old.remove();})();
 </script>
-</body></html>
+<style id="thor-turbo-home-layout-629">
+body:not(.combo-fullscreen):not(.feature-fullscreen):not(.thor-analysis-fullscreen) .app{width:100%;margin-inline:auto;justify-content:center}
+.main{min-width:0}
+.fixed-top .hero{background-size:contain!important;background-position:center!important}
+#home{width:100%;box-sizing:border-box;margin-inline:auto;padding:8px clamp(6px,1.5vw,18px) 20px}
+#home .banner,#home .result-panel{width:100%;margin:0 0 10px!important}
+#home #features{width:100%;margin:0 auto;padding:0!important;gap:8px!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+#home #features .feature{width:100%;min-width:0;align-self:stretch}
+@media(min-width:650px){
+body:not(.combo-fullscreen):not(.feature-fullscreen):not(.thor-analysis-fullscreen) .app{max-width:1100px}
+.fixed-top .hero{aspect-ratio:629/227;max-height:260px}
+.fixed-top .lottery-tabs{justify-content:safe center;gap:8px!important;padding:8px!important}
+#home{padding:12px 18px 24px}
+#home #features{gap:12px!important}
+#home #features .feature{padding:8px!important;min-height:52px!important}
+}
+</style></body></html>
