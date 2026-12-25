@@ -1,9 +1,13 @@
 (function(){
-  const src='./Thor-Turbo.html?thor_force_update=629';
+  const src='./Thor-Turbo.html?thor_force_update=630';
   let layer,frame,opened=false,loaded=false;
 
   function show(){
     layer.style.visibility='visible';
+    if(layer.parentNode!==document.documentElement)document.documentElement.appendChild(layer);
+    layer.style.setProperty('width','calc(100vw - 128px)','important');
+    layer.style.setProperty('max-width','none','important');
+    if(matchMedia('(max-width:650px)').matches)layer.style.setProperty('width','100vw','important');
     layer.style.pointerEvents='auto';
   }
 
