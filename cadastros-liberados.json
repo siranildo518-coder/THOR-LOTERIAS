@@ -3819,6 +3819,13 @@
       "criadoEm": "2026-12-26T17:46:30.182Z",
       "expiraEm": "2026-12-27T17:46:30.182Z",
       "ativo": true
+    },
+    {
+      "hash": "df864c65265b0aff7c10ba50e24f836fe49e9e8b0330f9f0cd737b31a7fcb470",
+      "compatHash": "awzyrg",
+      "criadoEm": "2026-12-26T22:28:56.942Z",
+      "expiraEm": "2026-12-27T22:28:56.942Z",
+      "ativo": true
     }
   ]
 }
