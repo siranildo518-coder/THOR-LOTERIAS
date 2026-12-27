@@ -370,7 +370,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v639-super-cruzamentos'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v640-topo-turbo-e-dezenas'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4386,6 +4386,29 @@ html body #overlayGeradorFiltro[data-thor-jogo-bola] #geradorFiltroResultado .tp
 html body #overlayGeradorFiltro[data-thor-resultado-bola] #geradorFiltroUltimoResultado .result-balls,html body #overlayGeradorFiltro[data-thor-resultado-bola] #geradorFiltroAnalise>div:last-child{grid-template-columns:repeat(auto-fill,calc((100% - 36px) * var(--thor-resultado-bola) / 10))!important;justify-content:start!important}
 html body #overlayGeradorFiltro[data-thor-jogo-numero] #geradorFiltroResultado .gerador-jogo-ball{font-size:calc(clamp(10px,2.7vw,18px) * var(--thor-jogo-numero))!important}
 html body #overlayGeradorFiltro[data-thor-resultado-numero] #geradorFiltroUltimoResultado .result-ball-sm,html body #overlayGeradorFiltro[data-thor-resultado-numero] #geradorFiltroAnalise .gfc-ball-rep{font-size:calc(clamp(10px,2.7vw,18px) * var(--thor-resultado-numero))!important}
+</style><style>
+html.thorGlobal609 body.thor-combinacoes-metal #thorCombinacoesMetal #ballGrid .ball{
+ max-width:56px!important;
+}
+html.thorGlobal609 body.thor-combinacoes-metal #thorCombinacoesMetal #ballGrid .ball span{
+ font-size:17px!important;
+}
+html.thorGlobal609 body #overlayListaResultados #homeHero .hh-ball{
+ width:54px!important;
+ height:54px!important;
+ font-size:16px!important;
+}
+html.thorGlobal609 body #quentePanel .qf-live337 .qf-bolas .thor-quente-falha-item .thor-quente-falha-bola{
+ width:min(100%,30px)!important;
+ max-width:30px!important;
+ max-height:30px!important;
+ font-size:12px!important;
+}
+html.thorGlobal609 body #overlayTendencia #tendUltimoResultado .result-ball-sm{
+ width:38px!important;
+ height:38px!important;
+ font-size:14px!important;
+}
 </style></head>
 <body>
 <div class="app">
@@ -4674,7 +4697,7 @@ html body #overlayGeradorFiltro[data-thor-resultado-numero] #geradorFiltroUltimo
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V639 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V640 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
