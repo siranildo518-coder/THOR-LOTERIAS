@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-25T20:54:11.833854+00:00",
+  "atualizadoEm": "2026-12-27T14:53:09.937235+00:00",
   "fonte": "API oficial Loterias CAIXA",
   "loterias": {
     "megasena": [
@@ -1221,6 +1221,28 @@
       }
     ],
     "lotofacil": [
+      {
+        "concurso": 3864,
+        "dezenas": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          7,
+          8,
+          10,
+          11,
+          12,
+          18,
+          19,
+          20,
+          22,
+          23
+        ],
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "27/12/2026"
+      },
       {
         "concurso": 3863,
         "dezenas": [
@@ -3331,30 +3353,21 @@
           24,
           25
         ]
-      },
-      {
-        "concurso": 3764,
-        "data": "17/08/2026",
-        "dezenas": [
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          12,
-          13,
-          15,
-          18,
-          21,
-          22,
-          25
-        ]
       }
     ],
     "quina": [
+      {
+        "concurso": 7196,
+        "dezenas": [
+          18,
+          19,
+          20,
+          63,
+          75
+        ],
+        "fonte": "Matriz MacroDroid",
+        "dataColeta": "27/12/2026"
+      },
       {
         "concurso": 7195,
         "dezenas": [
@@ -4471,17 +4484,6 @@
           43,
           47,
           51
-        ]
-      },
-      {
-        "concurso": 7095,
-        "data": "18/08/2026",
-        "dezenas": [
-          6,
-          17,
-          19,
-          39,
-          72
         ]
       }
     ],
