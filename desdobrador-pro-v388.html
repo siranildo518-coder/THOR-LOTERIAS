@@ -401,16 +401,14 @@ main>.tabs{position:sticky!important;top:var(--hero-h)!important;z-index:29!impo
 .gold-config .config-buttons button:last-child{background:linear-gradient(#a8ff8d,#19c92b 50%,#057718)!important}
 .gold-config #configError{font-size:12px;text-align:center}
 </style><style>
-@media (min-width:800px) and (pointer:fine){
- body.tracker-desktop-import > main{
-  width:100%!important;
-  max-width:none!important;
-  padding-inline:12px;
- }
- body.tracker-desktop-import main > :is(.hero,.tabs){
-  position:relative!important;
-  top:auto!important;
- }
+body.desktop-play-layout > main{
+ width:100%!important;
+ max-width:none!important;
+ padding-inline:12px;
+}
+body.desktop-play-layout main > :is(.hero,.tabs){
+ position:relative!important;
+ top:auto!important;
 }
 </style></head><body><main><div class="hero"><div>Desdobramento<br/><small>Pro</small></div></div><nav class="tabs" id="tabs"></nav><button class="help-guide-trigger" onclick="openHelpGuide()" type="button">📘 Como usar — 5 passos</button><section class="panel"><div class="miniCounter" aria-live="polite"><span id="count">0 dezenas selecionadas</span></div><div class="balls" id="balls"></div><div class="actions selection-actions"><button id="excludeModeBtn" onclick="chooseMode('exclude')">▤ Excluir</button><button id="fixModeBtn" onclick="chooseMode('fix')">⚑ Fixar</button><button id="completeBtn" onclick="complete()">＋ Completar</button><button onclick="clearSelection()">Limpar seleção</button></div><div class="play-visibility-row"><span class="play-help" id="playHelp"><span aria-hidden="true" class="alert-symbol"><svg height="25" viewbox="0 0 32 30" width="27" xmlns="http://www.w3.org/2000/svg"><path d="M16 2 L30 27 H2 Z" fill="#f32424" stroke="#a90000" stroke-linejoin="round" stroke-width="1.5"></path><rect fill="#000" height="10" rx="1" width="3" x="14.5" y="10"></rect><circle cx="16" cy="23.5" fill="#000" r="1.8"></circle></svg></span> Só ligue o botão se for fazer cruzamento. Se não for, deixe-o desligado.</span><button aria-label="Mostrar ou ocultar Play 1 e Play 2" aria-pressed="false" id="playsVisibility" onclick="togglePlaysVisibility()" type="button">OFF</button></div></section><section id="plays"></section><section class="panel"><div class="actions" id="gameActions"><button class="green" id="mainGenerateBtn" onclick="handleMainGenerate()">▶ Gerar jogos</button><button onclick="openSavedGamesScreen()">▣ Jogos salvos</button></div></section><section class="panel" id="painelJogosAntigoOculto" style="display:none!important"><div style="background:#25211b;color:#ffda74;padding:8px 12px;border-radius:10px;display:flex;align-items:center;min-height:34px;font-size:15px">JOGOS GERADOS <span id="gamesBadge" style="margin-left:auto;background:linear-gradient(#fff5c4,#e9bc4d);color:#211b12;border:1px solid #a57c25;border-radius:7px;padding:3px 8px;font-size:12px;font-weight:800;white-space:nowrap">0 jogos</span></div><button class="conferidor-trigger" onclick="openConferidor()" type="button">CONFERIDOR</button><div id="games"></div></section><p class="notice">Arquivo independente • O aplicativo oficial não será modificado.</p></main><div aria-label="Conferidor de resultados" aria-modal="true" class="conf-overlay" id="confOverlay" role="dialog"><div class="conf-box"><div class="conf-title" id="confTitle">Resultado — Lotofácil</div><div class="conf-nav"><button aria-label="Concurso anterior" onclick="moveContest(-1)">◀◀</button><input id="confContest" inputmode="numeric" onchange="loadContest(Number(this.value))" placeholder="Nº concurso" type="number"/><button aria-label="Próximo concurso" onclick="moveContest(1)">▶▶</button></div><div class="conf-balls" id="confBalls"></div><div class="conf-date" id="confDate"></div><div aria-live="polite" class="conf-status" id="confStatus"></div><div class="conf-bottom"><button onclick="loadContest(null)">Atualizar resultado</button><button onclick="closeConferidor()">Fechar ✕</button></div></div></div><div aria-label="Configurar desdobramento" aria-modal="true" class="config-overlay" id="configOverlay" role="dialog"><div class="config-box gold-config"><h2><span class="config-gear">⚙</span> CONFIGURAR DESDOBRAMENTO</h2><div class="gold-selected">SELECIONADO: <span id="goldSelected">0</span> DEZENAS</div><p class="gold-info" id="goldInfo">Escolha a quantidade de dezenas por cartão e a quantidade de jogos.</p><input id="chosenModal" readonly hidden><section class="gold-config-card"><h3>Dezenas por cartão</h3><input class="gold-range" id="goldReduceRange" type="range" min="1" max="25" value="15" oninput="goldSet('reduce',this.value)"><div class="gold-step"><button type="button" onclick="goldStep('reduce',-1)">−</button><div class="gold-value" id="goldReduceValue">15</div><button type="button" onclick="goldStep('reduce',1)">+</button></div><input id="reduceModal" type="number" min="1" inputmode="numeric" hidden></section><section class="gold-config-card"><h3 id="goldQtyTitle">Quantidade de jogos: 1 – 500</h3><input class="gold-range" id="goldQtyRange" type="range" min="1" max="500" value="15" oninput="goldSet('qty',this.value)"><div class="gold-step"><button type="button" onclick="goldStep('qty',-1)">←</button><div class="gold-value" id="goldQtyValue">15</div><button type="button" onclick="goldStep('qty',1)">→</button></div><div class="gold-price" id="goldPrice">R$ 0,00</div><input id="quantityModal" type="number" min="1" max="500" inputmode="numeric" hidden></section><div id="configError" role="alert"></div><div class="config-buttons"><button type="button" onclick="closeConfig()">CANCELAR</button><button type="button" onclick="confirmConfig()">CONFIRMAR ✓</button></div></div></div><div class="group-overlay" id="groupOverlay"><div class="group-box"><h3>DESDOBRAR EXCLUSÕES — PLAY 1 / 2</h3><p class="group-note" id="groupInfo"></p><label>Excluir por combinação<input id="groupExclude" min="1" oninput="updateGroupInfo()" type="number" value="3"/></label><label>Reduzir restantes para<input id="groupReduce" min="1" type="number" value="21"/></label><label>Jogos por grupo<input id="groupQty" max="100" min="1" type="number" value="10"/></label><p id="groupError" style="color:#b00020;font-size:12px"></p><div class="group-buttons"><button onclick="closeGroup()">Cancelar</button><button onclick="confirmGroup()">Gerar grupos</button></div></div></div><div aria-label="Reduzir para" aria-modal="true" class="group-overlay" id="reducePickerOverlay" role="dialog"><div class="group-box reduce-small-box"><h3>Reduzir para</h3><div id="reducePickerOptions" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:8px 0"></div><div class="reduce-close-row"><button onclick="closeReducePicker()" type="button">Fechar</button></div></div></div><div aria-label="Como usar o Desdobrador Pro" aria-modal="true" class="help-guide-overlay" id="helpGuideOverlay" role="dialog"><div class="help-guide-box"><div class="help-guide-title">📘 COMO USAR — 5 PASSOS</div>
 <div class="help-guide-step"><h3><span class="help-guide-number">1</span> Escolha as dezenas</h3><p>Selecione sua loteria, ligue o <b>Play 1</b> e toque nas dezenas do volante. Elas aparecem na grade do Play 1. Se quiser outro conjunto independente, ligue o <b>Play 2</b>.</p><p><b>Exemplo:</b> no Play 1, escolha 01, 02, 03, 04 e 05.</p></div>
@@ -1300,6 +1298,17 @@ function confirmarFixasImportadas(play){
  play.backup=null;
  render();
 }
+function mostrarPlaysDesktop(){
+ document.body.classList.add('desktop-play-layout');
+ requestAnimationFrame(()=>{
+  document.querySelector('.selection-actions').scrollIntoView({block:'start',behavior:'instant'});
+ });
+}
+window.thorAbrirPlaysDesktop=function(){
+ if(document.body.classList.contains('desktop-play-layout'))return;
+ if(!playsVisible)togglePlaysVisibility();
+ mostrarPlaysDesktop();
+};
 (function(){
  let data;
  try{
@@ -1331,9 +1340,8 @@ function confirmarFixasImportadas(play){
  updatePlaysVisibility();
  render();
  const desktopTracker=data.origem==='rastreador'&&matchMedia('(min-width:800px) and (pointer:fine)').matches;
- if(desktopTracker)document.body.classList.add('tracker-desktop-import');
- const destino=desktopTracker?document.querySelector('.selection-actions'):document.getElementById('plays');
- requestAnimationFrame(()=>destino.scrollIntoView({block:'start',behavior:'instant'}));
+ if(desktopTracker)mostrarPlaysDesktop();
+ else requestAnimationFrame(()=>document.getElementById('plays').scrollIntoView({block:'start',behavior:'instant'}));
 })();
 </script>
 </body></html>
