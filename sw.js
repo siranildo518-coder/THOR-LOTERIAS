@@ -1,3 +1,3 @@
 // THOR V402 — cadastro: mostrar senha e copiar credenciais
-importScripts('./sw-core-thor7.js?v=thor-v638-turbo-rolagem-ajustes');
+importScripts('./sw-core-thor7.js?v=thor-v639-super-cruzamentos');
 
