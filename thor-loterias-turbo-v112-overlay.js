@@ -1,5 +1,5 @@
 (function(){
-  const src='./Thor-Turbo.html?thor_force_update=632';
+  const src='./Thor-Turbo.html?thor_force_update=638';
   let layer,frame,opened=false,loaded=false;
 
   const mobile=()=>matchMedia('(max-width:650px)').matches||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
@@ -9,10 +9,12 @@
   function read(){try{sizes={...defaults,...JSON.parse(localStorage.getItem(key)||'{}')}}catch(_){}}
   function fit(){
     if(!layer||!opened)return;
-    const base=mobile()?innerWidth:Math.max(320,innerWidth-252);
-    const w=mobile()?innerWidth:Math.min(innerWidth-128,base*sizes.w/100);
-    layer.style.cssText='position:fixed;inset:0;z-index:2147483000;visibility:visible;pointer-events:auto;background:#10141c;display:flex;justify-content:center;align-items:flex-start;overflow:hidden';
-    frame.style.cssText='display:block;border:0;background:#fff0bf;flex:none;width:'+w+'px!important;height:'+(mobile()?innerHeight:innerHeight/sizes.h*100)+'px!important;max-width:none!important;transform:scaleY('+(mobile()?1:sizes.h/100)+');transform-origin:top center';
+    const desktop=!mobile();
+    const horizontal=desktop?sizes.w/100:1;
+    const vertical=desktop?sizes.h/100:1;
+    layer.style.cssText='position:fixed;inset:0;z-index:2147483000;visibility:visible;pointer-events:auto;background:#000;display:flex;justify-content:center;align-items:flex-start;overflow:hidden';
+    const width=desktop?'calc((100vw - 3cm) / '+horizontal+')':'100vw';
+    frame.style.cssText='display:block;border:0;background:#fff0bf;flex:none;width:'+width+'!important;height:'+(innerHeight/vertical)+'px!important;max-width:none!important;transform:scale('+horizontal+','+vertical+');transform-origin:top center';
     try{const d=frame.contentDocument;let st=d.getElementById('thorTurboSizes631');if(!st){st=d.createElement('style');st.id='thorTurboSizes631';d.head.append(st)}
     st.textContent='.lottery-tabs button{min-width:'+Math.round(68*sizes.mw/100)+'px!important;height:'+Math.round(27*sizes.mh/100)+'px!important;font-size:'+11*sizes.f/100+'px!important}.feature{min-height:'+Math.round(52*sizes.b/100)+'px!important;height:auto!important}.feature b{font-size:'+14*sizes.f/100+'px!important}.feature small{font-size:'+11*sizes.f/100+'px!important}';
     }catch(_){}
@@ -27,7 +29,6 @@
   },true);
   window.addEventListener('resize',fit);
   function show(){
-    if(layer.parentNode!==document.documentElement)document.documentElement.appendChild(layer);
     read();fit();
   }
 
@@ -46,7 +47,7 @@
     });
     frame.src=src;
     layer.appendChild(frame);
-    document.body.appendChild(layer);
+    document.documentElement.appendChild(layer);
   }
 
   window.thorAbrirLoteriasTurbo=function(){
@@ -88,7 +89,8 @@
   });
 
   if(typeof thorPrepararTelaEmSegundoPlano==='function'){
-    thorPrepararTelaEmSegundoPlano(prepare,150,900);
+    if(mobile())thorPrepararTelaEmSegundoPlano(prepare,150,900);
+    else prepare();
     const atalho=document.getElementById('btnLoteriasTurboBreve');
     atalho?.addEventListener('pointerdown',prepare,{once:true,passive:true});
     atalho?.addEventListener('focus',prepare,{once:true});
