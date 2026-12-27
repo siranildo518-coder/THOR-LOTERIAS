@@ -842,7 +842,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v645-rastreadores-rolagem-completa'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v646-super-cruzamentos-integrado'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -5700,7 +5700,7 @@ html.thorGlobal609 body #overlayTendencia #tendUltimoResultado .result-ball-sm{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V645 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V646 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -5970,9 +5970,9 @@ html.thorGlobal609 body #overlayTendencia #tendUltimoResultado .result-ball-sm{
 <button type="button" class="home-feature-card" id="btnLinhasColunasProHome" style="--fc:#16a085"><span class="hfc-icon">▦</span><span><strong>Linhas e Colunas Pro</strong></span></button>
 <button type="button" class="home-feature-card" id="btnFalhasIntervaloHome" style="--fc:#c48a24" onclick="thorAbrirFalhasIntervalo(event)" title="Abrir Falhas por Intervalo"><span class="hfc-icon">▥</span><span><strong>Falhas por Intervalo</strong></span></button>
 <button type="button" class="home-feature-card" id="btnConferidorAcertosHome" style="--fc:#00a66a"><span class="hfc-icon" aria-hidden="true">✓</span><span><strong>Conferidor de Acertos</strong><small>Confira o acerto dos seus jogos</small></span></button>
-<button type="button" class="home-feature-card" id="btnSuperCruzamentosHome" style="--fc:#a15be8;cursor:default" disabled>
+<button type="button" class="home-feature-card" id="btnSuperCruzamentosHome" style="--fc:#a15be8">
  <span class="hfc-icon" aria-hidden="true">⇄</span>
- <span><strong>Super Cruzamentos</strong><small>Quentes, mornos e frios</small><small>Em breve</small></span>
+ <span><strong>Super Cruzamentos</strong><small>Quentes, mornos e frios</small></span>
 </button>
 </div>
 </div>
@@ -18420,6 +18420,20 @@ function thorPrepararTelaEmSegundoPlano(preparar, atraso=600, limite){
   else window.addEventListener('load',agendar,{once:true});
 }
 </script>
+<style>
+#thorSuperCruzamentosIntegrado > button{
+ height:36px;
+ width:100%;
+ padding:0 12px;
+ border:0;
+ background:#0a2930;
+ color:#fff;
+ text-align:left;
+ font:700 14px Arial,sans-serif;
+}
+html:not(.thorGlobal609) #thorSuperCruzamentosIntegrado > iframe{height:calc(100% - 36px)!important}
+html.thorGlobal609 #thorSuperCruzamentosIntegrado > button{display:none}
+</style>
 <script id="thorTelasSobreHomeV205Rapido">
 (function(){
   var telas=new Map(),ativa=null,ultimoToque=0;
@@ -18473,7 +18487,18 @@ function thorPrepararTelaEmSegundoPlano(preparar, atraso=600, limite){
     t=document.createElement('div');
     t.style.cssText='display:none;position:fixed;inset:0;z-index:2147483000;background:#f7f9fc';
     var frame=document.createElement('iframe');
-    frame.title=chave.includes('gerador')?'Gerador de Palpites':'Falhas Pro';
+    const superCruzamentos=chave.endsWith('/super-cruzamentos.html');
+    frame.title=superCruzamentos?'Super Cruzamentos':chave.includes('gerador')?'Gerador de Palpites':'Falhas Pro';
+    if(superCruzamentos){
+      t.id='thorSuperCruzamentosIntegrado';
+      t.style.background='#0a2930';
+      const back=document.createElement('button');
+      back.type='button';
+      back.textContent='‹ Voltar';
+      back.setAttribute('aria-label','Voltar à tela inicial');
+      back.addEventListener('click',voltar);
+      t.appendChild(back);
+    }
     frame.style.cssText='display:block;width:100%;height:100%;border:0;background:transparent';
     thorQuandoTelaPronta(frame,function(){t.dataset.pronto='1';if(ativa===t)t.style.display='block'});
     if(frame.title==='Falhas Pro'){frame.addEventListener('load',function(){t.dataset.pronto='1';if(ativa===t)t.style.display='block'});setTimeout(function(){if(ativa===t){t.dataset.pronto='1';t.style.display='block'}},1800)}
@@ -18492,12 +18517,12 @@ function thorPrepararTelaEmSegundoPlano(preparar, atraso=600, limite){
     try{history.pushState({thorTelaSobreHome:true},'',location.href)}catch(_){}
   }
   function acionar(e){
-    var b=e.target.closest&&e.target.closest('#btnEscolhaPraMim,#menuGeradorPalpites,#btnFalhasProHome');
+    var b=e.target.closest&&e.target.closest('#btnEscolhaPraMim,#menuGeradorPalpites,#btnFalhasProHome,#btnSuperCruzamentosHome');
     if(!b)return;
     if(e.type==='click'&&Date.now()-ultimoToque<650){e.preventDefault();e.stopImmediatePropagation();return}
     if(e.type==='pointerup'&&e.pointerType==='touch')ultimoToque=Date.now();
     e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-    abrir(b.id==='btnFalhasProHome'?'./falhas-pro.html?thor_force_update=608':'./gerador.html?thor_force_update=619');
+    abrir(b.id==='btnSuperCruzamentosHome'?'./super-cruzamentos.html?thor_force_update=646':b.id==='btnFalhasProHome'?'./falhas-pro.html?thor_force_update=608':'./gerador.html?thor_force_update=619');
   }
   document.addEventListener('pointerup',function(e){if(e.pointerType==='touch')acionar(e)},true);
   document.addEventListener('click',acionar,true);
