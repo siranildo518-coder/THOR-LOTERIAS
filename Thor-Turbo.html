@@ -1364,7 +1364,7 @@ $('calc').onclick=()=>{const rows=data();const n=Math.max(1,Number($('qtdConc').
 
 // Gerador inteligente: análise descritiva de concursos reais, sem promessas preditivas.
 const smartGenerator=document.createElement('div');smartGenerator.id='smartGenerator';smartGenerator.className='hidden';
-smartGenerator.innerHTML=`<header class="sg-hero"><img class="sg-banner-image" loading="lazy" decoding="async" alt="Gerador de Palpites Turbo" src="./turbo-imagens/30fbe76e4f0a.webp"><h2 class="sg-desktop-title">Gerador de Palpites <span>Turbo</span></h2></header>
+smartGenerator.innerHTML=`<header class="sg-hero"><img class="sg-banner-image" loading="lazy" decoding="async" alt="Gerador de Palpites Turbo" src="./turbo-imagens/30fbe76e4f0a.webp"></header>
 <section class="sg-panel sg-lottery"><div class="sg-title">ESCOLHA SUA LOTERIA</div><div class="sg-lottery-buttons" id="sgLotteryButtons"></div></section>
 <section class="sg-panel sg-config"><label class="sg-field"><span class="sg-heading"><b class="sg-index">1</b> QUANTAS DEZENAS USAR?</span><input id="sgSize" type="number" min="5" max="50" value="15"></label></section>
 <section class="sg-panel sg-config"><label class="sg-field"><span class="sg-heading"><b class="sg-index">2</b> BASE DE ANÁLISE — CONCURSOS ANTERIORES</span><input id="sgWindow" type="number" min="1" max="500" value="55"></label></section>
@@ -1985,30 +1985,10 @@ body:not(.combo-fullscreen):not(.feature-fullscreen):not(.thor-analysis-fullscre
  top:auto!important;
 }
 }
-#smartGenerator .sg-desktop-title{display:none}
 @media(min-width:650px) and (pointer:fine){
- #smartGenerator .sg-hero{
-  display:grid!important;
-  place-items:center;
-  min-height:106px!important;
-  background:radial-gradient(ellipse at center,#65451b,#1c160d 62%,#080807)!important;
-  border-block:2px solid #c99434!important;
- }
- #smartGenerator .sg-banner-image{display:none!important}
- #smartGenerator .sg-desktop-title{
-  display:block;
-  text-align:center;
-  margin:10px 12px;
-  color:#fff3cd;
-  font:800 clamp(28px,4vw,50px)/1.05 Arial,sans-serif;
-  white-space:nowrap;
-  text-shadow:0 2px 2px #000;
- }
- #smartGenerator .sg-desktop-title span{
-  display:block;
-  color:#ffba46;
-  font-size:.65em;
-  font-style:italic;
+ #smartGenerator .sg-banner-image{
+  height:clamp(125px,15vw,200px)!important;
+  aspect-ratio:auto;
  }
 }
 </style></body></html>

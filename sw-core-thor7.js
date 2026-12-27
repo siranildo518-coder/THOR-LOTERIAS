@@ -1,7 +1,7 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v640-topo-turbo-e-dezenas';
-const HOME_BUILD='Versão V640 ·';
+const CACHE_NAME='thor-loterias-v641-restaurar-banner-turbo';
+const HOME_BUILD='Versão V641 ·';
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
 const TURBO_ATUALIZADO=new Set([
@@ -119,7 +119,7 @@ self.addEventListener('fetch',event=>{
   const key=chaveCache(url);
   const saved=cache.then(store=>home?store.match(HOME_CACHE_KEY):store.match(key));
   const revisao=url.searchParams.get('thor_force_update');
-  if((TURBO_ATUALIZADO.has(file)&&['546','638','640'].includes(revisao))||(GERADOR_ATUALIZADO.has(file)&&['511','574'].includes(revisao))){
+  if((TURBO_ATUALIZADO.has(file)&&['546','638','640','641'].includes(revisao))||(GERADOR_ATUALIZADO.has(file)&&['511','574'].includes(revisao))){
     // Um worker antigo consulta a rede para esta URL. O worker atual já tem a cópia conferida.
     event.respondWith(Promise.all([cache,saved]).then(([store,response])=>
       response||buscarESalvar(req,store,key)));
