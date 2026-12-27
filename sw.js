@@ -1,3 +1,3 @@
 // THOR V402 — cadastro: mostrar senha e copiar credenciais
-importScripts('./sw-core-thor7.js?v=thor-v641-restaurar-banner-turbo');
+importScripts('./sw-core-thor7.js?v=thor-v642-topo-desdobrador');
 

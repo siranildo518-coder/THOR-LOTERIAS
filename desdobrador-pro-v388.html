@@ -1360,7 +1360,10 @@ window.thorAbrirPlaysDesktop=function(){
  updatePlaysVisibility();
  render();
  const desktopTracker=data.origem==='rastreador'&&matchMedia('(min-width:800px) and (pointer:fine)').matches;
- if(desktopTracker)mostrarPlaysDesktop();
+ if(desktopTracker){
+  document.body.classList.add('desktop-play-layout');
+  requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}));
+ }
  else requestAnimationFrame(()=>document.getElementById('plays').scrollIntoView({block:'start',behavior:'instant'}));
 })();
 </script>
