@@ -1,3 +1,3 @@
 // THOR V402 — cadastro: mostrar senha e copiar credenciais
-importScripts('./sw-core-thor7.js?v=thor-v643-desdobrador-integrado');
+importScripts('./sw-core-thor7.js?v=thor-v644-rastreadores-rolagem');
 
