@@ -1,7 +1,7 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v642-topo-desdobrador';
-const HOME_BUILD='Versão V642 ·';
+const CACHE_NAME='thor-loterias-v643-desdobrador-integrado';
+const HOME_BUILD='Versão V643 ·';
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
 const TURBO_ATUALIZADO=new Set([
@@ -125,7 +125,7 @@ self.addEventListener('fetch',event=>{
       response||buscarESalvar(req,store,key)));
     return;
   }
-  if((file==='desdobrador-pro-v388.html'&&['550','633','634','635','642'].includes(revisao))||(file==='jogos-salvos-home-v538.js'&&revisao==='575')){
+  if((file==='desdobrador-pro-v388.html'&&['550','633','634','635','642','643'].includes(revisao))||(file==='jogos-salvos-home-v538.js'&&revisao==='575')){
     event.respondWith(Promise.all([cache,saved]).then(([store,response])=>
       response||buscarESalvar(req,store,key)));
     return;
