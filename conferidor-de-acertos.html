@@ -611,7 +611,7 @@ function showSavedConfirmation(){
  if(!t){t=document.createElement('div');t.id='savedConfirmation';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:12%;transform:translateX(-50%);z-index:2147483647;background:#24743e;color:white;border:1px solid #fff;border-radius:24px;padding:12px 24px;font:600 15px system-ui,sans-serif;box-shadow:0 3px 12px #0003;white-space:nowrap;pointer-events:none';document.body.appendChild(t)}
  t.textContent='✓ Jogos salvos';t.hidden=false;clearTimeout(savedConfirmationTimer);savedConfirmationTimer=setTimeout(()=>{t.hidden=true},2500);
 }
-async function confirmSaveCurrentGames(){await savedReady;if(savedBusy)return;savedBusy=true;try{
+async function confirmSaveCurrentGames(){await savedReady;if(savedBusy)return;const pending=prizeRemovalForCurrentSet();savedBusy=true;try{
   if(!games.length){closeSaveModal();return}
   if(duplicateGameWarnings.length){closeSaveModal();notifyDuplicateGames();return}
   const mode=document.getElementById('mode').value;
@@ -624,9 +624,9 @@ async function confirmSaveCurrentGames(){await savedReady;if(savedBusy)return;sa
   const draw=officialResult&&officialResult.mode===mode?{contest:officialResult.contest||'',date:officialResult.date||'',time:officialResult.time||officialResult.horario||''}:{contest:'',date:'',time:''};
   const newId=Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
   items.unshift({id:newId,name:cleanName,mode,games:fresh.map(g=>({nums:g.nums.slice(),selected:g.selected})),draw,savedAt:new Date().toISOString()});
-  try{await persistSavedSets(items);loadedSavedSetId='';document.getElementById('savedSets').hidden=false;renderSavedSets();document.getElementById('pasteHelp').textContent='Jogos salvos como "'+cleanName+'".';closeSaveModal();showSavedConfirmation()}
+  try{await persistSavedSets(items);if(pendingPrizeRemoval===pending)pendingPrizeRemoval=null;loadedSavedSetId='';document.getElementById('savedSets').hidden=false;renderSavedSets();document.getElementById('pasteHelp').textContent='Jogos salvos como "'+cleanName+'".';closeSaveModal();showSavedConfirmation()}
   catch(e){alert('Não foi possível salvar neste navegador: '+e.message);}
-}finally{savedBusy=false}}
+}finally{savedBusy=false;updatePrizeActions()}}
 function loadSavedSet(id){pendingPrizeRemoval=null;duplaPickerOpen=false;duplaDrawChoice=0;syncDuplaPicker();
   const item=savedCache.find(x=>x.id===id);if(!item)return;
   if(item.mode!==document.getElementById('mode').value)return;savedAutoCheck=true;checkedGamesKey="";loadedSavedSetId=id;renderSavedSets();
@@ -2549,6 +2549,8 @@ html[data-thor-theme] body #workspace .saved-grid .saved-load[data-mode="lf"] .s
 #quickPrizeScores{display:flex;flex-wrap:wrap;gap:4px}
 #quickPrizeFooter{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;font:700 11px system-ui,sans-serif}
 #quickPrizeMenu button{min-width:28px;height:26px;min-height:26px;padding:2px 5px;border:1px solid #81988b;border-radius:5px;background:#eaf5ec;color:#193c2b;font:700 11px system-ui,sans-serif}
+#workspace #quickPrizeScores button[aria-pressed="false"]{background:#edf1ee!important;background-image:none!important;color:#53665a!important;border:1px solid #b2c0b6!important;box-shadow:none!important;text-shadow:none!important;opacity:.76!important}
+#workspace #quickPrizeScores button[aria-pressed="true"]{background:linear-gradient(#50ae64,#176a37)!important;color:#fff!important;border:1px solid #176a37!important;opacity:1!important}
 #quickPrizeMenu button[aria-pressed="true"],#quickPrizeMenu #quickPrizeConfirm:not(:disabled){background:#214e38;color:#fff}
 #quickPrizeConfirm:disabled{opacity:.45}
 </style>
@@ -2580,9 +2582,9 @@ function closePrizeMenu(){
 }
 function updatePrizeActions(){
  const available=prizeGamesByScore().size>0;
- prizeAction('quickPrizeDelete').disabled=!available||!loadedSavedSetId||savedBusy;
+ prizeAction('quickPrizeDelete').disabled=!available||savedBusy;
  prizeAction('quickPrizeCopy').disabled=!available;
- prizeAction('quickPrizeSave').disabled=!prizeRemovalForCurrentSet()||savedBusy;
+ prizeAction('quickPrizeSave').disabled=!prizeRemovalForCurrentSet()||(!loadedSavedSetId&&!games.length)||savedBusy;
  closePrizeMenu();
 }
 function openPrizeMenu(type,button){
@@ -2615,19 +2617,24 @@ function prizeGamesText(list){
 }
 function stagePrizeRemoval(score,indices){
  const item=savedCache.find(x=>x.id===loadedSavedSetId);
- if(!item||!indices.length||savedBusy)return;
+ if((loadedSavedSetId&&!item)||!indices.length||savedBusy)return;
  const removed=new Set(indices),remaining=games.filter((g,i)=>!removed.has(i));
  const preview=prizeGamesText(remaining);
- pendingPrizeRemoval={id:item.id,original:prizeRemovalForCurrentSet()?.original??JSON.stringify(item.games),preview};
+ pendingPrizeRemoval={id:loadedSavedSetId,original:prizeRemovalForCurrentSet()?.original??JSON.stringify(item?.games),preview};
  prizeAction('input').value=preview;
  if(checkedGamesKey)checkedGamesKey=gameCheckKey();
  renderGames();
- refreshNotice(indices.length+' jogos de '+score+' acertos removidos. Toque em Salvar para gravar.');
+ refreshNotice(indices.length+' jogos de '+score+' acertos removidos.'+(remaining.length||item?' Toque em Salvar para gravar.':' Nenhum jogo restante.'));
 }
 async function savePrizeRemoval(){
  await savedReady;
  const pending=prizeRemovalForCurrentSet();
  if(!pending||savedBusy)return;
+ if(!pending.id){
+  if(!games.length)return;
+  prizeAction('saveName').value=titles[prizeAction('mode').value]||'Meus jogos';
+  return confirmSaveCurrentGames();
+ }
  const items=readSavedSets(),item=items.find(x=>x.id===pending.id);
  if(!item){refreshNotice('Lote indisponível.');return}
  savedBusy=true;updatePrizeActions();
