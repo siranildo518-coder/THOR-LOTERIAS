@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-27T14:53:09.937235+00:00",
+  "atualizadoEm": "2026-12-28T21:00:15.506917+00:00",
   "fonte": "API oficial Loterias CAIXA",
   "loterias": {
     "megasena": [
@@ -4489,6 +4489,21 @@
     ],
     "diadesorte": [
       {
+        "concurso": 1382,
+        "data": "27/12/2026",
+        "dezenas": [
+          7,
+          10,
+          13,
+          17,
+          20,
+          25,
+          26
+        ],
+        "mesSorte": "Outubro",
+        "fonte": "API Loterias CAIXA (guto-alves)"
+      },
+      {
         "concurso": 1381,
         "data": "24/12/2026",
         "dezenas": [
@@ -5844,19 +5859,6 @@
           21,
           28,
           31
-        ]
-      },
-      {
-        "concurso": 1280,
-        "data": "24/08/2026",
-        "dezenas": [
-          5,
-          10,
-          17,
-          22,
-          25,
-          28,
-          30
         ]
       }
     ],
