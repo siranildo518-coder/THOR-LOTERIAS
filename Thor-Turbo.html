@@ -1369,7 +1369,7 @@ smartGenerator.innerHTML=`<header class="sg-hero"><img class="sg-banner-image" l
 <section class="sg-panel sg-config"><label class="sg-field"><span class="sg-heading"><b class="sg-index">1</b> QUANTAS DEZENAS USAR?</span><input id="sgSize" type="number" min="5" max="50" value="15"></label></section>
 <section class="sg-panel sg-config"><label class="sg-field"><span class="sg-heading"><b class="sg-index">2</b> BASE DE ANÁLISE — CONCURSOS ANTERIORES</span><input id="sgWindow" type="number" min="1" max="500" value="55"></label></section>
 <section class="sg-panel sg-config"><div class="sg-heading"><b class="sg-index">3</b> TIPO DE PALPITE</div><div class="sg-strategies" id="sgStrategyButtons"><button type="button" data-sgstrategy="balanced">⚖ Equilibrado</button><button type="button" data-sgstrategy="hot">🔥 Quentes</button><button type="button" data-sgstrategy="cold">❄ Frias e atrasadas</button><button type="button" data-sgstrategy="irregular">📈 Irregulares</button><button type="button" data-sgstrategy="mixed">★ Melhores opções</button></div><select id="sgStrategy" aria-label="Estratégia" hidden><option value="balanced">Equilibrada</option><option value="hot">Quentes</option><option value="cold">Frias</option><option value="irregular">Irregulares</option><option value="mixed">Misturadas</option></select></section>
-<section class="sg-panel sg-config"><label class="sg-field"><span class="sg-heading"><b class="sg-index">4</b> QUANTIDADE DE JOGOS (1 A 100)</span><input id="sgQuantity" type="number" min="1" max="100" value="10"></label></section>
+<section class="sg-panel sg-config"><label class="sg-field"><span class="sg-heading"><b class="sg-index">4</b> QUANTIDADE DE JOGOS (1 A 1.000)</span><input id="sgQuantity" type="number" min="1" max="1000" value="10"></label></section>
 <div class="sg-actions"><button class="sg-btn sg-generate" id="sgGenerate">🎲 GERAR PALPITES</button><button class="sg-btn sg-save" id="sgSave" type="button">💾 SALVAR JOGOS</button><button class="sg-btn sg-copy" id="sgCopyTop" type="button">📋 COPIAR JOGOS</button><button class="sg-btn sg-clear" id="sgClear" type="button">🗑 LIMPAR</button></div>
 <p class="sg-help sg-message" id="sgNote">Importe sua base de concursos para começar.</p>
 <section class="sg-panel sg-analysis"><div class="sg-title">📊 ANÁLISE DOS PADRÕES</div><div id="sgStats" class="sg-stats"></div><div class="sg-help" id="sgSummary"></div><div class="sg-balls" id="sgRanking"></div></section>
@@ -1452,7 +1452,8 @@ function sgGenerateGames(){
  sgLastGenerated=null;
  const a=smartRefresh();if(a.rows.length<3){sgEl('sgNote').textContent='É necessário ter pelo menos 3 concursos na base para calcular os palpites.';return}
  const size=Math.min(a.universe.length,Math.max(sgDrawCount(),Math.floor(+sgEl('sgSize').value||sgDrawCount())));
- const qty=Math.min(100,Math.max(1,Math.floor(+sgEl('sgQuantity').value||10))),strategy=sgEl('sgStrategy').value;
+ const qty=Math.min(Number(sgEl('sgQuantity').max),Math.max(1,Math.floor(+sgEl('sgQuantity').value||10))),strategy=sgEl('sgStrategy').value;
+ sgEl('sgQuantity').value=qty;
  const possible=sgPossible(a.universe.length,size,qty);
  if(possible<qty){sgEl('sgNote').textContent=`Com ${size} dezenas existem apenas ${possible} jogos distintos. Reduza a quantidade.`;return}
  const modes=['balanced','hot','cold','irregular'],seen=new Set(),usage=Array(a.universe.length+1).fill(0),candidates=[];

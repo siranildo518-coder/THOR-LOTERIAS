@@ -2545,7 +2545,7 @@ html[data-thor-theme] body #workspace .saved-grid .saved-load[data-mode="lf"] .s
 #workspace #quickPrizeActions>#quickPrizeCopy{background:linear-gradient(#4b9fee,#1558a7)!important;color:#fff!important;border-color:#164e90!important;border-radius:50%!important}
 #workspace #quickPrizeActions>#quickPrizeSave{background:linear-gradient(#50b862,#137337)!important;color:#fff!important;border-color:#12632f!important;border-radius:50%!important}
 #workspace #quickPrizeActions>button:disabled{opacity:.4!important}
-#quickPrizeMenu{position:absolute;right:0;top:34px;z-index:20;padding:6px;border:1px solid #284435;border-radius:9px;background:#f5fbf6;color:#193c2b;box-shadow:0 3px 8px #0003}
+#quickPrizeMenu{position:absolute;width:max-content;max-width:min(280px,100%);right:0;top:34px;z-index:20;padding:6px;border:1px solid #284435;border-radius:9px;background:#f5fbf6;color:#193c2b;box-shadow:0 3px 8px #0003}
 #quickPrizeScores{display:flex;flex-wrap:wrap;gap:4px}
 #quickPrizeFooter{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;font:700 11px system-ui,sans-serif}
 #quickPrizeMenu button{min-width:28px;height:26px;min-height:26px;padding:2px 5px;border:1px solid #81988b;border-radius:5px;background:#eaf5ec;color:#193c2b;font:700 11px system-ui,sans-serif}
@@ -2560,15 +2560,14 @@ function prizeRemovalForCurrentSet(){
  const pending=pendingPrizeRemoval;
  return pending&&pending.id===loadedSavedSetId&&pending.preview===prizeAction('input').value?pending:null;
 }
-let prizeActionType=null,prizeScore=null;
+let prizeActionType=null;
+const selectedPrizeScores=new Set();
 function prizeGamesByScore(){
- const minimum={lf:11,mega:4,quina:2,lotomania:15,dupla:3,dia:4,timemania:3,super:3};
  const mode=prizeAction('mode').value;
  const groups=new Map();
  for(const row of document.querySelectorAll('#output .game[data-checked="1"]')){
   if(row.dataset.mode!==mode)continue;
   const hits=Number(row.dataset.hits);
-  if(hits<minimum[mode]&&!(mode==='lotomania'&&hits===0))continue;
   if(!groups.has(hits))groups.set(hits,[]);
   groups.get(hits).push(Number(row.dataset.gameOrder));
  }
@@ -2578,7 +2577,7 @@ function closePrizeMenu(){
  prizeAction('quickPrizeMenu').hidden=true;
  for(const id of ['quickPrizeDelete','quickPrizeCopy'])prizeAction(id).setAttribute('aria-expanded','false');
  prizeActionType=null;
- prizeScore=null;
+ selectedPrizeScores.clear();
 }
 function updatePrizeActions(){
  const available=prizeGamesByScore().size>0;
@@ -2592,30 +2591,43 @@ function openPrizeMenu(type,button){
  closePrizeMenu();
  prizeActionType=type;
  button.setAttribute('aria-expanded','true');
- const scores=prizeAction('mode').value==='lf'?[15,14,13,12,11]:[...prizeGamesByScore().keys()].sort((a,b)=>b-a);
+ const groups=prizeGamesByScore();
+ const standard=prizeAction('mode').value==='lf'?[15,14,13,12,11]:[];
+ const scores=[...new Set([...standard,...groups.keys()])].sort((a,b)=>b-a);
  const label=type==='delete'?'Excluir':'Copiar';
- prizeAction('quickPrizeLabel').textContent=label;
- prizeAction('quickPrizeConfirm').disabled=true;
  const options=prizeAction('quickPrizeScores');
- options.replaceChildren(...scores.map(score=>{
+ function updateSelection(){
+  const all=selectedPrizeScores.size===scores.length;
+  for(const option of options.children){
+   const pressed=option.dataset.score==='all'?all:selectedPrizeScores.has(Number(option.dataset.score));
+   option.setAttribute('aria-pressed',String(pressed));
+  }
+  const selected=scores.filter(score=>selectedPrizeScores.has(score));
+  prizeAction('quickPrizeLabel').textContent=all?label+' todos os jogos':selected.length?label+' jogos de '+selected.join(', '):label;
+  prizeAction('quickPrizeConfirm').disabled=!selected.length;
+ }
+ options.replaceChildren(...['all',...scores].map(score=>{
   const option=document.createElement('button');
   option.type='button';
-  option.textContent=score;
-  option.setAttribute('aria-pressed','false');
+  option.dataset.score=score;
+  option.textContent=score==='all'?'Todos':score;
   option.onclick=()=>{
-   prizeScore=score;
-   for(const sibling of options.children)sibling.setAttribute('aria-pressed',String(sibling===option));
-   prizeAction('quickPrizeLabel').textContent=label+' jogos de '+score;
-   prizeAction('quickPrizeConfirm').disabled=false;
+   if(score==='all'){
+    if(selectedPrizeScores.size===scores.length)selectedPrizeScores.clear();
+    else scores.forEach(value=>selectedPrizeScores.add(value));
+   }else if(selectedPrizeScores.has(score))selectedPrizeScores.delete(score);
+   else selectedPrizeScores.add(score);
+   updateSelection();
   };
   return option;
  }));
+ updateSelection();
  prizeAction('quickPrizeMenu').hidden=false;
 }
 function prizeGamesText(list){
  return list.map(g=>g.nums.map(n=>String(n).padStart(2,'0')).join(' ')).join('\n');
 }
-function stagePrizeRemoval(score,indices){
+function stagePrizeRemoval(indices){
  const item=savedCache.find(x=>x.id===loadedSavedSetId);
  if((loadedSavedSetId&&!item)||!indices.length||savedBusy)return;
  const removed=new Set(indices),remaining=games.filter((g,i)=>!removed.has(i));
@@ -2624,7 +2636,7 @@ function stagePrizeRemoval(score,indices){
  prizeAction('input').value=preview;
  if(checkedGamesKey)checkedGamesKey=gameCheckKey();
  renderGames();
- refreshNotice(indices.length+' jogos de '+score+' acertos removidos.'+(remaining.length||item?' Toque em Salvar para gravar.':' Nenhum jogo restante.'));
+ refreshNotice(indices.length+' jogos removidos.'+(remaining.length||item?' Toque em Salvar para gravar.':' Nenhum jogo restante.'));
 }
 async function savePrizeRemoval(){
  await savedReady;
@@ -2651,12 +2663,12 @@ prizeAction('quickPrizeDelete').onclick=e=>openPrizeMenu('delete',e.currentTarge
 prizeAction('quickPrizeCopy').onclick=e=>openPrizeMenu('copy',e.currentTarget);
 prizeAction('quickPrizeSave').onclick=savePrizeRemoval;
 prizeAction('quickPrizeConfirm').onclick=async()=>{
- const type=prizeActionType,score=prizeScore;
- if(!type||score===null)return;
- const indices=prizeGamesByScore().get(score)||[];
+ const type=prizeActionType;
+ if(!type||!selectedPrizeScores.size)return;
+ const indices=[...prizeGamesByScore()].filter(([score])=>selectedPrizeScores.has(score)).flatMap(([,rows])=>rows).sort((a,b)=>a-b);
  closePrizeMenu();
- if(!indices.length){refreshNotice('Nenhum jogo de '+score+' acertos.');return}
- if(type==='delete'){stagePrizeRemoval(score,indices);return}
+ if(!indices.length){refreshNotice('Nenhum jogo nas pontuações escolhidas.');return}
+ if(type==='delete'){stagePrizeRemoval(indices);return}
  const txt=prizeGamesText(indices.map(i=>games[i]));
  try{
   if(!navigator.clipboard?.writeText)throw new Error();
