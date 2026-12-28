@@ -1,5 +1,5 @@
 (function(){
- const url='./desdobrador-pro-v388.html?thor_force_update=653';
+ const url='./desdobrador-pro-v388.html?thor_force_update=654';
  const seletor='[data-enviar-desdobrador]';
  const style=document.createElement('style');
  style.textContent=`
@@ -76,7 +76,7 @@
   if(!button||!origem?.isConnected){fechar();return}
   const {loteria,fixas,falhas}=origem.dataset;
   const dezenas=value=>value?value.split(',').map(Number):[];
-  const dados={type:'THOR_ENVIAR_DESDOBRADOR',loteria,fixas:dezenas(fixas),falhas:dezenas(falhas),destino:button.value};
+  const dados={type:'THOR_ENVIAR_DESDOBRADOR',loteria,fixas:dezenas(fixas),falhas:dezenas(falhas),destino:button.value,origem:location.pathname.split('/').pop()};
   fechar(true);
   if(top!==window)top.postMessage(dados,location.origin);
   else{

@@ -1349,30 +1349,30 @@ window.thorAbrirPlaysDesktop=function(){
   const fixas=normalizar(data.fixas),falhas=normalizar(data.falhas);
   if(!fixas.length&&!falhas.length||[...fixas,...falhas].some(n=>!Number.isInteger(n)||n<1||n>total))return;
   setLottery(indice);
-  const fixasSet=new Set(fixas);
   const grupo = new Set([...fixas,...falhas]);
+  const fixasPlay1=data.origem==='linhas-colunas-pro-v315.html'?fixas:[];
   const restantes=Array.from({length:total},(_,i)=>i+1).filter(n=>!grupo.has(n));
   playsVisible=data.destino==='pro';
   if(playsVisible){
    selected=new Set(Array.from({length:total},(_,i)=>i+1));
-   const variaveisPlay1=grupo.size-fixas.length;
+   const variaveisPlay1=grupo.size-fixasPlay1.length;
    const retirarPlay1=Math.min(2,Math.max(0,variaveisPlay1-1),total-tamanho);
    const retirarPlay2=Math.min(2,Math.max(0,restantes.length-1),total-tamanho-retirarPlay1);
    const grupos=[
-    {nums:[...grupo].sort((a,b)=>a-b),fixas,variaveis:variaveisPlay1,reduce:variaveisPlay1-retirarPlay1},
+    {nums:[...grupo].sort((a,b)=>a-b),fixas:fixasPlay1,variaveis:variaveisPlay1,reduce:variaveisPlay1-retirarPlay1},
     {nums:restantes,fixas:[],variaveis:restantes.length,reduce:restantes.length-retirarPlay2}
    ];
    grupos.forEach(({nums,fixas,variaveis,reduce},i)=>{
     Object.assign(plays[i],{
      nums,on:nums.length>0,locked:nums.length>0,fixedNums:fixas,reduce,
      quantity:variaveis?Math.min(10,countPossible(variaveis,reduce)):null,
-     activeAction:variaveis?'unfold':nums.length?'fix':null
+     activeAction:fixas.length&&!variaveis?'fix':null
     });
    });
    activePlayIndex=grupo.size?0:1;
   }else{
-   fixed=fixasSet;
-   excluded=new Set(falhas.filter(n=>!fixasSet.has(n)));
+   fixed=new Set(fixas);
+   excluded=new Set(falhas.filter(n=>!fixed.has(n)));
    selected=new Set([...fixas,...restantes]);
   }
   updatePlaysVisibility();
