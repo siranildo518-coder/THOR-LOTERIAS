@@ -1,12 +1,12 @@
 (function(){
- const url='./desdobrador-pro-v388.html?thor_force_update=652';
+ const url='./desdobrador-pro-v388.html?thor_force_update=653';
  const seletor='[data-enviar-desdobrador]';
  const style=document.createElement('style');
  style.textContent=`
  [data-enviar-desdobrador]{cursor:pointer}
  [data-enviar-desdobrador]:focus-visible{outline:2px solid #2689cf;outline-offset:-2px}
- #thorDestinoResultado{position:fixed;z-index:2147483647;box-sizing:border-box;width:142px;padding:4px;border:1px solid #152538;border-radius:10px;background:#f3f9ff;box-shadow:0 3px 10px #071d3f55}
- #thorDestinoResultado button{display:block;width:100%;min-height:28px;margin:0;padding:4px;border:1px solid #152538;border-radius:7px;background:#e5f1fa;color:#143652;font:800 11px Arial,sans-serif;cursor:pointer}
+ #thorDestinoResultado{position:fixed;z-index:2147483647;box-sizing:border-box;width:122px;padding:4px;border:1px solid #152538;border-radius:10px;background:#f3f9ff;box-shadow:0 3px 10px #071d3f55}
+ #thorDestinoResultado button{display:block;box-sizing:border-box;width:100%;min-height:28px;margin:0;padding:4px;border:1px solid #152538;border-radius:7px;background:#e5f1fa;color:#143652;font:800 11px Arial,sans-serif;cursor:pointer}
  #thorDestinoResultado button+button{margin-top:4px}
  #thorDestinoResultado button[value=pro]{background:#163d68;color:#fff}
  `;
