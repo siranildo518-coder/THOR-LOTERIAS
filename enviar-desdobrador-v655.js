@@ -1,5 +1,5 @@
 (function(){
- const url='./desdobrador-pro-v388.html?thor_force_update=654';
+ const url='./desdobrador-pro-v388.html?thor_force_update=655';
  const seletor='[data-enviar-desdobrador]';
  const style=document.createElement('style');
  style.textContent=`
