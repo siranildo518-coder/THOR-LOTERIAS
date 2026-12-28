@@ -393,10 +393,13 @@ html[data-thor-theme] body #workspace .saved-load.is-selected{outline:1px solid 
       <button type="button" class="mobileThemeOption" data-theme="8" aria-pressed="false"><span class="mobileThemeDot" data-color="8" aria-hidden="true"></span><span>Cristal Rubi (original)</span><span class="thorNaturalBadge">❧ NATURAL</span></button>
       <button type="button" class="mobileThemeOption" data-theme="9" aria-pressed="false"><span class="mobileThemeDot" data-color="9" aria-hidden="true"></span><span>Porcelana Turquesa</span><span class="thorNaturalBadge">❧ NATURAL</span></button>
 </div></div></div><nav class="lottery-strip" aria-label="Escolher loteria"><div class="lottery-strip-inner" id="lotteryStrip"></div></nav></header><main class="wrap"><section class="card" id="home" hidden><div class="lotteries" id="lotteries"><button onclick="choose('lf')">Lotofácil</button><button onclick="choose('mega')">Mega-Sena</button><button onclick="choose('quina')">Quina</button><button onclick="choose('lotomania')">Lotomania</button><button onclick="choose('dia')">Dia de Sorte</button><button onclick="choose('dupla')">Dupla Sena</button></div></section><div id="workspace"><section class="card"><div class="row"><strong id="chosenTitle"></strong></div><p class="hint" id="pasteHelp">Toque no + do topo para colar e salvar jogos.</p><div id="pasteFallback" hidden><textarea id="input" placeholder="Se necessário, toque e segure aqui e escolha Colar."></textarea></div><select id="mode" hidden><option value="lf">Lotofácil</option><option value="mega">Mega-Sena</option><option value="quina">Quina</option><option value="lotomania">Lotomania</option><option value="dupla">Dupla Sena</option><option value="dia">Dia de Sorte</option></select><div id="errors" class="error"></div></section><section class="card"><div class="row"><strong>🏆 Resultado oficial</strong><button id="refreshBothButton" onclick="refreshBoth()">↻ Atualizar</button></div><div id="apiStatus" class="status">Aguardando consulta...</div><div id="official" class="resultbar">Resultado ainda não carregado.</div><button id="prizeFilterToggle" type="button" aria-label="Ordenar jogos" aria-expanded="false" aria-controls="prizeFilterMenu" data-filter="all"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button><div id="prizeFilterMenu" hidden><button type="button" data-prize-choice="prizes" aria-pressed="false">Premiados</button><button type="button" data-prize-choice="all" aria-pressed="true">Todos</button></div></section><section class="card saved-card"><div class="saved-banner"><button type="button" onclick="showSavedGames()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7l2 2h9v11H3z"/><path d="M3 7V4h7l2 3h7v2"/></svg><span>Jogos salvos</span></button><button type="button" onclick="shareTopGames()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 11 6-4m-6 6 6 4"/></svg><span>Compartilhar</span></button><button type="button" onclick="savePastedGames()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l4 4v14H3V3zM7 3v7h10V3M7 21v-7h10v7"/></svg><span>Salvar</span></button><button type="button" onclick="checkSavedGames()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span>Conferir</span></button><button id="savedManageBtn" type="button" onclick="clearOrManageGames()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 9 5h12v14H9zM12 9l6 6m0-6-6 6"/></svg><span>Limpar</span></button></div><div id="savedCount" hidden>0 conjuntos</div><div id="savedSets" class="saved-grid"></div><div id="quickPrizeActions" role="group" aria-label="Ações dos jogos premiados">
- <button id="quickPrizeDelete" type="button" aria-label="Excluir jogos da maior pontuação" title="Excluir jogos da maior pontuação" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg></button>
- <button id="quickPrizeCopy" type="button" aria-label="Copiar jogos da maior pontuação" title="Copiar jogos da maior pontuação" aria-expanded="false" aria-controls="quickPrizeCopyMenu" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+ <button id="quickPrizeDelete" type="button" aria-label="Excluir jogos por pontuação" title="Excluir jogos por pontuação" aria-expanded="false" aria-controls="quickPrizeMenu" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg></button>
+ <button id="quickPrizeCopy" type="button" aria-label="Copiar jogos por pontuação" title="Copiar jogos por pontuação" aria-expanded="false" aria-controls="quickPrizeMenu" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
  <button id="quickPrizeSave" type="button" aria-label="Salvar jogos restantes" title="Salvar jogos restantes" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6"/></svg></button>
- <div id="quickPrizeCopyMenu" hidden><button id="quickPrizeCopyConfirm" type="button"></button></div>
+ <div id="quickPrizeMenu" hidden role="group" aria-label="Escolher pontuação">
+ <div id="quickPrizeScores" role="group" aria-label="Pontuações"></div>
+ <div id="quickPrizeFooter"><span id="quickPrizeLabel"></span><button id="quickPrizeConfirm" type="button" disabled>OK</button></div>
+ </div>
 </div><div id="stats" hidden>0 jogos</div><div id="output" class="saved-games-output" hidden></div></section></div></main><script>const titles={lf:'Lotofácil',mega:'Mega-Sena',quina:'Quina',lotomania:'Lotomania',dupla:'Dupla Sena',dia:'Dia de Sorte',timemania:'Timemania',super:'Super Sete'};function choose(m,consultar=true){duplaPickerOpen=false;duplaDrawChoice=0;document.getElementById("savedSets").hidden=false;savedSelectionMode=false;selectedSavedSetIds.clear();checkedGamesKey="";document.getElementById('home').hidden=true;document.getElementById('workspace').hidden=false;document.getElementById('mode').value=m;document.getElementById('chosenTitle').textContent=titles[m];clearGames();officialResult=null;lastMode='';const box=document.getElementById('official');box.dataset.mode=m;box.textContent='Consultando resultado…';const ticket=++resultRequest;if(consultar)requestAnimationFrame(()=>setTimeout(()=>{if(ticket===resultRequest&&conferidorVisivel())loadResult(true)},0));window.scrollTo(0,0)}function backHome(){document.getElementById('workspace').hidden=true;document.getElementById('home').hidden=false;window.scrollTo(0,0)}function clearGames(){pendingPrizeRemoval=null;duplaPickerOpen=false;duplaDrawChoice=0;syncDuplaPicker();savedAutoCheck=false;checkedGamesKey="";document.querySelector('.saved-banner button:nth-child(4)')?.setAttribute("aria-pressed","false");document.getElementById('input').value='';document.getElementById('pasteFallback').hidden=true;games=[];document.getElementById('errors').textContent='';document.getElementById('stats').textContent='0 jogos';document.getElementById('output').replaceChildren();document.getElementById('output').hidden=true;document.getElementById("stats").hidden=true;if(loadedSavedSetId){loadedSavedSetId='';}renderSavedSets();window.updatePrizeActions?.()}let pendingPrizeRemoval=null;const SAVED_SETS_KEY='thor_colar_jogos_salvos_v1';
 let loadedSavedSetId='';
 let savedSelectionMode=false;const selectedSavedSetIds=new Set();
@@ -2538,8 +2541,16 @@ html[data-thor-theme] body #workspace .saved-grid .saved-load[data-mode="lf"] .s
 #quickPrizeActions>button{width:29px;height:29px;min-width:29px;min-height:29px;padding:5px;display:grid;place-items:center;border:1px solid #284435;border-radius:50%;background:#eaf5ec;color:#193c2b;line-height:1}
 #quickPrizeActions>button:disabled{opacity:.45}
 #quickPrizeActions svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#quickPrizeCopyMenu{position:absolute;right:33px;top:34px;z-index:20}
-#quickPrizeCopyConfirm{white-space:nowrap;min-height:28px;padding:4px 8px;border:1px solid #284435;border-radius:8px;background:#eaf5ec;color:#193c2b;font-size:11px}
+#workspace #quickPrizeActions>#quickPrizeDelete{background:linear-gradient(#e85b57,#a61820)!important;color:#fff!important;border-color:#8d1720!important;border-radius:50%!important}
+#workspace #quickPrizeActions>#quickPrizeCopy{background:linear-gradient(#4b9fee,#1558a7)!important;color:#fff!important;border-color:#164e90!important;border-radius:50%!important}
+#workspace #quickPrizeActions>#quickPrizeSave{background:linear-gradient(#50b862,#137337)!important;color:#fff!important;border-color:#12632f!important;border-radius:50%!important}
+#workspace #quickPrizeActions>button:disabled{opacity:.4!important}
+#quickPrizeMenu{position:absolute;right:0;top:34px;z-index:20;padding:6px;border:1px solid #284435;border-radius:9px;background:#f5fbf6;color:#193c2b;box-shadow:0 3px 8px #0003}
+#quickPrizeScores{display:flex;flex-wrap:wrap;gap:4px}
+#quickPrizeFooter{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;font:700 11px system-ui,sans-serif}
+#quickPrizeMenu button{min-width:28px;height:26px;min-height:26px;padding:2px 5px;border:1px solid #81988b;border-radius:5px;background:#eaf5ec;color:#193c2b;font:700 11px system-ui,sans-serif}
+#quickPrizeMenu button[aria-pressed="true"],#quickPrizeMenu #quickPrizeConfirm:not(:disabled){background:#214e38;color:#fff}
+#quickPrizeConfirm:disabled{opacity:.45}
 </style>
 <script>
 function prizeAction(id){return document.getElementById(id)}
@@ -2547,40 +2558,67 @@ function prizeRemovalForCurrentSet(){
  const pending=pendingPrizeRemoval;
  return pending&&pending.id===loadedSavedSetId&&pending.preview===prizeAction('input').value?pending:null;
 }
-function topPrizeGames(){
+let prizeActionType=null,prizeScore=null;
+function prizeGamesByScore(){
  const minimum={lf:11,mega:4,quina:2,lotomania:15,dupla:3,dia:4,timemania:3,super:3};
  const mode=prizeAction('mode').value;
- let score=-1,indices=[];
+ const groups=new Map();
  for(const row of document.querySelectorAll('#output .game[data-checked="1"]')){
   if(row.dataset.mode!==mode)continue;
   const hits=Number(row.dataset.hits);
   if(hits<minimum[mode]&&!(mode==='lotomania'&&hits===0))continue;
-  if(hits>score){score=hits;indices=[]}
-  if(hits===score)indices.push(Number(row.dataset.gameOrder));
+  if(!groups.has(hits))groups.set(hits,[]);
+  groups.get(hits).push(Number(row.dataset.gameOrder));
  }
- return {score,indices};
+ return groups;
 }
-function closePrizeCopy(){
- prizeAction('quickPrizeCopyMenu').hidden=true;
- prizeAction('quickPrizeCopy').setAttribute('aria-expanded','false');
+function closePrizeMenu(){
+ prizeAction('quickPrizeMenu').hidden=true;
+ for(const id of ['quickPrizeDelete','quickPrizeCopy'])prizeAction(id).setAttribute('aria-expanded','false');
+ prizeActionType=null;
+ prizeScore=null;
 }
 function updatePrizeActions(){
- const available=topPrizeGames().indices.length>0;
- prizeAction('quickPrizeDelete').disabled=!available||!loadedSavedSetId||!!prizeRemovalForCurrentSet();
+ const available=prizeGamesByScore().size>0;
+ prizeAction('quickPrizeDelete').disabled=!available||!loadedSavedSetId||savedBusy;
  prizeAction('quickPrizeCopy').disabled=!available;
  prizeAction('quickPrizeSave').disabled=!prizeRemovalForCurrentSet()||savedBusy;
- closePrizeCopy();
+ closePrizeMenu();
+}
+function openPrizeMenu(type,button){
+ if(prizeActionType===type){closePrizeMenu();return}
+ closePrizeMenu();
+ prizeActionType=type;
+ button.setAttribute('aria-expanded','true');
+ const scores=prizeAction('mode').value==='lf'?[15,14,13,12,11]:[...prizeGamesByScore().keys()].sort((a,b)=>b-a);
+ const label=type==='delete'?'Excluir':'Copiar';
+ prizeAction('quickPrizeLabel').textContent=label;
+ prizeAction('quickPrizeConfirm').disabled=true;
+ const options=prizeAction('quickPrizeScores');
+ options.replaceChildren(...scores.map(score=>{
+  const option=document.createElement('button');
+  option.type='button';
+  option.textContent=score;
+  option.setAttribute('aria-pressed','false');
+  option.onclick=()=>{
+   prizeScore=score;
+   for(const sibling of options.children)sibling.setAttribute('aria-pressed',String(sibling===option));
+   prizeAction('quickPrizeLabel').textContent=label+' jogos de '+score;
+   prizeAction('quickPrizeConfirm').disabled=false;
+  };
+  return option;
+ }));
+ prizeAction('quickPrizeMenu').hidden=false;
 }
 function prizeGamesText(list){
  return list.map(g=>g.nums.map(n=>String(n).padStart(2,'0')).join(' ')).join('\n');
 }
-function stagePrizeRemoval(){
- const {score,indices}=topPrizeGames();
+function stagePrizeRemoval(score,indices){
  const item=savedCache.find(x=>x.id===loadedSavedSetId);
- if(!item||!indices.length||prizeRemovalForCurrentSet())return;
+ if(!item||!indices.length||savedBusy)return;
  const removed=new Set(indices),remaining=games.filter((g,i)=>!removed.has(i));
  const preview=prizeGamesText(remaining);
- pendingPrizeRemoval={id:item.id,original:JSON.stringify(item.games),preview};
+ pendingPrizeRemoval={id:item.id,original:prizeRemovalForCurrentSet()?.original??JSON.stringify(item.games),preview};
  prizeAction('input').value=preview;
  if(checkedGamesKey)checkedGamesKey=gameCheckKey();
  renderGames();
@@ -2602,21 +2640,16 @@ async function savePrizeRemoval(){
  }catch(error){refreshNotice(error.message)}
  finally{savedBusy=false;updatePrizeActions()}
 }
-prizeAction('quickPrizeDelete').onclick=stagePrizeRemoval;
+prizeAction('quickPrizeDelete').onclick=e=>openPrizeMenu('delete',e.currentTarget);
+prizeAction('quickPrizeCopy').onclick=e=>openPrizeMenu('copy',e.currentTarget);
 prizeAction('quickPrizeSave').onclick=savePrizeRemoval;
-prizeAction('quickPrizeCopy').onclick=()=>{
- const menu=prizeAction('quickPrizeCopyMenu');
- if(!menu.hidden){closePrizeCopy();return}
- const {score,indices}=topPrizeGames();
- if(!indices.length)return;
- prizeAction('quickPrizeCopyConfirm').textContent='Copiar jogos de '+score;
- menu.hidden=false;
- prizeAction('quickPrizeCopy').setAttribute('aria-expanded','true');
-};
-prizeAction('quickPrizeCopyConfirm').onclick=async()=>{
- const {indices}=topPrizeGames();
- closePrizeCopy();
- if(!indices.length)return;
+prizeAction('quickPrizeConfirm').onclick=async()=>{
+ const type=prizeActionType,score=prizeScore;
+ if(!type||score===null)return;
+ const indices=prizeGamesByScore().get(score)||[];
+ closePrizeMenu();
+ if(!indices.length){refreshNotice('Nenhum jogo de '+score+' acertos.');return}
+ if(type==='delete'){stagePrizeRemoval(score,indices);return}
  const txt=prizeGamesText(indices.map(i=>games[i]));
  try{
   if(!navigator.clipboard?.writeText)throw new Error();
@@ -2632,8 +2665,8 @@ prizeAction('quickPrizeCopyConfirm').onclick=async()=>{
  refreshNotice(indices.length+' jogos copiados.');
 };
 document.addEventListener('click',e=>{
- if(!e.target.closest('#quickPrizeCopy,#quickPrizeCopyMenu'))closePrizeCopy();
+ if(!e.target.closest('#quickPrizeDelete,#quickPrizeCopy,#quickPrizeMenu'))closePrizeMenu();
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closePrizeCopy()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePrizeMenu()});
 </script>
 </body></html>
