@@ -27,7 +27,7 @@ function close(){if(box)box.hidden=true;active=false;}
 function open(e){
  var btn=e.target.closest&&e.target.closest('#btnLinhasColunasProHome');if(!btn)return;
  e.preventDefault();e.stopImmediatePropagation();
- var url='./linhas-colunas-pro-v315.html?v=535';
+ var url='./linhas-colunas-pro-v315.html?thor_force_update=650';
  // No computador, abrir a ferramenta em aba própria evita bloqueios de iframe e sobreposição.
  if(window.matchMedia&&window.matchMedia('(min-width: 800px) and (pointer: fine)').matches){
    location.assign(url);return;
@@ -370,7 +370,7 @@ const CONTAS_EXTRAS_KEY = 'tl_contas_extras_v1'; // contas criadas pelo próprio
 // O app consulta o último commit que alterou o index.html deste repositório.
 // Se o SHA remoto mudar desde a última versão vista neste aparelho,
 // o botão "Atualizar" do menu lateral fica destacado automaticamente.
-const APP_VERSAO_ATUAL = 'thor7-v649-super-acertos-verdes'; // força atualização imediata do service worker
+const APP_VERSAO_ATUAL = 'thor7-v650-envio-desdobrador'; // força atualização imediata do service worker
 const APP_VERSAO_VISTA_KEY = 'tl_versao_vista'; // mantido por compatibilidade
 const GITHUB_REPO = 'siranildo518-coder/THOR-LOTERIAS';
 const GITHUB_ARQUIVOS = ['index.html','app-main.html'];
@@ -4697,7 +4697,7 @@ html.thorGlobal609 body #overlayTendencia #tendUltimoResultado .result-ball-sm{
   <button class="drawer-item" id="menuAtualizar"><span class="ic" id="menuAtualizarIcone">🔄</span> Atualizar</button>
   <div id="drawerHrSairLogin" style="margin-top:auto;height:0;border:0"></div>
   <button class="drawer-item" id="menuSairLogin"><span class="ic">🔒</span> Sair / trocar usuário</button>
-  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V649 · Base V240</span></footer>
+  <footer id="thorDrawerCreditos" style="margin-top:auto;flex-shrink:0;padding:16px 14px calc(40px + env(safe-area-inset-bottom, 0px));text-align:center;font-size:14px;line-height:1.6;font-weight:600;color:#374151;background:#fff;border-top:1px solid #e5e7eb">Criado por Irenildo Quixabeira da Silva (THOR)<br><span style="font-size:10px">Versão V650 · Base V240</span></footer>
 </div>
 
 <div id="thorAvisoSair" role="status" aria-live="polite" hidden>
@@ -17451,10 +17451,19 @@ html.thorGlobal609 #thorSuperCruzamentosIntegrado > button{display:none}
   window.thorFecharTelaSobreHome=voltar;
   window.thorOcultarTelaSobreHome=fechar;
   let desdobrador=null;
+  const origensDesdobrador=new Set(['linhas-colunas-pro-v315.html','falhas-por-intervalo.html','super-cruzamentos.html']);
+  window.addEventListener('message',function(e){
+    if(e.origin!==location.origin||e.data?.type!=='THOR_ENVIAR_DESDOBRADOR')return;
+    const origem=Array.from(document.querySelectorAll('iframe')).find(f=>
+      f.contentWindow===e.source&&origensDesdobrador.has(new URL(f.src,location.href).pathname.split('/').pop())&&f.getClientRects().length);
+    if(!origem||desdobrador)return;
+    sessionStorage.setItem('thorFalhasDesdobrador',JSON.stringify(e.data));
+    window.thorAbrirDesdobradorSobreFalhas('./desdobrador-pro-v388.html?thor_force_update=650','resultados');
+  });
   window.thorAbrirDesdobradorSobreFalhas=function(url,origem){
     const doRastreador=origem==='rastreador'&&document.documentElement.classList.contains('thorGlobal609')&&
       history.state?.thorRastreadorIntegrado;
-    if(!doRastreador&&ativa?.querySelector('iframe')?.title!=='Falhas Pro')return false;
+    if(origem!=='resultados'&&!doRastreador&&ativa?.querySelector('iframe')?.title!=='Falhas Pro')return false;
     if(desdobrador)return true;
     const frame=document.createElement('iframe');
     frame.title='Desdobrador';
@@ -17462,14 +17471,24 @@ html.thorGlobal609 #thorSuperCruzamentosIntegrado > button{display:none}
     frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483001;background:#f7f9fc';
     history.pushState({thorDesdobradorSobreFalhas:true},'',location.href);
     desdobrador=frame;
-    document.body.appendChild(frame);
+    if(origem==='resultados'&&!document.documentElement.classList.contains('thorGlobal609')){
+      const painel=document.createElement('section');
+      painel.style.cssText='position:fixed;inset:0;z-index:2147483002';
+      const voltar=document.createElement('button');
+      voltar.type='button';voltar.textContent='×';voltar.setAttribute('aria-label','Voltar ao resultado');
+      voltar.style.cssText='position:fixed;top:8px;right:12px;z-index:2147483002;border:1px solid #fff;border-radius:6px;background:#163d68;color:#fff;font-size:22px;line-height:1;padding:3px 8px;cursor:pointer';
+      voltar.onclick=()=>history.back();
+      painel.append(frame,voltar);
+      desdobrador=painel;
+    }
+    document.body.appendChild(desdobrador);
     return true;
   };
   window.addEventListener('popstate',function(e){
     if(!desdobrador||e.state?.thorDesdobradorSobreFalhas)return;
     desdobrador.remove();
     desdobrador=null;
-    if(e.state?.thorTelaSobreHome||e.state?.thorRastreadorIntegrado)e.stopImmediatePropagation();
+    if(e.state?.thorTelaSobreHome||e.state?.thorRastreadorIntegrado||e.state?.thorLinhasColunasPro||e.state?.thorFalhasIntervalo)e.stopImmediatePropagation();
   },true);
   var retornoFalhasPro=null,retornoToken=0;
   window.thorTransferirFalhasProComVolta=function(){
@@ -17531,7 +17550,7 @@ html.thorGlobal609 #thorSuperCruzamentosIntegrado > button{display:none}
     if(e.type==='click'&&Date.now()-ultimoToque<650){e.preventDefault();e.stopImmediatePropagation();return}
     if(e.type==='pointerup'&&e.pointerType==='touch')ultimoToque=Date.now();
     e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-    abrir(b.id==='btnSuperCruzamentosHome'?'./super-cruzamentos.html?thor_force_update=649':b.id==='btnFalhasProHome'?'./falhas-pro.html?thor_force_update=608':'./gerador.html?thor_force_update=619');
+    abrir(b.id==='btnSuperCruzamentosHome'?'./super-cruzamentos.html?thor_force_update=650':b.id==='btnFalhasProHome'?'./falhas-pro.html?thor_force_update=608':'./gerador.html?thor_force_update=619');
   }
   document.addEventListener('pointerup',function(e){if(e.pointerType==='touch')acionar(e)},true);
   document.addEventListener('click',acionar,true);
@@ -18400,7 +18419,7 @@ renderAtraso = function(linhas, numeroUltimo, concursosAnalisados){
   frame.style.cssText='display:block;width:100%;height:100%;border:0;background:#eef2f6';
   thorQuandoTelaPronta(frame,()=>{pronta=true;if(aberta)tela.hidden=false});
   tela.appendChild(frame);document.body.appendChild(tela);
-  frame.src='./falhas-por-intervalo.html?thor_force_update=628';
+  frame.src='./falhas-por-intervalo.html?thor_force_update=650';
  }
  window.thorAbrirFalhasIntervalo=function(e){
   if(e)e.preventDefault();

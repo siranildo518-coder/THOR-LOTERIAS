@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="./enviar-desdobrador-v650.js"></script>
 <html lang="pt-BR" data-thor-theme="3">
 <head>
 <meta charset="utf-8">
@@ -2724,6 +2725,8 @@ function renderSavedSuper(){
    probability.appendChild(pl);probability.appendChild(pv);title.appendChild(probability);
    wrap.appendChild(title);
    wrap.appendChild(grid);
+   const enviar=ns=>thorEnviarDesdobrador.botao(baseKey(savedSuper.lotteryKey),mode==='fixa'?ns:[],mode==='falha'?ns:[]);
+   grid.insertAdjacentHTML('afterend',enviar(set.chosen.map(r=>r.n)));
    // Contagem apenas no quadro principal, quando o próximo concurso é exibido.
    if(isNext){
     const hits=set.chosen.filter(r=>draw.nums.includes(r.n)).length, misses=set.chosen.length-hits;
@@ -2771,6 +2774,7 @@ function renderSavedSuper(){
        balls.appendChild(el);
      });
      trio.appendChild(balls);
+     trio.insertAdjacentHTML('beforeend',enviar(sorted.map(r=>r.n)));
      wrap.appendChild(trio);
    });
    host.appendChild(wrap);
@@ -2839,7 +2843,7 @@ function showEmptySelections(){
   if(value)value.textContent='—';
   const badge=card.querySelector('.crossProbBadge');
   if(badge){badge.title='Aguardando novo cálculo';badge.setAttribute('aria-label','Aguardando novo cálculo');}
-  card.querySelectorAll('.crossCheck,.note').forEach(el=>el.remove());
+  card.querySelectorAll('.crossCheck,.note,.thor-enviar-desdobrador').forEach(el=>el.remove());
  });
  for(const g of ['hot','warm','cold']){
   clearNumberGrid($(g));$(g+'Count').textContent='—';

@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="./enviar-desdobrador-v650.js"></script>
 <script src="./thor-matriz-macrodroid.js?v=547"></script><style id="thor-toque-sem-selecao">
 html body, html body * {
  -webkit-user-select:none!important;
@@ -695,7 +696,7 @@ async function analyzePatterns(){
   const bestComing=regraDeHoje?selecionarPorOcorrencia(items.filter(x=>x.occurrences===6),false):[...dominant].sort((a,b)=>b.p-a.p||b.delay-a.delay).slice(0,3);
   const bestFailing=regraDeHoje?selecionarPorOcorrencia(items.filter(x=>x.occurrences>=7&&x.occurrences<=9),true):[...dominant].sort((a,b)=>a.p-b.p||b.delay-a.delay).slice(0,3);
   const pct=v=>(100*v).toFixed(1).replace('.',',')+'%',balls=(ns,intent)=>ns.length?ns.map(n=>'<b data-pattern-number="'+n+'" data-intent="'+intent+'">'+pad(n)+'</b>').join(''):'Nenhuma indicação forte';
-  const card=x=>'<article class="pattern-item"><strong>'+x.name+' · '+x.count+' dezena'+(x.count===1?'':'s')+' para sair</strong><p>Atraso: '+(x.unseen?'pelo menos ':'')+x.delay+' concursos · ocorreu '+x.occurrences+'/'+w+' vezes</p><div class="pattern-rates"><span>Ocorrer: '+pct(x.p)+'</span><span>Não ocorrer: '+pct(1-x.p)+'</span></div><p>'+(x.count===0?'Para fixar: nenhuma (padrão de falha)':'Para sair ('+x.coming.length+'):')+'</p><div class="pattern-balls">'+balls(x.coming,'coming')+'</div><p>Para falhar ('+x.failing.length+'):</p><div class="pattern-balls">'+balls(x.failing,'failing')+'</div></article>';
+  const card=x=>'<article class="pattern-item"><strong>'+x.name+' · '+x.count+' dezena'+(x.count===1?'':'s')+' para sair</strong><p>Atraso: '+(x.unseen?'pelo menos ':'')+x.delay+' concursos · ocorreu '+x.occurrences+'/'+w+' vezes</p><div class="pattern-rates"><span>Ocorrer: '+pct(x.p)+'</span><span>Não ocorrer: '+pct(1-x.p)+'</span></div><p>'+(x.count===0?'Para fixar: nenhuma (padrão de falha)':'Para sair ('+x.coming.length+'):')+'</p><div class="pattern-balls">'+balls(x.coming,'coming')+'</div><p>Para falhar ('+x.failing.length+'):</p><div class="pattern-balls">'+balls(x.failing,'failing')+'</div>'+thorEnviarDesdobrador.botao(cfg()[0],x.coming,x.failing)+'</article>';
   const patternFamilies=new Map();
   items.forEach(item=>{if(!patternFamilies.has(item.name))patternFamilies.set(item.name,[]);patternFamilies.get(item.name).push(item)});
   // Regra de exclusividade: se o padrão dominante de uma família prevê zero
@@ -754,7 +755,7 @@ async function analyzePatterns(){
    const bestBox=document.createElement('section');bestBox.className='best-pattern-panel';
    const selectedRows=new Set(bestPattern.coming.map(n=>Math.floor((n-offset)/width)+1)),selectedCols=new Set(bestPattern.coming.map(n=>(n-offset)%width+1)),selectedOdds=bestPattern.coming.filter(n=>n%2!==0).length;
    const selectedHeading=bestPattern.coming.length?selectedRows.size+' linhas · '+selectedCols.size+' colunas · '+selectedOdds+' ímpares / '+(bestPattern.coming.length-selectedOdds)+' pares · '+bestPattern.coming.length+' dezenas para sair':'Nenhuma indicação forte para sair';
-   bestBox.innerHTML='<div class="best-pattern-heading">★ MELHOR PADRÃO · CONCURSO '+(base+1)+'</div><article class="pattern-item"><strong>'+selectedHeading+'</strong><p>Para fixar/sair ('+bestPattern.coming.length+'):</p><div class="pattern-balls">'+balls(bestPattern.coming,'coming')+'</div><p>Para falhar ('+bestPattern.failing.length+'):</p><div class="pattern-balls">'+balls(bestPattern.failing,'failing')+'</div></article><div class="pattern-rates"><span>Média para fixar/sair: '+(bestPattern.meanComing===null?'Sem indicação forte':pct(bestPattern.meanComing))+'</span><span>Média para falhar: '+(bestPattern.meanFailing===null?'Sem indicação forte':pct(bestPattern.meanFailing))+'</span></div>';
+   bestBox.innerHTML='<div class="best-pattern-heading">★ MELHOR PADRÃO · CONCURSO '+(base+1)+'</div><article class="pattern-item"><strong>'+selectedHeading+'</strong><p>Para fixar/sair ('+bestPattern.coming.length+'):</p><div class="pattern-balls">'+balls(bestPattern.coming,'coming')+'</div><p>Para falhar ('+bestPattern.failing.length+'):</p><div class="pattern-balls">'+balls(bestPattern.failing,'failing')+'</div>'+thorEnviarDesdobrador.botao(cfg()[0],bestPattern.coming,bestPattern.failing)+'</article><div class="pattern-rates"><span>Média para fixar/sair: '+(bestPattern.meanComing===null?'Sem indicação forte':pct(bestPattern.meanComing))+'</span><span>Média para falhar: '+(bestPattern.meanFailing===null?'Sem indicação forte':pct(bestPattern.meanFailing))+'</span></div>';
    panel.querySelector('details').before(bestBox);
   }
   updatePatternChecks();$('otherPatternModes').onclick=()=>traditionalModes();panel.scrollIntoView({behavior:'smooth',block:'start'});

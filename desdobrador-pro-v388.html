@@ -444,7 +444,7 @@ function openHelpGuide(){document.getElementById("helpGuideOverlay").classList.a
 function closeHelpGuide(){document.getElementById("helpGuideOverlay").classList.remove("open")}
 
 const configs=[['Lotofácil',25,15],['Mega-Sena',60,6],['Quina',80,5],['Lotomania',100,50],['Dia de Sorte',31,7],['Dupla Sena',50,6]];let idx=0,selected=new Set(),excluded=new Set(),fixed=new Set(),mode='select',games=[],saved=JSON.parse(localStorage.getItem('desdobrador_dourado_salvos')||'{}');const plays=[{on:false,nums:[],fixedNums:[],reduce:3,quantity:null,activeAction:null,backup:null,locked:false},{on:false,nums:[],fixedNums:[],reduce:3,quantity:null,activeAction:null,backup:null,locked:false}];const $=id=>document.getElementById(id);function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}function pad(n){return String(n===100?0:n).padStart(2,'0')}function render(){const [name,total]=configs[idx];$('tabs').innerHTML=configs.map((c,i)=>`<button class="${idx===i?'active':''}" onclick="setLottery(${i})">${c[0]}</button>`).join('');$('count').textContent=selectionCountLabel();$('balls').classList.toggle('five-cols',idx===0);$('balls').innerHTML=Array.from({length:total},(_,i)=>`<button class="ball ${plays.some(p=>p.on&&p.marcadasFixar?.has(i+1))?'play-pending-fixed':''} ${selected.has(i+1)?'selected':''} ${playsVisible&&plays[0].on&&plays[0].nums.includes(i+1)?'play-one-ball':''} ${playsVisible&&plays[1].on&&plays[1].nums.includes(i+1)?'play-two-ball':''} ${playsVisible&&plays[0].locked&&plays[0].nums.includes(i+1)?'locked-top-one':''} ${playsVisible&&plays[1].locked&&plays[1].nums.includes(i+1)?'locked-top-two':''} ${fixed.has(i+1)||plays.some(p=>p.on&&((p.fixedNums||[]).includes(i+1)||(p.activeAction==='fix'&&p.nums.includes(i+1))))?'fixedBall':''} ${excluded.has(i+1)?'excludedBall':''}" onclick="toggle(${i+1})">${pad(i+1)}</button>`).join('');$('excludeModeBtn').classList.toggle('mode-active-red',mode==='exclude'||excluded.size>0);$('fixModeBtn').classList.toggle('mode-active-green',mode==='fix'||fixed.size>0);$('completeBtn').classList.toggle('mode-active-blue',mode==='complete');updateTopActionLock();updateNormalGenerateButton();renderPlays();renderGames()}
-function setLottery(i){groupResults=[];idx=i;selected.clear();excluded.clear();fixed.clear();mode='select';topActionBackup=null;plays.forEach(p=>{p.nums=[];p.importado=false;p.marcadasFixar=null;p.fixedNums=[];p.on=false;p.activeAction=null;p.backup=null;p.locked=false});activePlayIndex=null;games=[];render()}function toggle(n){
+function setLottery(i){document.body.classList.remove('thor-importar-resultado');groupResults=[];idx=i;selected.clear();excluded.clear();fixed.clear();mode='select';topActionBackup=null;plays.forEach(p=>{p.nums=[];p.importado=false;p.marcadasFixar=null;p.fixedNums=[];p.on=false;p.activeAction=null;p.backup=null;p.locked=false});activePlayIndex=null;games=[];render()}function toggle(n){
  if(marcarFixaImportada(n))return;
  const active=plays[activePlayIndex];
  if(playsVisible&&active?.on&&fixedPlayNums(active).includes(n)){
@@ -539,14 +539,15 @@ function crossPlan(){
  const useA=a.on&&aNums.length>0,useB=b.on&&bNums.length>0,k1=useA?(a.activeAction==='fix'?0:Math.min(a.reduce,a.activeAction==='unfold'?aVariable.length:aNums.length)):0,k2=useB?(b.activeAction==='fix'?0:Math.min(b.reduce,b.activeAction==='unfold'?bVariable.length:bNums.length)):0;
  if((useA&&a.activeAction!=='fix'&&k1<1)||(useB&&b.activeAction!=='fix'&&k2<1))return {error:'Selecione “Reduzir para” em cada Play.'};
  const g1=useA?(a.activeAction==='fix'?1:Math.min(countPossible(a.activeAction==='unfold'?aVariable.length:aNums.length,k1),(a.quantity===null?Infinity:Math.max(1,a.quantity)))):1,g2=useB?(b.activeAction==='fix'?1:Math.min(countPossible(b.activeAction==='unfold'?bVariable.length:bNums.length,k2),(b.quantity===null?Infinity:Math.max(1,b.quantity)))):1;
- const excludedCount=(useA&&a.activeAction==='exclude'?k1:0)+(useB&&b.activeAction==='exclude'?k2:0);
+ const importedExclusions=document.body.classList.contains('thor-importar-resultado')?[...excluded]:[];
+ const excludedCount=importedExclusions.length+(useA&&a.activeAction==='exclude'?k1:0)+(useB&&b.activeAction==='exclude'?k2:0);
  const mandatory=globalFixed.length+(useA?(a.activeAction==='fix'?aFixed.length:a.activeAction==='unfold'?aFixed.length+k1:0):0)+(useB?(b.activeAction==='fix'?bFixed.length:b.activeAction==='unfold'?bFixed.length+k2:0):0);
  const total=configs[idx][1],unselectedVary=(useA&&a.activeAction==='unfold'?aVariable.length-k1:0)+(useB&&b.activeAction==='unfold'?bVariable.length-k2:0),left=total-excludedCount-unselectedVary;
  if(mandatory>left)return {error:'Há mais dezenas fixas do que disponíveis.'};
  const bothVary=useA&&useB&&a.activeAction==='unfold'&&b.activeAction==='unfold';
  const outside=bothVary?total-aNums.length-bNums.length-globalFixed.length:0;
  const forcedSize=bothVary?outside+mandatory:null;
- return {a,b,aNums,bNums,aFixed,bFixed,aVariable,bVariable,globalFixed,useA,useB,k1,k2,g1,g2,groups:g1*g2,left,total,excluded:excludedCount,mandatory,bothVary,outside,forcedSize};
+ return {a,b,aNums,bNums,aFixed,bFixed,aVariable,bVariable,globalFixed,importedExclusions,useA,useB,k1,k2,g1,g2,groups:g1*g2,left,total,excluded:excludedCount,mandatory,bothVary,outside,forcedSize};
 }
 function openCrossBanner(){
  const p=crossPlan();if(p.error){toast(p.error);return}
@@ -597,7 +598,7 @@ function generateCrossGames(){
   const i=groupIndex%g1.length;
   const j=(Math.floor(groupIndex/g1.length)+i)%g2.length;
   const one=g1[i],two=g2[j],groupQty=base+(groupIndex<extra?1:0);
-  const excludedNumbers=[...(p.useA&&p.a.activeAction==='exclude'?one:[]),...(p.useB&&p.b.activeAction==='exclude'?two:[])];
+  const excludedNumbers=[...p.importedExclusions,...(p.useA&&p.a.activeAction==='exclude'?one:[]),...(p.useB&&p.b.activeAction==='exclude'?two:[])];
   const fixedNumbers=[...p.globalFixed,...(p.useA?p.aFixed:[]),...(p.useB?p.bFixed:[]),...(p.useA&&p.a.activeAction==='unfold'?one:[]),...(p.useB&&p.b.activeAction==='unfold'?two:[])];
   const remaining=all.filter(n=>!excludedNumbers.includes(n)&&!fixedNumbers.includes(n)&&!(p.useA&&p.a.activeAction==='unfold'&&p.aVariable.includes(n))&&!(p.useB&&p.b.activeAction==='unfold'&&p.bVariable.includes(n)));
   const need=size-fixedNumbers.length;
@@ -1342,6 +1343,30 @@ window.thorAbrirPlaysDesktop=function(){
  }catch(_){return;}
  const nomes={lotofacil:'Lotofácil',megasena:'Mega-Sena',quina:'Quina',lotomania:'Lotomania',diadesorte:'Dia de Sorte',duplasena:'Dupla Sena'};
  const indice=configs.findIndex(c=>c[0]===nomes[data?.loteria]);
+ if(indice>=0&&data.type==='THOR_ENVIAR_DESDOBRADOR'){
+  if(!['comum','pro'].includes(data.destino)||!Array.isArray(data.fixas)||!Array.isArray(data.falhas))return;
+  const [,total,tamanho]=configs[indice];
+  const normalizar=ns=>[...new Set(ns.map(n=>data.loteria==='lotomania'&&n===0?100:n))].sort((a,b)=>a-b);
+  const fixas=normalizar(data.fixas),falhas=normalizar(data.falhas);
+  if(!fixas.length&&!falhas.length||[...fixas,...falhas].some(n=>!Number.isInteger(n)||n<1||n>total))return;
+  setLottery(indice);
+  document.body.classList.add('thor-importar-resultado');
+  const fixasSet=new Set(fixas);
+  excluded=new Set(falhas.filter(n=>!fixasSet.has(n)));
+  const variaveis=Array.from({length:total},(_,i)=>i+1).filter(n=>!fixasSet.has(n)&&!excluded.has(n));
+  selected=new Set([...fixas,...variaveis]);
+  playsVisible=data.destino==='pro';
+  if(playsVisible){
+   const reduzir=Math.min(variaveis.length,Math.max(1,tamanho-fixas.length));
+   Object.assign(plays[0],{nums:fixas,on:!!fixas.length,locked:!!fixas.length,fixedNums:fixas,activeAction:fixas.length?'fix':null});
+   Object.assign(plays[1],{nums:variaveis,on:!!variaveis.length,locked:!!variaveis.length,reduce:reduzir,quantity:Math.min(100,countPossible(variaveis.length,reduzir)),activeAction:variaveis.length?'unfold':null});
+   activePlayIndex=fixas.length?0:1;
+  }else fixed=fixasSet;
+  updatePlaysVisibility();
+  render();
+  if(playsVisible)requestAnimationFrame(()=>$('plays').scrollIntoView({block:'start',behavior:'instant'}));
+  return;
+ }
  if(indice<0||data.type!=='THOR_FALHAS_PRO_PLAY'||!['comum','pro'].includes(data.destino)||!Array.isArray(data.numeros))return;
  const total=configs[indice][1];
  const grupo=[...new Set(data.numeros.map(n=>data.loteria==='lotomania'&&n===0?100:n))].sort((a,b)=>a-b);
@@ -1372,6 +1397,9 @@ window.thorAbrirPlaysDesktop=function(){
 </script>
 </body></html>
 
+<style id="thor-resultado-variaveis-pretas">
+body.thor-importar-resultado #plays .panel:nth-child(2) .slot.filled:not(.play-fixed-number){background:#17191d!important;color:#fff!important;border-color:#0c0d10!important}
+</style>
 <style id="atualizar-botao-3d-restaurado">
 /* Mesmo visual 3D amarelo do antigo botão Atualizar, agora compacto no canto do concurso. */
 #crossResultsScreen .cr-refresh{position:absolute!important;right:2px!important;top:0!important;width:73px!important;height:24px!important;min-height:24px!important;padding:0px 4px!important;border:1.8px solid #28221a!important;border-radius:9px!important;background:linear-gradient(180deg,#fff9d7 0%,#ffe68a 38%,#edb936 100%)!important;box-shadow:0 3px 0 #aa7926,0 4px 5px #0003,inset 0 1px 0 #fff8!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:3px!important;cursor:pointer!important}
