@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-28T21:00:13.221385+00:00",
+  "atualizadoEm": "2026-12-29T03:35:20.975426+00:00",
   "fonte": "CAIXA e Matriz MacroDroid — resultados por modalidade",
   "resultados": {
     "megasena": {
@@ -23,80 +23,81 @@
       "fontePremio": "CAIXA API oficial"
     },
     "lotofacil": {
-      "concurso": 3864,
+      "concurso": 3865,
       "dezenas": [
         1,
-        2,
         4,
-        5,
-        6,
-        7,
         8,
-        10,
         11,
         12,
+        13,
+        14,
+        15,
+        16,
         18,
         19,
         20,
         22,
-        23
+        23,
+        25
       ],
       "fonte": "Matriz MacroDroid",
-      "dataColeta": "27/12/2026"
+      "dataColeta": "28/12/2026"
     },
     "quina": {
-      "concurso": 7196,
+      "concurso": 7197,
       "dezenas": [
-        18,
-        19,
-        20,
-        63,
-        75
+        10,
+        17,
+        54,
+        59,
+        77
       ],
       "fonte": "Matriz MacroDroid",
-      "dataColeta": "27/12/2026"
+      "dataColeta": "28/12/2026"
     },
     "diadesorte": {
-      "concurso": 1382,
-      "data": "27/12/2026",
+      "concurso": 1383,
+      "data": "28/12/2026",
       "dezenas": [
-        7,
-        10,
+        8,
+        9,
+        12,
         13,
-        17,
-        20,
-        25,
-        26
+        16,
+        28,
+        29
       ],
-      "mesSorte": "Outubro",
-      "fonte": "API Loterias CAIXA (guto-alves)"
+      "mesSorte": "Junho",
+      "fonte": "API Loterias CAIXA (guto-alves)",
+      "dataColeta": "28/12/2026"
     },
     "lotomania": {
-      "concurso": 3015,
+      "concurso": 3016,
       "dezenas": [
-        9,
+        11,
+        12,
+        14,
         18,
-        21,
-        24,
-        31,
+        35,
+        36,
+        37,
         39,
-        42,
-        45,
-        50,
-        51,
-        61,
-        65,
-        74,
-        75,
-        79,
-        85,
-        88,
+        49,
+        53,
+        58,
+        63,
+        69,
+        72,
+        76,
+        91,
+        93,
+        94,
         95,
-        96,
-        99
+        97
       ],
       "fonte": "Matriz MacroDroid",
-      "dataColeta": "23/12/2026"
+      "dataColeta": "28/12/2026"
     },
     "supersete": {
       "concurso": 935,
