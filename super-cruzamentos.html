@@ -1974,6 +1974,7 @@ let savedSuper=null;
 let awaitingCalculation=false;
 let crossingMode='falha';
 let viewRevision=0,syncSerial=0;
+let acompanharUltimo=true;
 const cache={};
 Object.keys(CONFIG).forEach(k=>cache[k]=new Map());
 function cfg(){return CONFIG[key]}
@@ -2910,6 +2911,7 @@ async function calculateSuper(options={}){
  setBusy(true,'Analisando concursos...');clearError();
  const calcStarted=Date.now();
  if(manual){
+  acompanharUltimo=false;
   showEmptySelections();
   setCalcLoading(true);
  }else{
@@ -3008,7 +3010,7 @@ function updateNavFromCache(k){
 }
 async function syncLatestInBackground(k,serial,revision,settings){
  const archive=ensureArchive(k);
- const validView=()=>key===k&&syncSerial===serial&&viewRevision===revision&&!busy&&settingsSignature()===settings;
+ const validView=()=>acompanharUltimo&&key===k&&syncSerial===serial&&viewRevision===revision&&!busy&&settingsSignature()===settings;
  const adopt=async()=>{
   updateNavFromCache(k);
   if(!validView())return;
@@ -3108,6 +3110,7 @@ function initLotteryTabs(){
  syncLotteryTabs();
 }
 function switchLottery(){
+ acompanharUltimo=true;
  const dupla=$('lottery').value==='duplasena';
  syncLotteryTabs(true);
  $('historyHelp').textContent='Histórico em consulta.';
@@ -3133,10 +3136,16 @@ function clearSelectionsForPrevious(){
 $('prev').addEventListener('click',()=>{
  const n=neighbor(-1);
  if(busy||n==null)return;
+ acompanharUltimo=false;
  clearSelectionsForPrevious();
  load(n,false);
 });
-$('next').addEventListener('click',()=>{const n=neighbor(1);if(n!=null)load(n);});
+$('next').addEventListener('click',()=>{
+ const n=neighbor(1);
+ if(busy||n==null)return;
+ acompanharUltimo=false;
+ load(n,false);
+});
 function selectCrossingMode(mode){
  if(busy)return;
  crossingMode=mode==='fixa'?'fixa':'falha';
@@ -3160,7 +3169,19 @@ $('closeCategory').addEventListener('click',()=>{
  updateCategoryPanel();
  if(trigger)$(trigger).focus();
 });
- $('refresh').addEventListener('click',startLottery);
+async function atualizarResultados(){
+ if(busy)return;
+ if(acompanharUltimo||!draw)return startLottery();
+ if(fonteTurbo){
+  try{
+   carregarResultadosTurbo(key);
+   updateNavFromCache(key);
+  }catch(e){showError(e.message);}
+  return;
+ }
+ await syncLatestInBackground(key,++syncSerial,viewRevision,settingsSignature());
+}
+$('refresh').addEventListener('click',atualizarResultados);
 let automaticSync=false;
 setInterval(async()=>{
  if(document.hidden||busy||automaticSync||!draw||current!==latest)return;
@@ -3172,7 +3193,7 @@ if(fonteTurbo){
  const inicial=parametrosResultados.get('loteria');
  if(Object.hasOwn(modosTurbo,inicial))$('lottery').value=key=inicial;
  $('duplaControl').hidden=key!=='duplasena';
- window.thorAtualizarSuperCruzamentosTurbo=()=>{if(!busy&&(!draw||current===latest))startLottery()};
+ window.thorAtualizarSuperCruzamentosTurbo=atualizarResultados;
 }else{
  restoreMacroCache();
  restoreOfficialCache();
