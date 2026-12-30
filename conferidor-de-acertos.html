@@ -400,7 +400,9 @@ html[data-thor-theme] body #workspace .saved-load.is-selected{outline:1px solid 
  <div id="quickPrizeScores" role="group" aria-label="Pontuações"></div>
  <div id="quickPrizeFooter"><span id="quickPrizeLabel"></span><button id="quickPrizeConfirm" type="button" disabled>OK</button></div>
  </div>
-</div><div id="stats" hidden>0 jogos</div><div id="output" class="saved-games-output" hidden></div></section></div></main><script>const titles={lf:'Lotofácil',mega:'Mega-Sena',quina:'Quina',lotomania:'Lotomania',dupla:'Dupla Sena',dia:'Dia de Sorte',timemania:'Timemania',super:'Super Sete'};function choose(m,consultar=true){duplaPickerOpen=false;duplaDrawChoice=0;document.getElementById("savedSets").hidden=false;savedSelectionMode=false;selectedSavedSetIds.clear();checkedGamesKey="";document.getElementById('home').hidden=true;document.getElementById('workspace').hidden=false;document.getElementById('mode').value=m;document.getElementById('chosenTitle').textContent=titles[m];clearGames();officialResult=null;lastMode='';const box=document.getElementById('official');box.dataset.mode=m;box.textContent='Consultando resultado…';const ticket=++resultRequest;if(consultar)requestAnimationFrame(()=>setTimeout(()=>{if(ticket===resultRequest&&conferidorVisivel())loadResult(true)},0));window.scrollTo(0,0)}function backHome(){document.getElementById('workspace').hidden=true;document.getElementById('home').hidden=false;window.scrollTo(0,0)}function clearGames(){pendingPrizeRemoval=null;duplaPickerOpen=false;duplaDrawChoice=0;syncDuplaPicker();savedAutoCheck=false;checkedGamesKey="";document.querySelector('.saved-banner button:nth-child(4)')?.setAttribute("aria-pressed","false");document.getElementById('input').value='';document.getElementById('pasteFallback').hidden=true;games=[];document.getElementById('errors').textContent='';document.getElementById('stats').textContent='0 jogos';document.getElementById('output').replaceChildren();document.getElementById('output').hidden=true;document.getElementById("stats").hidden=true;if(loadedSavedSetId){loadedSavedSetId='';}renderSavedSets();window.updatePrizeActions?.()}let pendingPrizeRemoval=null;const SAVED_SETS_KEY='thor_colar_jogos_salvos_v1';
+</div><div id="stats" hidden>0 jogos</div><div id="output" class="saved-games-output" hidden></div></section></div></main><script>const titles={lf:'Lotofácil',mega:'Mega-Sena',quina:'Quina',lotomania:'Lotomania',dupla:'Dupla Sena',dia:'Dia de Sorte',timemania:'Timemania',super:'Super Sete'};function choose(m,consultar=true){duplaPickerOpen=false;duplaDrawChoice=0;document.getElementById("savedSets").hidden=false;savedSelectionMode=false;selectedSavedSetIds.clear();checkedGamesKey="";document.getElementById('home').hidden=true;document.getElementById('workspace').hidden=false;document.getElementById('mode').value=m;document.getElementById('chosenTitle').textContent=titles[m];clearGames();officialResult=null;lastMode='';const box=document.getElementById('official');box.dataset.mode=m;box.textContent='Consultando resultado…';const ticket=++resultRequest;if(consultar)requestAnimationFrame(()=>setTimeout(()=>{if(ticket===resultRequest&&conferidorVisivel())loadResult(true)},0));window.scrollTo(0,0)}function backHome(){document.getElementById('workspace').hidden=true;document.getElementById('home').hidden=false;window.scrollTo(0,0)}function clearGames(){pendingPrizeRemoval=null;duplaPickerOpen=false;duplaDrawChoice=0;syncDuplaPicker();savedAutoCheck=false;checkedGamesKey="";document.querySelector('.saved-banner button:nth-child(4)')?.setAttribute("aria-pressed","false");document.getElementById('input').value='';document.getElementById('pasteFallback').hidden=true;games=[];document.getElementById('errors').textContent='';document.getElementById('stats').textContent='0 jogos';document.getElementById('output').replaceChildren();document.getElementById('output').hidden=true;document.getElementById("stats").hidden=true;if(loadedSavedSetId){loadedSavedSetId='';}renderSavedSets();window.updatePrizeActions?.()}let pendingPrizeRemoval=null;const parametrosConferidor=new URLSearchParams(location.search);
+const fonteTurbo=parametrosConferidor.get('fonte')==='turbo';
+const SAVED_SETS_KEY=fonteTurbo?'thor_colar_jogos_salvos_turbo_v1':'thor_colar_jogos_salvos_v1';
 let loadedSavedSetId='';
 let savedSelectionMode=false;const selectedSavedSetIds=new Set();
 function legacySavedSets(){try{const x=JSON.parse(localStorage.getItem(SAVED_SETS_KEY)||'[]');return Array.isArray(x)?x:[]}catch{return[]}}
@@ -460,7 +462,7 @@ function readSavedDatabase(initialize=false){
    if(!initialize)return;
    const imported=store.get(legacyHomeMigration);
    imported.onsuccess=()=>{
-    if(!imported.result){
+    if(!fonteTurbo&&!imported.result){
      items=importarJogosDaHome(items);
      store.put(true,legacyHomeMigration);
     }
@@ -471,10 +473,10 @@ function readSavedDatabase(initialize=false){
   tx.onabort=()=>reject(tx.error||new Error('Armazenamento indisponível'));
  });
 }
-const savedReady=(async()=>{try{savedDB=await new Promise((resolve,reject)=>{const req=indexedDB.open('thor_jogos_mobile_v2',1);req.onupgradeneeded=()=>req.result.createObjectStore('sets');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error('Banco bloqueado'));});savedCache=await readSavedDatabase(true);try{localStorage.removeItem(SAVED_SETS_KEY)}catch{} }catch(e){
+const savedReady=(async()=>{try{savedDB=await new Promise((resolve,reject)=>{const req=indexedDB.open(fonteTurbo?'thor_jogos_turbo_v1':'thor_jogos_mobile_v2',1);req.onupgradeneeded=()=>req.result.createObjectStore('sets');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error('Banco bloqueado'));});savedCache=await readSavedDatabase(true);try{localStorage.removeItem(SAVED_SETS_KEY)}catch{} }catch(e){
  savedDB=null;
  try{
-  if(!localStorage.getItem(legacyHomeMigration)){
+  if(!fonteTurbo&&!localStorage.getItem(legacyHomeMigration)){
    savedCache=importarJogosDaHome(savedCache);
    localStorage.setItem(SAVED_SETS_KEY,JSON.stringify(savedCache));
    localStorage.setItem(legacyHomeMigration,'1');
@@ -930,8 +932,6 @@ function dualButton(){const b=document.getElementById('refreshBothButton');const
 function dualAccept(mode,id,row,source){id=Number(id);if(!Number.isInteger(id)||id<1||!dualValid(mode,row.dezenas))return;const st=dualState[mode]||(dualState[mode]={latest:0,applied:0,rows:{},sources:{}});const k=String(id);if(!st.rows[k]){st.rows[k]=row;st.sources[k]=source;}else if(st.rows[k].dezenas.map(Number).sort((a,b)=>a-b).join(',')!==row.dezenas.map(Number).sort((a,b)=>a-b).join(',')){st.conflict=id;}if(id>st.latest){st.latest=id;st.applied=id;dualSave();dualButton();if(document.getElementById("mode").value===mode&&!selectedContest&&!applyingSource){clearTimeout(autoResultTimer);autoResultTimer=setTimeout(()=>{if(document.getElementById("mode").value===mode&&!selectedContest&&!applyingSource)loadResult(true);},50);}}}
 const sourceErrors={};
 function acceptOfficial(mode,d){const nums=d.listaDezenas??d.dezenas;const id=d.numero??d.concurso;const second=d.listaDezenasSegundoSorteio??d.dezenasSegundoSorteio;if(!dualValid(mode,nums)||!Number.isInteger(Number(id))||Number(id)<1||(mode==='dupla'&&!dualValid(mode,second)))throw Error('Resultado incompleto');const date=d.dataApuracao??d.data??'';dualAccept(mode,id,{dezenas:nums,data:String(date).replace(/^(\d\d)\/(\d\d)\/(\d{4})$/,'$3-$2-$1'),horario:'',caixa:mode==='dupla'?{...d,numero:Number(id),listaDezenas:nums,listaDezenasSegundoSorteio:second,dataApuracao:date}:undefined},'Tor Loterias Oficial (API Caixa)');}
-const parametrosConferidor=new URLSearchParams(location.search);
-const fonteTurbo=parametrosConferidor.get('fonte')==='turbo';
 function resultadosTurbo(mode){
  try{return parent.thorConferidorTurboResultados?.(mode,window)||[]}catch{return []}
 }
