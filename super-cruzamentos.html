@@ -1721,8 +1721,8 @@ html[data-thor-theme="9"] #superAllResults>.crossCard.crossWarmCold{--card-edge:
 html[data-thor-theme="9"] #superAllResults>.crossCard.crossWarmCold.reverseCard{--card-top:#54c0c9;--card-bottom:#158293;--card-deep:#085363}
 
 @media (max-width: 650px) {
- html[data-thor-turbo][data-thor-theme]:not([data-thor-theme="3"], [data-thor-theme="8"], [data-thor-theme="9"]) .joinedBrand .title .themePicker {
-  top: 8px;
+ html[data-thor-turbo] .fixedTop > .joinedBrand {
+  padding-top: max(26px, env(safe-area-inset-top));
  }
 }
 </style>
