@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-29T03:35:20.975426+00:00",
+  "atualizadoEm": "2026-12-30T00:28:59.605416+00:00",
   "fonte": "CAIXA e Matriz MacroDroid — resultados por modalidade",
   "resultados": {
     "megasena": {
@@ -23,38 +23,38 @@
       "fontePremio": "CAIXA API oficial"
     },
     "lotofacil": {
-      "concurso": 3865,
+      "concurso": 3866,
       "dezenas": [
         1,
-        4,
-        8,
-        11,
+        2,
+        5,
+        7,
+        9,
         12,
         13,
         14,
         15,
         16,
-        18,
-        19,
         20,
         22,
         23,
+        24,
         25
       ],
       "fonte": "Matriz MacroDroid",
-      "dataColeta": "28/12/2026"
+      "dataColeta": "29/12/2026"
     },
     "quina": {
-      "concurso": 7197,
+      "concurso": 7198,
       "dezenas": [
-        10,
-        17,
-        54,
-        59,
-        77
+        14,
+        21,
+        24,
+        66,
+        74
       ],
       "fonte": "Matriz MacroDroid",
-      "dataColeta": "28/12/2026"
+      "dataColeta": "29/12/2026"
     },
     "diadesorte": {
       "concurso": 1383,
