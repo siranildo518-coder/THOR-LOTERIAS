@@ -3903,6 +3903,13 @@
       "criadoEm": "2026-12-30T00:23:19.696Z",
       "expiraEm": "2026-12-31T00:23:19.696Z",
       "ativo": true
+    },
+    {
+      "hash": "068d419fc46fa37261d356c7a0c9b93d315a23d0d35a537ab2b09ca6a30a3509",
+      "compatHash": "ih0o8s",
+      "criadoEm": "2026-12-30T13:33:31.555Z",
+      "expiraEm": "2026-12-31T13:33:31.555Z",
+      "ativo": true
     }
   ]
 }
