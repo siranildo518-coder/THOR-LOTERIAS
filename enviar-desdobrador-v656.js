@@ -78,7 +78,10 @@
   const dezenas=value=>value?value.split(',').map(Number):[];
   const dados={type:'THOR_ENVIAR_DESDOBRADOR',loteria,fixas:dezenas(fixas),falhas:dezenas(falhas),destino:button.value,origem:location.pathname.split('/').pop()};
   fechar(true);
-  if(top!==window)top.postMessage(dados,location.origin);
+  if(top!==window){
+   const destino=new URLSearchParams(location.search).get('fonte')==='turbo'?parent:top;
+   destino.postMessage(dados,location.origin);
+  }
   else{
    sessionStorage.setItem('thorFalhasDesdobrador',JSON.stringify(dados));
    location.assign(url);

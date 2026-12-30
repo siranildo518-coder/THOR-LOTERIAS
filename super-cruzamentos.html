@@ -1,5 +1,5 @@
 <!doctype html>
-<script src="./enviar-desdobrador-v656.js"></script>
+<script src="./enviar-desdobrador-v656.js?v=664"></script>
 <html lang="pt-BR" data-thor-theme="3">
 <head>
 <meta charset="utf-8">
@@ -1942,6 +1942,19 @@ const CONFIG={
  duplasena2:{name:'Dupla Sena • 2º sorteio',pool:50,zero:false},
 };
 const $=id=>document.getElementById(id);
+const parametrosResultados=new URLSearchParams(location.search);
+const fonteTurbo=parametrosResultados.get('fonte')==='turbo';
+const modosTurbo={lotofacil:'lf',megasena:'mega',quina:'quina',diadesorte:'dia',duplasena:'dupla',lotomania:'lotomania'};
+function carregarResultadosTurbo(k){
+ const base=baseKey(k);
+ const rows=parent.thorConferidorTurboResultados?.(modosTurbo[base],window)||[];
+ let count=0;
+ for(const row of rows){
+  const destino=base==='duplasena'&&row.sorteio===2?'duplasena2':base;
+  if(putDraw(destino,row.concurso,row.dezenas,'turbo')&&destino===k)count++;
+ }
+ if(!count)throw Error('Resultado indisponível na Matriz Turbo 8.5.');
+}
 let key='lotofacil',latest=0,current=0,draw=null,busy=false,savedAnalysis=null;
 let superMix='hot-cold';
 let activeCategory=null;
@@ -2354,6 +2367,7 @@ function fetchThor(file){
  return thorRequests[file];
 }
 function availableSources(k){
+ if(fonteTurbo)return [Promise.resolve().then(()=>carregarResultadosTurbo(k))];
  const jobs=[fetchCaixaDraw(k),fetchThor('resultados-atualizados.json'),fetchThor('historico-loterias.json')];
  if(baseKey(k)!=='duplasena')jobs.push(fetchMatrix());
  return jobs;
@@ -2392,6 +2406,7 @@ function isDupla(){return baseKey(key)==='duplasena';}
 function archiveUrl(k,name){return CAIXA_BASE+'resultados/download?modalidade='+encodeURIComponent(name||CAIXA_ARCHIVE_NAMES[baseKey(k)][0]);}
 function officialKeys(k){return baseKey(k)==='duplasena'?['duplasena','duplasena2']:[k];}
 function persistCache(k){
+ if(fonteTurbo)return;
  const base=baseKey(k),state=archiveState[base]||{};
  try{
   const data={updated:state.updated||0,complete:!!state.complete,rows:{}};
@@ -2417,6 +2432,7 @@ function archiveComplete(k){
  });
 }
 async function fetchCaixaDraw(k,n=null){
+ if(fonteTurbo){carregarResultadosTurbo(k);const d=cache[k].get(n);if(!d)throw Error('Concurso indisponível na Matriz Turbo 8.5.');return d}
  const base=baseKey(k);
  if(n!==null&&officialKeys(base).every(sub=>cache[sub].get(n)?.source==='caixa'))return cache[k].get(n);
  const data=await request(CAIXA_BASE+base+(n===null?'':'/'+n));
@@ -2502,11 +2518,13 @@ async function importArchive(k,buffer){
  persistCache(base);return total;
 }
 function updateSourceInfo(){
+ if(fonteTurbo){$('sourceName').textContent='Matriz Turbo 8.5';$('historyInfo').textContent=contests().length+' concursos disponíveis';return}
  const base=baseKey(key),ids=contests(),officialRows=[...cache[key].values()].filter(d=>d.source==='caixa'),official=officialRows.length;
  $('sourceName').textContent=base==='duplasena'?'Caixa oficial + Thor Loterias':'MacroDroid + Caixa oficial + Thor Loterias';
  $('historyInfo').textContent=ids.length+' concursos disponíveis • '+official+' da Caixa'+(archiveComplete(base)?' • histórico oficial completo até '+Math.max(...officialRows.map(d=>d.c)):'');
 }
 async function ensureArchive(k,force=false){
+ if(fonteTurbo)return false;
  const base=baseKey(k),state=archiveState[base];
  if(!force&&state?.complete&&archiveComplete(base)&&Date.now()-state.updated<ARCHIVE_TTL)return true;
  if(archivePending[base])return archivePending[base];
@@ -2532,7 +2550,7 @@ async function getDraw(n=null){
  await Promise.allSettled(jobs);
  if(!contests(k).length)await full;
  const ids=contests(k),d=cache[k].get(ids.at(-1));
- if(!d)throw Error('Não foi possível consultar MacroDroid, Caixa ou Thor Loterias. Verifique a conexão.');
+ if(!d)throw Error(fonteTurbo?'Resultado indisponível na Matriz Turbo 8.5.':'Não foi possível consultar MacroDroid, Caixa ou Thor Loterias. Verifique a conexão.');
  persistCache(k);return d;
 }
 async function window10(c,limit=10){
@@ -3128,12 +3146,20 @@ setInterval(async()=>{
  try{await syncLatestInBackground(key,++syncSerial,viewRevision,settingsSignature());}
  catch(_){}finally{automaticSync=false;}
 },60000);
-restoreMacroCache();
-restoreOfficialCache();
+if(fonteTurbo){
+ const inicial=parametrosResultados.get('loteria');
+ if(Object.hasOwn(modosTurbo,inicial))$('lottery').value=key=inicial;
+ $('duplaControl').hidden=key!=='duplasena';
+ window.thorAtualizarSuperCruzamentosTurbo=()=>{if(!busy&&(!draw||current===latest))startLottery()};
+}else{
+ restoreMacroCache();
+ restoreOfficialCache();
+}
 initLotteryTabs();
 // Valores solicitados em toda nova abertura.
 $('superQty').value='6';setReduction(3,false);selectCrossingMode('falha');
 startLottery().finally(async()=>{
+ if(fonteTurbo)return;
  for(const k of Object.keys(CAIXA_ARCHIVE_NAMES)){
   if(k===baseKey(key))continue;
   try{await ensureArchive(k);}catch(_){}
