@@ -618,12 +618,9 @@ async function confirmSaveCurrentGames(){await savedReady;if(savedBusy)return;co
   const cleanName=document.getElementById('saveName').value.trim();
   if(!cleanName){document.getElementById('saveName').focus();return}
   const items=readSavedSets();
-  const previous=new Set(items.filter(item=>item.mode===mode).flatMap(item=>(item.games||[]).map(g=>gameSignature(g.nums||[],mode))));
-  const fresh=games.filter(g=>!previous.has(gameSignature(g.nums,mode)));
-  if(!fresh.length){closeSaveModal();document.getElementById('savedSets').hidden=false;renderSavedSets();alert('Estes jogos já estão salvos.');return;}
   const draw=officialResult&&officialResult.mode===mode?{contest:officialResult.contest||'',date:officialResult.date||'',time:officialResult.time||officialResult.horario||''}:{contest:'',date:'',time:''};
   const newId=Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
-  items.unshift({id:newId,name:cleanName,mode,games:fresh.map(g=>({nums:g.nums.slice(),selected:g.selected})),draw,savedAt:new Date().toISOString()});
+  items.unshift({id:newId,name:cleanName,mode,games:games.map(g=>({nums:g.nums.slice(),selected:g.selected})),draw,savedAt:new Date().toISOString()});
   try{await persistSavedSets(items);if(pendingPrizeRemoval===pending)pendingPrizeRemoval=null;loadedSavedSetId='';document.getElementById('savedSets').hidden=false;renderSavedSets();document.getElementById('pasteHelp').textContent='Jogos salvos como "'+cleanName+'".';closeSaveModal();showSavedConfirmation()}
   catch(e){alert('Não foi possível salvar neste navegador: '+e.message);}
 }finally{savedBusy=false;updatePrizeActions()}}
