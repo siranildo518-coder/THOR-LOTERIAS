@@ -1720,10 +1720,19 @@ html[data-thor-theme="9"] #superAllResults>.crossCard.crossHotWarm{--card-edge:#
 html[data-thor-theme="9"] #superAllResults>.crossCard.crossWarmCold{--card-edge:#78b5c4;--card-top:#67c5df;--card-bottom:#1b8aa6;--card-deep:#0b4f68;--card-light:#f6ffff;--card-tint:#d9f0f3;--card-ink:#154d60;}
 html[data-thor-theme="9"] #superAllResults>.crossCard.crossWarmCold.reverseCard{--card-top:#54c0c9;--card-bottom:#158293;--card-deep:#085363}
 
+@media (max-width: 650px) {
+ html[data-thor-theme="5"]:not([data-thor-turbo]) .joinedBrand .title .themePicker {
+  top: 6px;
+ }
+}
 </style>
 <script id="thorThemeController">
 (function () {
   'use strict';
+  if (new URLSearchParams(location.search).get('fonte') === 'turbo') {
+    document.documentElement.setAttribute('data-thor-turbo', '');
+  }
+
   var root = document.documentElement;
   var storageKey = 'thor.cruzamento.tema.v1';
   var colors = {'1':'#04324f','2':'#1e1e23','3':'#052e35','4':'#4f2817','5':'#073cae','6':'#653b29','7':'#e5e0f3','8':'#720c29','9':'#076477'};
