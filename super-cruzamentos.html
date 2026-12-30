@@ -2618,6 +2618,9 @@ async function load(n=null,recalculate=false,cachedOnly=false){
     savedAnalysis=null;savedSuper=null;awaitingCalculation=false;
     $('superResult').classList.remove('show');updateCategoryPanel();
    }
+   if(savedSuper&&!savedSuper.checkedDraw&&d.c===savedSuper.sourceContest+1){
+    savedSuper.checkedDraw=d;
+   }
    if(!savedAnalysis&&!awaitingCalculation)$('result').classList.remove('show');
    loaded=true;
  }catch(e){showError(e.message);$('status').textContent='Consulta não concluída';}
@@ -2647,16 +2650,16 @@ async function showCategory(group){
 }
 function renderSavedAnalysis(){
  if(!savedAnalysis)return;
- const isNext=draw && current>savedAnalysis.sourceContest;
+ const checkedDraw=savedSuper?.checkedDraw;
  const counts={hot:0,warm:0,cold:0};
 
  ['hot','warm','cold'].forEach(g=>{$(g).innerHTML='';$(g).style.minHeight='';});
 
  savedAnalysis.rows.forEach(r=>{
    counts[r.group]++;
-   const hit=isNext && draw.nums.includes(r.n);
+   const hit=checkedDraw && checkedDraw.nums.includes(r.n);
    const el=document.createElement('div');
-   el.className='item'+(isNext?(hit?' hit':' fail'):'');
+   el.className='item'+(checkedDraw?(hit?' hit':' fail'):'');
    el.innerHTML='<div class="num">'+fmt(r.n)+'</div>';
    $(r.group).appendChild(el);
  });
@@ -2666,10 +2669,10 @@ function renderSavedAnalysis(){
  $('coldCount').textContent=counts.cold;
  updateCategoryPanel();
 
- if(isNext){
+ if(checkedDraw){
    const group=savedAnalysis.rows.filter(r=>!activeCategory||r.group===activeCategory);
-   const fails=group.filter(r=>!draw.nums.includes(r.n)).length;
-   $('status').textContent='Concurso '+current+' • '+fails+'/'+group.length+' falhas na seleção';
+   const fails=group.filter(r=>!checkedDraw.nums.includes(r.n)).length;
+   $('status').textContent='Conferência do concurso '+checkedDraw.c+' • '+fails+'/'+group.length+' falhas na seleção';
  }else if(current===savedAnalysis.sourceContest){
    const a=savedAnalysis;
    $('status').textContent='Análise de '+a.historySize+' concursos • '+(a.model?'modelo histórico selecionado':'sem vantagem demonstrada')+(a.steps?' • teste: '+a.confirmed+'/'+a.checked+' falhas; referência '+a.expected.toFixed(1).replace('.',','):'')+' • avance para conferir';
@@ -2706,7 +2709,7 @@ function renderSavedSuper(){
  const host=$('superAllResults');
  host.classList.remove('awaitingCalculation');
  host.innerHTML='';
- const isNext=draw && current>savedSuper.sourceContest;
+ const checkedDraw=savedSuper.checkedDraw;
  const reductionSize=getReduction();
  const mode=savedSuper.mode||'falha';
  prepareReductions(savedSuper.sets,reductionSize,savedSuper.hist,mode);
@@ -2724,16 +2727,16 @@ function renderSavedSuper(){
    const grid=document.createElement('div');
    grid.className='superGrid';
    set.chosen.forEach(r=>{
-     const hit=isNext && draw.nums.includes(r.n);
+     const hit=checkedDraw && checkedDraw.nums.includes(r.n);
      const el=document.createElement('div');
      // A linha inferior mostra o ranking expandido da cor do próprio quadro.
      const displayGroup=set.normal?set.groups[0]:r.group;
-     el.className='superItem '+displayGroup+(isNext?(hit?' hit':' fail'):'');
-     if(set.normal&&r.group!==set.groups[0]&&!isNext){
+     el.className='superItem '+displayGroup+(checkedDraw?(hit?' hit':' fail'):'');
+     if(set.normal&&r.group!==set.groups[0]&&!checkedDraw){
       el.title=fmt(r.n)+' • complemento do ranking por proximidade histórica';
       el.setAttribute('aria-label',el.title);
      }
-     if(isNext){el.title=fmt(r.n)+(hit?' saiu':' falhou');el.setAttribute('aria-label',el.title);}
+     if(checkedDraw){el.title=fmt(r.n)+(hit?' saiu':' falhou');el.setAttribute('aria-label',el.title);}
      el.innerHTML='<div class="superBall">'+fmt(r.n)+'</div>';
      grid.appendChild(el);
    });
@@ -2762,9 +2765,9 @@ function renderSavedSuper(){
    wrap.appendChild(grid);
    const enviar=(el,ns)=>thorEnviarDesdobrador.marcar(el,baseKey(savedSuper.lotteryKey),mode==='fixa'?ns:[],mode==='falha'?ns:[]);
    enviar(wrap,set.chosen.map(r=>r.n));
-   // Contagem apenas no quadro principal, quando o próximo concurso é exibido.
-   if(isNext){
-    const hits=set.chosen.filter(r=>draw.nums.includes(r.n)).length, misses=set.chosen.length-hits;
+   // A conferência permanece vinculada ao próximo concurso da análise.
+   if(checkedDraw){
+    const hits=set.chosen.filter(r=>checkedDraw.nums.includes(r.n)).length, misses=set.chosen.length-hits;
     const check=document.createElement('div');check.className='crossCheck';
     check.textContent=misses+' FALHA'+(misses===1?'':'S')+' • '+hits+' ACERTO'+(hits===1?'':'S');
     wrap.appendChild(check);
@@ -2801,10 +2804,10 @@ function renderSavedSuper(){
      balls.style.setProperty('--combo-count',comboSize);
       if(comboSize>5)balls.classList.add('manyBalls');
      sorted.forEach(r=>{
-       const hit=isNext && draw.nums.includes(r.n);
+       const hit=checkedDraw && checkedDraw.nums.includes(r.n);
        const el=document.createElement('div');
-       el.className='trioChoice '+r.group+(isNext?(hit?' hit':' fail'):'');
-       if(isNext){el.title=fmt(r.n)+(hit?' saiu':' falhou');el.setAttribute('aria-label',el.title);}
+       el.className='trioChoice '+r.group+(checkedDraw?(hit?' hit':' fail'):'');
+       if(checkedDraw){el.title=fmt(r.n)+(hit?' saiu':' falhou');el.setAttribute('aria-label',el.title);}
        el.innerHTML='<div class="trioBall">'+fmt(r.n)+'</div>';
        balls.appendChild(el);
      });
@@ -3127,17 +3130,10 @@ function switchLottery(){
 
 $('lottery').addEventListener('change',switchLottery);
 $('duplaDraw').addEventListener('change',switchLottery);
-// Recuar apaga a análise imediatamente. Não executa nenhum cálculo automático.
-function clearSelectionsForPrevious(){
- showEmptySelections();
- cacheNote('');
- $('status').textContent='Toque em CALCULAR para analisar este concurso.';
-}
 $('prev').addEventListener('click',()=>{
  const n=neighbor(-1);
  if(busy||n==null)return;
  acompanharUltimo=false;
- clearSelectionsForPrevious();
  load(n,false);
 });
 $('next').addEventListener('click',()=>{
