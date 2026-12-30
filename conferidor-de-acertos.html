@@ -935,6 +935,21 @@ function acceptOfficial(mode,d){const nums=d.listaDezenas??d.dezenas;const id=d.
 function resultadosTurbo(mode){
  try{return parent.thorConferidorTurboResultados?.(mode,window)||[]}catch{return []}
 }
+const historicosTurbo=new WeakMap();
+function historicoTurbo(mode,order){
+ const dados=resultadosTurbo(mode);
+ if(historicosTurbo.has(dados))return historicosTurbo.get(dados);
+ const rows=dados.filter(r=>Number.isSafeInteger(r.concurso)&&r.concurso>0&&dualCounts[mode]&&dualValid(mode,r.dezenas)).sort(order);
+ const concursos=new Map();
+ for(const row of rows){
+  if(!concursos.has(row.concurso))concursos.set(row.concurso,[]);
+  concursos.get(row.concurso).push(row);
+ }
+ const history=Array.from(concursos.values(),grupo=>grupo[0]).sort((a,b)=>b.concurso-a.concurso);
+ const resultado={rows,concursos,history};
+ historicosTurbo.set(dados,resultado);
+ return resultado;
+}
 function dualPoll(){if(fonteTurbo)return Promise.resolve();if(dualBusy)return dualBusy;const modes=[...Object.keys(dualKeys),'dupla'];const stamp=Date.now();const jobs=[fetchRefreshSource('https://raw.githubusercontent.com/siranildo518-coder/Matriz-Tor-Loterias/main/resultados.json?t='+stamp).then(data=>{for(const [mode,key] of Object.entries(dualKeys))for(const [id,row] of Object.entries(data[key]||{}))dualAccept(mode,id,row,'MacroDroid');delete sourceErrors.one}).catch(e=>{sourceErrors.one=true})];const snapshot=fetchRefreshSource('https://raw.githubusercontent.com/siranildo518-coder/THOR-LOTERIAS/main/resultados-atualizados.json?_thor='+stamp).then(data=>{for(const mode of modes){try{acceptOfficial(mode,data.resultados[apiModes[mode]]);sourceErrors[mode]=false}catch(e){}};return data}).catch(()=>null);jobs.push(snapshot);for(const mode of modes)jobs.push(fetchRefreshSource(dualURL+apiModes[mode]+'?_thor='+stamp).then(d=>{acceptOfficial(mode,d);sourceErrors[mode]=false}).catch(async()=>{const data=await snapshot;try{acceptOfficial(mode,data.resultados[apiModes[mode]]);sourceErrors[mode]=false}catch(e){sourceErrors[mode]=true}}));dualBusy=Promise.allSettled(jobs).finally(()=>{dualBusy=null;dualSave();dualButton()});return dualBusy;}
 function conferidorVisivel(){
  return !document.hidden&&(parent===window||(fonteTurbo?!!window.frameElement?.getClientRects().length:!!parent.history.state?.thorConferidorAcertos));
@@ -998,15 +1013,15 @@ async function loadResult(force=false, useHistory=false, supplied=null){
       const st=fonteTurbo?null:await dualData(mode);
       const data=fonteTurbo?null:{[matrixKeys[mode]]:Object.fromEntries(Object.entries(st.rows).filter(([id])=>Number(id)<=st.applied))};
       if(request!==resultRequest||document.getElementById('mode').value!==mode)return;
-      const rows=fonteTurbo?resultadosTurbo(mode).filter(r=>Number.isSafeInteger(r.concurso)&&r.concurso>0&&dualCounts[mode]&&dualValid(mode,r.dezenas)):data?Object.entries(data[matrixKeys[mode]]||{}).filter(([c,r])=>/^\d+$/.test(c)&&r&&Array.isArray(r.dezenas)&&r.dezenas.length==={lf:15,mega:6,quina:5,lotomania:20,dia:7}[mode]&&new Set(r.dezenas.map(Number)).size===r.dezenas.length&&r.dezenas.every(n=>/^\d{1,2}$/.test(String(n))&&Number(n)>=configs[mode][0]&&Number(n)<=configs[mode][1])).map(([c,r])=>({concurso:Number(c),modalidade:matrixMode,dezenas:r.dezenas,data:r.data||'',horario:r.horario||'',sorteio:1})):contestRows.slice();
       const order=(a,b)=>(b.data||'').localeCompare(a.data||'')||(b.horario||'').localeCompare(a.horario||'')||Number(b.concurso)-Number(a.concurso)||Number(a.sorteio||1)-Number(b.sorteio||1);
-      rows.sort(order);
+      const turbo=fonteTurbo?historicoTurbo(mode,order):null;
+      const rows=turbo?.rows||(data?Object.entries(data[matrixKeys[mode]]||{}).filter(([c,r])=>/^\d+$/.test(c)&&r&&Array.isArray(r.dezenas)&&r.dezenas.length==={lf:15,mega:6,quina:5,lotomania:20,dia:7}[mode]&&new Set(r.dezenas.map(Number)).size===r.dezenas.length&&r.dezenas.every(n=>/^\d{1,2}$/.test(String(n))&&Number(n)>=configs[mode][0]&&Number(n)<=configs[mode][1])).map(([c,r])=>({concurso:Number(c),modalidade:matrixMode,dezenas:r.dezenas,data:r.data||'',horario:r.horario||'',sorteio:1})):contestRows.slice()).sort(order);
       if(!rows.length)throw new Error('nenhum resultado dessa modalidade na matriz');
       contestRows=rows;
-      contestHistory=[...new Map(rows.slice().reverse().map(r=>[String(r.concurso),r])).values()].sort((a,b)=>Number(b.concurso)-Number(a.concurso));
+      contestHistory=turbo?.history||[...new Map(rows.slice().reverse().map(r=>[String(r.concurso),r])).values()].sort((a,b)=>Number(b.concurso)-Number(a.concurso));
       const newest=contestHistory.find(r=>String(r.concurso)===selectedContest)||contestHistory[0];
       if(String(newest.concurso)===String(contestHistory[0].concurso))selectedContest=null;
-      const sameContest=rows.filter(r=>String(r.concurso)===String(newest.concurso)&&(fonteTurbo||r.data===newest.data));
+      const sameContest=turbo?.concursos.get(newest.concurso)||rows.filter(r=>String(r.concurso)===String(newest.concurso)&&r.data===newest.data);
       const first=sameContest.find(r=>Number(r.sorteio||1)===1)||newest;
       const second=mode==='dupla'?sameContest.find(r=>Number(r.sorteio)===2):null;
       const nums=first.dezenas.map(Number);

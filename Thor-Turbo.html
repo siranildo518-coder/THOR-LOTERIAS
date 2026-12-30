@@ -474,12 +474,38 @@ body.combo-fullscreen #featureScreen .combo-wrap:not(.hidden) > img.combo-banner
 #newSaved #nsNames .ns-entry-date{font-size:12px!important;font-weight:800!important}
 #newSaved #nsNames .ns-entry-time{font-size:14px!important;font-weight:900!important}
 #newSaved #nsNames .ns-entry-meta::before,#newSaved #nsNames .ns-entry-meta::after,#newSaved #nsNames .ns-entry-date::before,#newSaved #nsNames .ns-entry-date::after{content:none!important;display:none!important}
-</style><style id="ta-dupla-result-style">#thorAnalysis .ta-dupla-result{display:grid;gap:6px;margin:8px 0}#thorAnalysis .ta-dupla-result>b{text-align:center;font-size:13px;color:#473519}#thorAnalysis .ta-dupla-result .ta-balls{margin:0 0 5px;justify-content:center}#thorAnalysis #taWilsonStatus:empty{display:none!important}</style><meta name="thor-turbo-build" content="546"></head><body><div class="app"><aside class="side" aria-hidden="true"></aside><main class="main"><div class="fixed-top"><div class="hero" role="img" aria-label="THOR Loterias Turbo"></div><nav class="lottery-tabs" id="lotteries"></nav></div><div id="home"><section class="banner"><span class="rocket">🚀</span><span class="banner-copy"><b>Turbo de Análises e Geração</b><small>Estatísticas avançadas para o próximo concurso</small></span><button type="button" data-feature="Análise Turbo">▶ Calcular</button></section><section class="result-panel"><div class="result-title" id="resultTitle"><span class="clover">☘️</span>Lotofácil Turbo</div><div class="draw"><strong>▦ Último Sorteio</strong><div class="draw-meta" id="drawMeta"></div><div class="balls" id="balls"></div></div></section><section class="features" id="features"></section></div><section class="screen hidden" id="featureScreen"><button class="back" id="back">← Voltar à tela inicial</button><h2 id="screenTitle"></h2><p id="screenLot"></p><div class="notice" id="screenInfo"></div><div class="form-grid"><label>Concursos para analisar<input type="number" id="qtdConc" min="1" value="10"></label><label>Quantidade de dezenas<input type="number" id="qtdNums" min="1" value="5"></label></div><button class="action" id="calc">CALCULAR</button><div id="calcResult" style="margin-top:12px"></div></section><section id="thorFalhasProEmpty" style="display:none;min-height:75vh;background:#fff8df"></section><iframe id="thorFalhasProFrame" title="THOR FALHAS PRO" style="display:none;position:fixed;inset:0;width:100vw;height:100dvh;border:0;background:#e8f6fc;z-index:2147483640"></iframe></main></div><script>
+</style><style id="ta-dupla-result-style">#thorAnalysis .ta-dupla-result{display:grid;gap:6px;margin:8px 0}#thorAnalysis .ta-dupla-result>b{text-align:center;font-size:13px;color:#473519}#thorAnalysis .ta-dupla-result .ta-balls{margin:0 0 5px;justify-content:center}#thorAnalysis #taWilsonStatus:empty{display:none!important}</style><meta name="thor-turbo-build" content="665"></head><body><div class="app"><aside class="side" aria-hidden="true"></aside><main class="main"><div class="fixed-top"><div class="hero" role="img" aria-label="THOR Loterias Turbo"></div><nav class="lottery-tabs" id="lotteries"></nav></div><div id="home"><section class="banner"><span class="rocket">🚀</span><span class="banner-copy"><b>Turbo de Análises e Geração</b><small>Estatísticas avançadas para o próximo concurso</small></span><button type="button" data-feature="Análise Turbo">▶ Calcular</button></section><section class="result-panel"><div class="result-title" id="resultTitle"><span class="clover">☘️</span>Lotofácil Turbo</div><div class="draw"><strong>▦ Último Sorteio</strong><div class="draw-meta" id="drawMeta"></div><div class="balls" id="balls"></div></div></section><section class="features" id="features"></section></div><section class="screen hidden" id="featureScreen"><button class="back" id="back">← Voltar à tela inicial</button><h2 id="screenTitle"></h2><p id="screenLot"></p><div class="notice" id="screenInfo"></div><div class="form-grid"><label>Concursos para analisar<input type="number" id="qtdConc" min="1" value="10"></label><label>Quantidade de dezenas<input type="number" id="qtdNums" min="1" value="5"></label></div><button class="action" id="calc">CALCULAR</button><div id="calcResult" style="margin-top:12px"></div></section><section id="thorFalhasProEmpty" style="display:none;min-height:75vh;background:#fff8df"></section><iframe id="thorFalhasProFrame" title="THOR FALHAS PRO" style="display:none;position:fixed;inset:0;width:100vw;height:100dvh;border:0;background:#e8f6fc;z-index:2147483640"></iframe></main></div><script>
 (()=>{'use strict';
 const names=['Mega-Sena','Lotofácil','Quina','Dia de Sorte','Dupla Sena','Lotomania'];const colors=['#009b45','#a129e7','#148af0','#e69c1d','#e43a3a','#d7a526'];const keys=['Mega-Sena Turbo','Lotofácil Turbo','Quina Turbo','Dia de Sorte Turbo','Dupla Sena Turbo','Lotomania Turbo'];const features=[["📊","Análise","Estatísticas e análises"],["🎲","Gerador de Palpites","Geração inteligente"],["🔎","Rastreador de Tendência","Frequências dos concursos"],["🔀","Desdobrador Pro","Cruzamentos e variações"],["▦","Linhas e Colunas Pro","Padrões e conferência"],["▦","Tabela Verde","Movimentação das dezenas"],["⚡","Falhas Pro","Análise de falhas"],["⚡","Super Cruzamentos","Quentes, mornas e frias"],["✓","Conferidor de Acerto","Confira seus jogos"],["🔖","Meus Jogos","Salve e gerencie seus jogos"],["🔴","Falhas por Intervalo","Análise por intervalos"],["🔢","Falhas de unidade e dezenas","Análise de unidades e dezenas"]];let selected=1,currentFeature='';
 const $=id=>document.getElementById(id);const lotteries=$('lotteries');names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{selected=i;update();if(currentFeature==='Gerar Jogos')smartRefresh()};lotteries.append(b)});features.forEach(([icon,title,desc])=>{const b=document.createElement('button');b.className='feature';b.type='button';b.innerHTML='<span class="glyph"></span><span class="copy"><b></b><small></small></span>';b.querySelector('.glyph').textContent=icon;b.querySelector('b').textContent=title==='Tabela Verde'?'Tabela de movimentação':title;b.querySelector('small').textContent=desc;if(title!=='Falhas por Intervalo')b.onclick=()=>openFeature(title);$('features').append(b)});
-function lerMatrizTurbo(){try{return window.__thorMatrixBridgeData ?? JSON.parse(localStorage.getItem('thor_turbo_offline_matrix_v85')||'null') ?? JSON.parse(localStorage.getItem('matriz_loto_turbo_v8')||'{}')}catch{return []}}
-function data(indice=selected,raw=lerMatrizTurbo()){try{const rows=Array.isArray(raw)?raw:Object.values(raw||{}).flatMap(v=>Array.isArray(v)?v:[v]);const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/turbo$/,'');return rows.filter(x=>x&&norm(x.modalidade)===norm(keys[indice])&&Array.isArray(x.dezenas)&&x.dezenas.length).sort(ordenarUltimoResultadoTurbo)}catch{return []}}
+let matrizLocalTexto, matrizLocal;
+const dadosMatriz=new WeakMap();
+function lerMatrizTurbo(){
+ if(window.__thorMatrixBridgeData)return window.__thorMatrixBridgeData;
+ try{
+  const texto=localStorage.getItem('thor_turbo_offline_matrix_v85')||localStorage.getItem('matriz_loto_turbo_v8')||'{}';
+  if(texto!==matrizLocalTexto){
+   matrizLocal=JSON.parse(texto);
+   matrizLocalTexto=texto;
+  }
+  return matrizLocal;
+ }catch{return []}
+}
+function data(indice=selected,raw=lerMatrizTurbo()){
+ if(!raw||typeof raw!=='object')return [];
+ let modalidades=dadosMatriz.get(raw);
+ if(!modalidades){
+  modalidades=new Map();
+  dadosMatriz.set(raw,modalidades);
+ }
+ if(!modalidades.has(indice)){
+  const rows=Array.isArray(raw)?raw:Object.values(raw).flatMap(v=>Array.isArray(v)?v:[v]);
+  const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/turbo$/,'');
+  const modalidade=norm(keys[indice]);
+  modalidades.set(indice,rows.filter(x=>x&&norm(x.modalidade)===modalidade&&Array.isArray(x.dezenas)&&x.dezenas.length).sort(ordenarUltimoResultadoTurbo));
+ }
+ return modalidades.get(indice);
+}
 // Recebe os concursos da Matriz 8.5 por uma ponte com a página da Lotobanca.
 window.addEventListener('message',event=>{
  if(event.source!==window.parent || event.origin!==location.origin)return;
@@ -566,11 +592,23 @@ const superCruzamentosTurbo=document.createElement('iframe');
 superCruzamentosTurbo.title='Super Cruzamentos';
 superCruzamentosTurbo.style.cssText=conferidorTurbo.style.cssText;
 document.body.append(superCruzamentosTurbo);
+const carregamentoTurbo=document.createElement('div');
+carregamentoTurbo.setAttribute('role','status');
+carregamentoTurbo.style.cssText='position:fixed;inset:0;place-items:center;display:none;z-index:1001;pointer-events:none;font-weight:700;color:#173455';
+document.body.append(carregamentoTurbo);
+for(const frame of [conferidorTurbo,superCruzamentosTurbo]){
+ frame.addEventListener('load',()=>{
+  if(currentFeature===frame.title&&frame.contentDocument?.URL!=='about:blank')carregamentoTurbo.style.display='none';
+ });
+}
+const resultadosTurboNormalizados=new WeakMap();
 window.thorConferidorTurboResultados=(mode,caller)=>{
  if(caller!==conferidorTurbo.contentWindow&&caller!==superCruzamentosTurbo.contentWindow)return [];
  const i=['mega','lf','quina','dia','dupla','lotomania'].indexOf(mode);
  if(i<0)return [];
- return data(i).flatMap(row=>{
+ const dados=data(i);
+ if(resultadosTurboNormalizados.has(dados))return resultadosTurboNormalizados.get(dados);
+ const resultados=dados.flatMap(row=>{
   const sorteio=Number(String(row.sorteio||row.numeroSorteio||row.ordem||1).match(/[12]/)?.[0]||1);
   const primeiro=row.dezenasPrimeiroSorteio||row.listaDezenasPrimeiroSorteio||row.primeiroSorteio?.dezenas||row.dezenas;
   const segundo=row.dezenasSegundoSorteio||row.listaDezenasSegundoSorteio||row.segundoSorteio?.dezenas||row.sorteio2?.dezenas||row.resultado2?.dezenas||row.dezenas_2||row.segundo_sorteio;
@@ -579,12 +617,14 @@ window.thorConferidorTurboResultados=(mode,caller)=>{
   const resultado={...base,sorteio,dezenas:lista(primeiro)};
   return mode==='dupla'&&segundo?[resultado,{...base,sorteio:2,dezenas:lista(segundo)}]:[resultado];
  });
+ resultadosTurboNormalizados.set(dados,resultados);
+ return resultados;
 };
 window.addEventListener('thor-matrix-updated',()=>{
  if(currentFeature==='Conferidor de Acerto')conferidorTurbo.contentWindow?.thorConferidorAtualizarVisivel?.(true);
  if(currentFeature==='Super Cruzamentos')superCruzamentosTurbo.contentWindow?.thorAtualizarSuperCruzamentosTurbo?.();
 });
-function showHome(){superCruzamentosTurbo.style.display="none";conferidorTurbo.style.display="none";thorTabelaVerdeFrame.style.display='none';document.getElementById('thorFalhasProFrame').style.display='none';document.getElementById('thorFalhasProEmpty').style.display='none';desdobradorFrame.style.display="none";ouvirHistoricoFalhas?.abort();pararFalhas();thorLinesFrame.style.display='none';thorAnalysis.classList.add('hidden');document.body.classList.remove('thor-analysis-fullscreen');
+function showHome(){carregamentoTurbo.style.display='none';superCruzamentosTurbo.style.display="none";conferidorTurbo.style.display="none";thorTabelaVerdeFrame.style.display='none';document.getElementById('thorFalhasProFrame').style.display='none';document.getElementById('thorFalhasProEmpty').style.display='none';desdobradorFrame.style.display="none";ouvirHistoricoFalhas?.abort();pararFalhas();thorLinesFrame.style.display='none';thorAnalysis.classList.add('hidden');document.body.classList.remove('thor-analysis-fullscreen');
  thorPalFrame.style.display='none';
  thorTrendFrame.style.display='none';
  document.getElementById('comboModal')?.classList.add('hidden');
@@ -1237,6 +1277,7 @@ window.addEventListener('message',evento=>{
 });
 
 function showFeature(name){
+ carregamentoTurbo.style.display='none';
  superCruzamentosTurbo.style.display="none";
  conferidorTurbo.style.display="none";
  thorTabelaVerdeFrame.style.display='none';
@@ -1248,9 +1289,13 @@ function showFeature(name){
   thorLinesFrame.style.display='none';thorTrendFrame.style.display='none';thorPalFrame.style.display='none';
   thorAnalysis.classList.add('hidden');document.body.classList.remove('thor-analysis-fullscreen','feature-fullscreen');
   superCruzamentosTurbo.style.display='block';
+  if(!frameReady(superCruzamentosTurbo)){
+   carregamentoTurbo.textContent='Abrindo Super Cruzamentos…';
+   carregamentoTurbo.style.display='grid';
+  }
   if(!superCruzamentosTurbo.hasAttribute('src')){
    const mode=['megasena','lotofacil','quina','diadesorte','duplasena','lotomania'][selected];
-   superCruzamentosTurbo.src='./super-cruzamentos.html?thor_force_update=664&fonte=turbo&loteria='+mode;
+   superCruzamentosTurbo.src='./super-cruzamentos.html?thor_force_update=665&fonte=turbo&loteria='+mode;
   }else superCruzamentosTurbo.contentWindow?.thorAtualizarSuperCruzamentosTurbo?.();
   return;
  }
@@ -1260,9 +1305,13 @@ function showFeature(name){
   thorLinesFrame.style.display='none';thorTrendFrame.style.display='none';thorPalFrame.style.display='none';
   thorAnalysis.classList.add('hidden');document.body.classList.remove('thor-analysis-fullscreen','feature-fullscreen');
   conferidorTurbo.style.display='block';
+  if(!frameReady(conferidorTurbo)){
+   carregamentoTurbo.textContent='Abrindo Conferidor de Acerto…';
+   carregamentoTurbo.style.display='grid';
+  }
   if(!conferidorTurbo.hasAttribute('src')){
    const mode=['mega','lf','quina','dia','dupla','lotomania'][selected];
-   conferidorTurbo.src='./conferidor-de-acertos.html?thor_force_update=663&fonte=turbo&loteria='+mode;
+   conferidorTurbo.src='./conferidor-de-acertos.html?thor_force_update=665&fonte=turbo&loteria='+mode;
   }else conferidorTurbo.contentWindow?.thorConferidorAtualizarVisivel?.(true);
   return;
  }
@@ -1290,7 +1339,11 @@ function showFeature(name){
   if(rotaTurbo().thorTurboPage!=='palSaved')setNav('palSaved','Palpites Lotobanca');
   showFeature('Palpites Lotobanca');navLevel='palSaved';
   try{const items=JSON.parse(localStorage.getItem('thor_turbo_palpites_lotobanca_salvos')||'[]');
-   thorPalFrame.contentWindow?.postMessage({type:'THOR_PAL_OPEN_SAVED_DATA',items},'*');}
+   const enviar=()=>{
+    if(navLevel==='palSaved')thorPalFrame.contentWindow?.postMessage({type:'THOR_PAL_OPEN_SAVED_DATA',items},'*');
+   };
+   if(frameReady(thorPalFrame))enviar();
+   else thorPalFrame.addEventListener('load',enviar,{once:true});}
   catch(err){alert('Não foi possível abrir os jogos salvos: '+err.message)}
   return;
  }
@@ -1330,7 +1383,6 @@ function showFeature(name){
  $('screenInfo').textContent='Área preparada para adicionarmos os comandos desta função. Os cálculos ainda não foram implementados nesta nova base.';
  toggleCombo(name==='Combinações');document.body.classList.toggle('feature-fullscreen',name==='Gerar Jogos'||name==='Gerador de Palpites');smartGenerator.classList.toggle('hidden',name!=='Gerar Jogos'&&name!=='Gerador de Palpites');if((name==='Gerar Jogos'||name==='Gerador de Palpites')){sgPaintLottery();sgPaintStrategy();smartRefresh();}update();navLevel='feature';window.scrollTo(0,0);
 }
-let pendingFeature;
 const loadedFrames=new WeakSet();
 for(const frame of [desdobradorFrame,$('thorFalhasProFrame'),thorLinesFrame,thorTrendFrame,thorPalFrame,thorTabelaVerdeFrame]){
  frame.addEventListener('load',()=>{
@@ -1346,52 +1398,12 @@ function frameReady(frame){
  return Boolean(doc && doc.URL!=='about:blank' && doc.readyState==='complete');
 }
 function openFeature(name){
- const replacePending=Boolean(pendingFeature);
- pendingFeature?.abort();
- pendingFeature=null;
  if(!$('home').classList.contains('hidden'))homeScroll=window.scrollY;
- const saved=name==='Meus Jogos';
- const level=saved?'palSaved':'feature';
- setNav(level,name,replacePending);
- const target={
-   'Desdobrador Pro':[desdobradorFrame,preparar_desdobradorFrame],
-   'Falhas Pro':[$('thorFalhasProFrame'),preparar_thorFalhasProFrame],
-   'Linhas e Colunas Pro':[thorLinesFrame,preparar_thorLinesFrame],
-   'Rastreador de Tendência':[thorTrendFrame,preparar_thorTrendFrame],
-   'Meus Jogos':[thorPalFrame,preparar_thorPalFrame],
-   'Análise Turbo':[thorPalFrame,preparar_thorPalFrame],
-   'Palpites Lotobanca':[thorPalFrame,preparar_thorPalFrame]
- }[name];
- if(name==='Tabela Verde'){abrirTabelaVerdeQuandoPronta();return}
- if(!target||frameReady(target[0])){showFeature(name);return}
- const [frame,prepare]=target;
- const opening=new AbortController();
- pendingFeature=opening;
- frame.addEventListener('load',()=>{
-   if(!frameReady(frame))return;
-   opening.abort();
-   pendingFeature=null;
-   showFeature(name);
- },{signal:opening.signal});
- prepare();
-}
-function abrirTabelaVerdeQuandoPronta(){
- if(frameReady(thorTabelaVerdeFrame)){showFeature('Tabela Verde');return}
- const abertura=new AbortController();
- abertura.tabelaVerde=true;
- pendingFeature=abertura;
- thorTabelaVerdeFrame.addEventListener('load',()=>{
-  if(!frameReady(thorTabelaVerdeFrame))return;
-  abertura.abort();
-  pendingFeature=null;
-  showFeature('Tabela Verde');
- },{signal:abertura.signal});
- prepararTabelaVerde();
+ setNav(name==='Meus Jogos'?'palSaved':'feature',name);
+ showFeature(name);
 }
 function backOne(){if(navLevel!=='home')history.back()}
 function restaurarRotaTurbo(state){
- pendingFeature?.abort();
- pendingFeature=null;
 
  if(state.thorTurboPage==='palSaved'){
   showFeature('Palpites Lotobanca');navLevel='palSaved';

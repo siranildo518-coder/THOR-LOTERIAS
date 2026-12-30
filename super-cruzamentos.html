@@ -1945,15 +1945,18 @@ const $=id=>document.getElementById(id);
 const parametrosResultados=new URLSearchParams(location.search);
 const fonteTurbo=parametrosResultados.get('fonte')==='turbo';
 const modosTurbo={lotofacil:'lf',megasena:'mega',quina:'quina',diadesorte:'dia',duplasena:'dupla',lotomania:'lotomania'};
+const basesTurboCarregadas=new Map();
 function carregarResultadosTurbo(k){
  const base=baseKey(k);
  const rows=parent.thorConferidorTurboResultados?.(modosTurbo[base],window)||[];
- let count=0;
+ if(basesTurboCarregadas.get(k)===rows)return;
+ const destinos=new Set();
  for(const row of rows){
   const destino=base==='duplasena'&&row.sorteio===2?'duplasena2':base;
-  if(putDraw(destino,row.concurso,row.dezenas,'turbo')&&destino===k)count++;
+  if(putDraw(destino,row.concurso,row.dezenas,'turbo'))destinos.add(destino);
  }
- if(!count)throw Error('Resultado indisponível na Matriz Turbo 8.5.');
+ for(const destino of destinos)basesTurboCarregadas.set(destino,rows);
+ if(!destinos.has(k))throw Error('Resultado indisponível na Matriz Turbo 8.5.');
 }
 let key='lotofacil',latest=0,current=0,draw=null,busy=false,savedAnalysis=null;
 let superMix='hot-cold';
@@ -2609,7 +2612,11 @@ async function load(n=null,recalculate=false,cachedOnly=false){
    loaded=true;
  }catch(e){showError(e.message);$('status').textContent='Consulta não concluída';}
  finally{setBusy(false);render()}
- if(loaded&&recalculate)await calculateSuper({cachedOnly});
+ if(loaded&&recalculate){
+  const revision=viewRevision;
+  if(fonteTurbo)await pauseCalc(32);
+  if(revision===viewRevision)await calculateSuper({cachedOnly});
+ }
 }
 
 function updateCategoryPanel(){
@@ -3035,6 +3042,12 @@ async function syncLatestInBackground(k,serial,revision,settings){
 }
 async function startLottery(){
  if(busy)return;
+ if(fonteTurbo){
+  const k=key;
+  await load(null,true,true);
+  if(key===k)cacheNote(draw?'':'Sem resultado disponível');
+  return;
+ }
  const k=key,serial=++syncSerial,ids=contests(k);
  const cached=cache[k].get(ids.at(-1));
  if(!cached){

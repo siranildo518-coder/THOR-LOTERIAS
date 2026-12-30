@@ -1,6 +1,6 @@
 (function(){
-  const src='./Thor-Turbo.html?thor_force_update=664';
-  let layer,frame,opened=false,loaded=false;
+  const src='./Thor-Turbo.html?thor_force_update=665';
+  let layer,frame,opened=false;
 
   const mobile=()=>matchMedia('(max-width:650px)').matches||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
   const key='thorDesktopGlobal609:frame:Loterias Turbo';
@@ -42,7 +42,6 @@
     frame.setAttribute('allow','fullscreen');
     frame.style.cssText='display:block;width:100%;height:100%;border:0;background:#f7f9fc';
     thorQuandoTelaPronta(frame,function(){
-      loaded=true;
       if(opened)show();
     });
     frame.src=src;
@@ -54,7 +53,7 @@
     if(opened)return;
     opened=true;
     prepare();
-    if(loaded)show();
+    show();
     try{history.pushState({thorTurboOverlay:true},'',location.href)}catch(_){}
   };
 
@@ -78,7 +77,7 @@
     if(evento.state?.thorTurboOverlay&&layer){
       opened=true;
       frame.contentWindow?.thorRestaurarRotaTurbo?.(evento.state.thorRotaTurbo||{thorTurboPage:'home'});
-      if(loaded)show();
+      show();
       return;
     }
     if(!opened)return;

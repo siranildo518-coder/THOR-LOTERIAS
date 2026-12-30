@@ -1,7 +1,7 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v664-super-cruzamentos-turbo';
-const HOME_BUILD='Versão V664 ·';
+const CACHE_NAME='thor-loterias-v665-abertura-rapida';
+const HOME_BUILD='Versão V665 ·';
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
 const TURBO_ATUALIZADO=new Set([
@@ -56,7 +56,7 @@ async function baixarPacote(){
       if(falhasBuild&&!(await response.clone().text()).includes('name="thor-falhas-build" content="'+falhasBuild+'"')){
         throw new Error('Falhas Pro ainda não publicada: '+file);
       }
-      if(file==='Thor-Turbo.html'&&!(await response.clone().text()).includes('name="thor-turbo-build" content="546"')){
+      if(file==='Thor-Turbo.html'&&!(await response.clone().text()).includes('name="thor-turbo-build" content="665"')){
         throw new Error('Tela inicial do Turbo ainda não publicada');
       }
       if(['turbo-desdobrador.html','desdobrador-pro-v388.html'].includes(file)&&!(await response.clone().text()).includes('id="thor-desdobrador-tamanhos-v546"')){
@@ -119,7 +119,14 @@ self.addEventListener('fetch',event=>{
   const key=chaveCache(url);
   const saved=cache.then(store=>home?store.match(HOME_CACHE_KEY):store.match(key));
   const revisao=url.searchParams.get('thor_force_update');
-  if((TURBO_ATUALIZADO.has(file)&&['546','638','640','641'].includes(revisao))||(GERADOR_ATUALIZADO.has(file)&&['511','574'].includes(revisao))){
+  const bundledScreen=!home && file.endsWith('.html') &&
+    /^\d{3}$/.test(revisao) && Number(revisao)<=Number(HOME_BUILD.match(/V(\d+)/)[1]);
+  if(bundledScreen){
+    event.respondWith(Promise.all([cache,saved]).then(([store,response])=>
+      response||buscarESalvar(req,store,key)));
+    return;
+  }
+  if((TURBO_ATUALIZADO.has(file)&&['546','638','640','641','665'].includes(revisao))||(GERADOR_ATUALIZADO.has(file)&&['511','574'].includes(revisao))){
     // Um worker antigo consulta a rede para esta URL. O worker atual já tem a cópia conferida.
     event.respondWith(Promise.all([cache,saved]).then(([store,response])=>
       response||buscarESalvar(req,store,key)));
