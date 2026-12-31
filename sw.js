@@ -1,3 +1,3 @@
 // THOR V402 — cadastro: mostrar senha e copiar credenciais
-importScripts('./sw-core-thor7.js?v=thor-v675-listas-falhas-pro');
+importScripts('./sw-core-thor7.js?v=thor-v676-repetidas-ausentes');
 
