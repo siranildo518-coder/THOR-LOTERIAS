@@ -803,12 +803,18 @@ window.addEventListener('online',()=>atualizarBaseFalhas(true));</script>
 <style>
 
 html body .app .official-result-stack{display:grid;min-width:0;gap:5px;align-self:start}
-.result-contest-step{display:grid;grid-template-columns:26px minmax(42px,1fr) 26px;width:min(100%,132px);margin:0 auto 7px;border:1px solid #715985;border-radius:8px;overflow:hidden;background:linear-gradient(#fff,#d3cde0,#fff);color:#371c4d}
+body{--draw-light:#deb2eb;--draw-color:#a23db8;--draw-deep:#692187;--draw-ink:#371c4d}
+body:has(.lot.active[data-k="megasena"]){--draw-light:#a0e4b8;--draw-color:#29894d;--draw-deep:#105329;--draw-ink:#123d23}
+body:has(.lot.active[data-k="quina"]){--draw-light:#9cdcff;--draw-color:#2078bb;--draw-deep:#124c81;--draw-ink:#103b64}
+body:has(.lot.active[data-k="lotomania"],.lot.active[data-k="diadesorte"]){--draw-light:#ffda9e;--draw-color:#bb620a;--draw-deep:#854004;--draw-ink:#642f07}
+body:has(.lot.active[data-k="duplasena"]){--draw-light:#ffb4bf;--draw-color:#bc324c;--draw-deep:#80182b;--draw-ink:#5e1424}
+body:has(.lot.active[data-k="timemania"]){--draw-light:#fff6a1;--draw-color:#9b7806;--draw-deep:#685000;--draw-ink:#483a00}
+.result-contest-step{display:grid;grid-template-columns:26px minmax(42px,1fr) 26px;width:min(100%,132px);margin:0 auto 7px;border:1px solid var(--draw-deep);border-radius:8px;overflow:hidden;background:linear-gradient(#fff,color-mix(in srgb,var(--draw-light) 45%,white),#fff);color:var(--draw-ink)}
 .result-contest-step b{display:grid;place-items:center;font-size:14px}
-.result-contest-step button{min-height:28px;padding:0;border:0;background:linear-gradient(#a26ac7,#582887);color:#fff;font:bold 23px/1 Arial;cursor:pointer}
+.result-contest-step button{min-height:28px;padding:0;border:0;background:linear-gradient(var(--draw-color),var(--draw-deep));color:#fff;font:bold 23px/1 Arial;cursor:pointer}
 .result-contest-step button::before{content:"";display:block;width:8px;height:8px;margin:auto;border:solid currentColor;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
 #resultNext::before{transform:translateY(2px) rotate(225deg)}
-.result-contest-step button:disabled{background:transparent;color:#95869f;cursor:default}
+.result-contest-step button:disabled{background:transparent;color:color-mix(in srgb,var(--draw-ink) 55%,white);cursor:default}
 .result-contest-step button:focus-visible{outline:2px solid white;outline-offset:-3px}
 #juntarFalhas{display:grid;justify-items:center;gap:5px;margin:0;color:var(--ft-ink,#143652);font-size:10px;font-weight:800}
 .juntar-opcoes{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap}
@@ -1122,10 +1128,14 @@ html body #current .ball {
  min-height:0!important;
  aspect-ratio:1;
  border-radius:50%!important;
- border:1px solid #66287c!important;
- background:radial-gradient(circle at 33% 22%,#deb2eb,#a23db8 55%,#692187)!important;
+ border:1px solid var(--draw-deep)!important;
+ background:radial-gradient(circle at 33% 22%,var(--draw-light),var(--draw-color) 55%,var(--draw-deep))!important;
  color:#fff!important;
  font-size:clamp(8px,2.15vw,12px)!important;
+}
+html body #duplaSegundoSorteio .ball {
+ border:1px solid var(--draw-deep)!important;
+ background:radial-gradient(circle at 33% 22%,var(--draw-light),var(--draw-color) 55%,var(--draw-deep))!important;
 }
 html body #current .draw-row-break {
  flex-basis:100%;
