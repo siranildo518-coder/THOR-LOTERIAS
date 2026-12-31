@@ -1,4 +1,24 @@
 <!doctype html><html lang="pt-BR"><head>
+<style>
+ html:not([data-falhas-pronta]) .app{visibility:hidden}
+ html:not([data-falhas-pronta]) body::before{
+  content:"Abrindo Falhas Pro…";position:fixed;inset:0;display:grid;place-items:center;
+  background:#f7f9fc;color:#143652;font:700 15px Arial,sans-serif;z-index:2147483647;
+ }
+</style>
+<script>
+(()=>{
+ const root=document.documentElement;
+ let carregado=false,calculado=false,timer;
+ function revelar(){clearTimeout(timer);root.setAttribute('data-falhas-pronta','');}
+ window.thorFalhasTelaCalculada=()=>{calculado=true;if(carregado)revelar();};
+ document.addEventListener('DOMContentLoaded',()=>{
+  carregado=true;
+  if(calculado)revelar();
+  else timer=setTimeout(revelar,2600);
+ },{once:true});
+})();
+</script>
 <script src="./thor-matriz-macrodroid.js?v=547"></script>
 <style id="thor-toque-sem-selecao">
 html body, html body * {
@@ -542,7 +562,7 @@ async function loadCalc(){
   mostrarConcurso(c.numero);$('nextNo').textContent=c.numero+1;
   $('date').textContent='📅 '+(c.data||'data indisponível');$('status').textContent=navigator.onLine?'ATUALIZADO':'SEM CONEXÃO';
   $('loadText').textContent=rows.length+' de '+(c.numero-first+1)+' concursos disponíveis no aparelho.';
-  renderNums('current',c.nums,'g');renderSegundoSorteio(c);void compararConcursos(c);calculate();
+  renderNums('current',c.nums,'g');renderSegundoSorteio(c);void compararConcursos(c);calculate();thorFalhasTelaCalculada();
   // Completa a janela solicitada em segundo plano quando existem lacunas.
   if(navigator.onLine!==false&&rows.length<c.numero-first+1){
    const missing=Array.from({length:m[0].numero-first},(_,i)=>first+i);
@@ -1284,7 +1304,7 @@ html body #overview .card .ball.p,html body .app .card .ball.p {--ball-light:#ec
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!list.hidden){open(false);toggle.focus();}});
 })();
 </script>
-<script src="./falhas-pro-pinca.js?v=679"></script>
+<script src="./falhas-pro-pinca.js?v=680"></script>
 </body></html>
 <script>(function globalSize(){
 if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)||window!==window.top)return;

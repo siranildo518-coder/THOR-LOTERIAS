@@ -23,9 +23,25 @@
  function desenhar(){
   quadro = 0;
   if (!gesto) return;
-  const deslocamento = (gesto.rolagemInicial-gesto.rolagem)/escala;
-  app.style.translate = deslocamento+'px';
-  app.style.scale = gesto.escalaFinal/escala;
+  const {escalaFinal,rolagem} = gesto;
+  gesto.escalaVisivel += (escalaFinal-gesto.escalaVisivel)*0.36;
+  gesto.rolagemVisivel += (rolagem-gesto.rolagemVisivel)*0.36;
+  const estabilizou = Math.abs(escalaFinal-gesto.escalaVisivel)<0.003 &&
+   Math.abs(rolagem-gesto.rolagemVisivel)<0.5;
+  if (estabilizou) {
+   gesto.escalaVisivel = escalaFinal;
+   gesto.rolagemVisivel = rolagem;
+  }
+  app.style.translate = (gesto.rolagemInicial-gesto.rolagemVisivel)/escala+'px';
+  app.style.scale = gesto.escalaVisivel/escala;
+  if (estabilizou && gesto.encerrado) finalizar();
+  else if (!estabilizou) quadro = requestAnimationFrame(desenhar);
+ }
+
+ function encerrar(){
+  if (!gesto) return;
+  gesto.encerrado = true;
+  if (!quadro) quadro = requestAnimationFrame(desenhar);
  }
 
  function finalizar(){
@@ -58,6 +74,7 @@
  window.addEventListener('touchstart', event => {
   if (event.touches.length !== 2) return;
   if (event.cancelable) event.preventDefault();
+  if (gesto) finalizar();
   if (escala === 1) largura = app.getBoundingClientRect().width;
   const rolagem = body.scrollLeft;
   gesto = {
@@ -65,6 +82,9 @@
    ancora: (rolagem+centroX(event.touches))/escala,
    larguraVisivel:root.clientWidth,
    escalaFinal:escala,
+   escalaVisivel:escala,
+   rolagemVisivel:rolagem,
+   encerrado:false,
    rolagemInicial:rolagem,
    rolagem
   };
@@ -72,15 +92,15 @@
  }, { passive:false });
 
  window.addEventListener('touchmove', event => {
-  if (!gesto || event.touches.length !== 2) return;
+  if (!gesto || gesto.encerrado || event.touches.length !== 2) return;
   if (event.cancelable) event.preventDefault();
-  const novaEscala = Math.max(1,Math.min(2.5,escala*distancia(event.touches)/gesto.distancia));
+  const novaEscala = Math.max(1,Math.min(2.5,escala*Math.pow(distancia(event.touches)/gesto.distancia,0.8)));
   gesto.escalaFinal = novaEscala <= 1.025 ? 1 : novaEscala;
   const limite = Math.max(0,largura*gesto.escalaFinal-gesto.larguraVisivel);
   gesto.rolagem = Math.max(0,Math.min(limite,gesto.ancora*gesto.escalaFinal-centroX(event.touches)));
   if (!quadro) quadro = requestAnimationFrame(desenhar);
  }, { passive:false });
 
- window.addEventListener('touchend', event => { if (event.touches.length < 2) finalizar(); });
- window.addEventListener('touchcancel',finalizar);
+ window.addEventListener('touchend', event => { if (event.touches.length < 2) encerrar(); });
+ window.addEventListener('touchcancel',encerrar);
 })();

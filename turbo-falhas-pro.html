@@ -1,4 +1,24 @@
 <!doctype html><html lang="pt-BR"><head>
+<style>
+ html:not([data-falhas-pronta]) .app{visibility:hidden}
+ html:not([data-falhas-pronta]) body::before{
+  content:"Abrindo Falhas Pro…";position:fixed;inset:0;display:grid;place-items:center;
+  background:#f7f9fc;color:#143652;font:700 15px Arial,sans-serif;z-index:2147483647;
+ }
+</style>
+<script>
+(()=>{
+ const root=document.documentElement;
+ let carregado=false,calculado=false,timer;
+ function revelar(){clearTimeout(timer);root.setAttribute('data-falhas-pronta','');}
+ window.thorFalhasTelaCalculada=()=>{calculado=true;if(carregado)revelar();};
+ document.addEventListener('DOMContentLoaded',()=>{
+  carregado=true;
+  if(calculado)revelar();
+  else timer=setTimeout(revelar,2600);
+ },{once:true});
+})();
+</script>
 <style id="thor-toque-sem-selecao">
 html body, html body * {
  -webkit-user-select:none!important;
@@ -558,6 +578,7 @@ function loadCalc(passo=0,ultimo=false,prever=false){
   renderContestDraws(modalidade,c,dezenas(c),registros);
   if(manter)marcarConferenciaFalhas();
   else calculate();
+  thorFalhasTelaCalculada();
  }catch(e){
   $('status').textContent=navigator.onLine?'ERRO AO ATUALIZAR':'SEM CONEXÃO';
   $('loadText').textContent=e.message;
@@ -804,7 +825,7 @@ function thorFalhasTest(){if(!last.bt){toast('Atualize e calcule primeiro');retu
  min-width:64px;min-height:25px!important;height:25px;padding:0 8px!important;
  font-size:11px!important;border-radius:8px!important;
 }
-</style><script src="./falhas-pro-pinca.js?v=679"></script>
+</style><script src="./falhas-pro-pinca.js?v=680"></script>
 </body></html>
 
 <script>
