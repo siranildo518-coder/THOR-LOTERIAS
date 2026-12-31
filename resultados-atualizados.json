@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-31T01:44:30.238010+00:00",
+  "atualizadoEm": "2026-12-31T22:19:32.035247+00:00",
   "fonte": "CAIXA e Matriz MacroDroid — resultados por modalidade",
   "resultados": {
     "megasena": {
@@ -57,18 +57,18 @@
       "dataColeta": "30/12/2026"
     },
     "diadesorte": {
-      "concurso": 1384,
-      "data": "29/12/2026",
+      "concurso": 1385,
+      "data": "30/12/2026",
       "dezenas": [
-        8,
-        9,
+        4,
+        5,
         11,
-        25,
-        27,
-        29,
-        30
+        14,
+        15,
+        22,
+        25
       ],
-      "mesSorte": "Agosto",
+      "mesSorte": "Julho",
       "fonte": "API Loterias CAIXA (guto-alves)"
     },
     "lotomania": {
