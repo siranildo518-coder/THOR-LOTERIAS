@@ -250,7 +250,7 @@ document.addEventListener('selectstart',event=>event.preventDefault(),true);
 <section class="panel draw-comparison" aria-label="Repetidas e ausentes">
  <h3>Repetidas <small id="comparisonContests"></small></h3>
  <div class="comparison-balls" id="repeatedDraw"></div>
- <h3>Ausentes</h3>
+ <h3 class="comparison-divider">Ausentes</h3>
  <div class="comparison-balls" id="absentDraw"></div>
  <fieldset class="comparison-filters">
   <legend class="comparison-label">Destacar nas ausentes</legend>
@@ -1174,9 +1174,23 @@ html body .app .thor-prediction-group {display:grid;gap:5px;min-width:0}
 .draw-comparison h3{font-size:10px;line-height:1.2;margin:3px 0;text-align:center}
 .draw-comparison h3 small{font-size:inherit;font-weight:normal}
 .comparison-balls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;min-height:17px;font-size:9px}
-.comparison-ball{display:grid;place-items:center;width:clamp(16px,4vw,23px);aspect-ratio:1;border-radius:50%;background:#e9f1f8;color:#193950;border:1px solid #91aabd;font-weight:800}
-#repeatedDraw .comparison-ball{background:var(--draw-deep);color:#fff}
-#absentDraw .comparison-ball.destacada{background:var(--highlight);border-color:var(--highlight);color:#fff}
+.draw-comparison .comparison-divider{border-top:1px solid var(--ft-edge,#91aabd);margin-top:6px;padding-top:5px}
+.comparison-ball{
+ --ball-light:#fff;--ball-color:#e9f1f8;--ball-dark:#abc0d1;
+ display:grid;place-items:center;width:clamp(16px,4vw,23px);aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle at 33% 25%,var(--ball-light),var(--ball-color) 43%,var(--ball-dark) 96%);
+ color:#193950;border:1px solid var(--ball-dark);font-weight:800;
+}
+#repeatedDraw .comparison-ball{
+ --ball-light:var(--draw-light);--ball-color:var(--draw-color);--ball-dark:var(--draw-deep);
+ color:#fff;
+}
+#absentDraw .comparison-ball.destacada{
+ --ball-light:color-mix(in srgb,var(--highlight) 32%,white);
+ --ball-color:var(--highlight);
+ --ball-dark:color-mix(in srgb,var(--highlight) 68%,black);
+ color:#fff;
+}
 .comparison-filters{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 7px;margin:4px 0 0;padding:3px 0 0;border:0;border-top:1px solid #98adbd;font-size:9px}
 .comparison-label{text-align:center;font-size:9px;padding:0 3px}
 .comparison-filters label{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;cursor:pointer}
