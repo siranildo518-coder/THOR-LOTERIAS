@@ -1,3 +1,3 @@
 // THOR V402 — cadastro: mostrar senha e copiar credenciais
-importScripts('./sw-core-thor7.js?v=thor-v681-juntar-desdobrador');
+importScripts('./sw-core-thor7.js?v=thor-v682-lotomania-juntar');
 

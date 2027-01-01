@@ -1,7 +1,7 @@
 // THOR LOTERIAS - Service Worker
 // THOR 7 V3.75 - calculadora de probabilidade e cache sincronizados
-const CACHE_NAME='thor-loterias-v681-juntar-desdobrador';
-const HOME_BUILD='Versão V681 ·';
+const CACHE_NAME='thor-loterias-v682-lotomania-juntar';
+const HOME_BUILD='Versão V682 ·';
 const HOME_FILE='./app-direct.html';
 const HOME_CACHE_KEY='./app-direct.html?thor_build='+CACHE_NAME;
 const TURBO_ATUALIZADO=new Set([
@@ -56,7 +56,7 @@ async function baixarPacote(){
       if(falhasBuild&&!(await response.clone().text()).includes('name="thor-falhas-build" content="'+falhasBuild+'"')){
         throw new Error('Falhas Pro ainda não publicada: '+file);
       }
-      if(file==='Thor-Turbo.html'&&!(await response.clone().text()).includes('name="thor-turbo-build" content="681"')){
+      if(file==='Thor-Turbo.html'&&!(await response.clone().text()).includes('name="thor-turbo-build" content="682"')){
         throw new Error('Tela inicial do Turbo ainda não publicada');
       }
       if(['turbo-desdobrador.html','desdobrador-pro-v388.html'].includes(file)&&!(await response.clone().text()).includes('id="thor-desdobrador-tamanhos-v546"')){
@@ -126,7 +126,7 @@ self.addEventListener('fetch',event=>{
       response||buscarESalvar(req,store,key)));
     return;
   }
-  if((TURBO_ATUALIZADO.has(file)&&['546','638','640','641','665','667','668','669','670','678','679','680','681'].includes(revisao))||(GERADOR_ATUALIZADO.has(file)&&['511','574'].includes(revisao))){
+  if((TURBO_ATUALIZADO.has(file)&&['546','638','640','641','665','667','668','669','670','678','679','680','681','682'].includes(revisao))||(GERADOR_ATUALIZADO.has(file)&&['511','574'].includes(revisao))){
     // Um worker antigo consulta a rede para esta URL. O worker atual já tem a cópia conferida.
     event.respondWith(Promise.all([cache,saved]).then(([store,response])=>
       response||buscarESalvar(req,store,key)));

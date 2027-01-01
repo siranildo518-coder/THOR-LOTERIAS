@@ -1,5 +1,5 @@
 (function(){
-  const src='./Thor-Turbo.html?thor_force_update=681';
+  const src='./Thor-Turbo.html?thor_force_update=682';
   let layer,frame,opened=false;
 
   const mobile=()=>matchMedia('(max-width:650px)').matches||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);

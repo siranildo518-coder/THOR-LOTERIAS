@@ -1,9 +1,10 @@
 function thorEnviarGrupoFalhas(nums,destino='comum'){
  const turbo=document.documentElement.hasAttribute('data-falhas-turbo');
- const payload={type:turbo?'THOR_TURBO_DESTINO':'THOR_FALHAS_PRO_PLAY',loteria:key,numeros:nums,destino,origem:'falhas-pro'};
+ const numeros=[...new Set(nums.map(n=>key==='lotomania'&&n===100?0:n))];
+ const payload={type:turbo?'THOR_TURBO_DESTINO':'THOR_FALHAS_PRO_PLAY',loteria:key,numeros,destino,origem:'falhas-pro'};
  if(turbo&&parent===window){
   sessionStorage.setItem('thorTurboDestino',JSON.stringify(payload));
-  location.href='./Thor-Turbo.html?thor_force_update=681';
+  location.href='./Thor-Turbo.html?thor_force_update=682';
   return;
  }
  if(window.parent!==window){window.parent.postMessage(payload,new URL(document.baseURI).origin);return;}
