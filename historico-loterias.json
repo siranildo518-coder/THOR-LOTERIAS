@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-31T22:19:36.223129+00:00",
+  "atualizadoEm": "2027-01-01T02:55:26.963690+00:00",
   "fonte": "API oficial Loterias CAIXA",
   "loterias": {
     "megasena": [
@@ -4507,7 +4507,8 @@
           25
         ],
         "mesSorte": "Julho",
-        "fonte": "API Loterias CAIXA (guto-alves)"
+        "fonte": "API Loterias CAIXA (guto-alves)",
+        "dataColeta": "31/12/2026"
       },
       {
         "concurso": 1384,
