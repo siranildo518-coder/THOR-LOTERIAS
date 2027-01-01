@@ -929,9 +929,50 @@ function dualValid(mode,a){return Array.isArray(a)&&a.length===dualCounts[mode]&
 function paintContestRefresh(b){const st=dualState[document.getElementById('mode').value];const src=st&&st.latest>st.applied?st.sources[String(st.latest)]:null;b.dataset.source=src?(src==='MacroDroid'?'1':'2'):'0';b.disabled=applyingSource;b.classList.toggle('spinning',applyingSource);b.setAttribute('aria-label',src?'Novo resultado disponível — atualizar':'Atualizar resultado');}
 function addContestRefresh(h){const b=document.createElement('button');b.type='button';b.className='contest-refresh';b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8 8 0 0 0-14-5L3 8m0-5v5h5M4 14a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg>';b.onclick=()=>refreshBoth();h.append(b);paintContestRefresh(b);}
 function dualButton(){const b=document.getElementById('refreshBothButton');const st=dualState[document.getElementById('mode').value];b.classList.toggle('dual-pending',!!(st&&st.latest>st.applied));document.querySelectorAll('.contest-refresh').forEach(paintContestRefresh);}
-function dualAccept(mode,id,row,source){id=Number(id);if(!Number.isInteger(id)||id<1||!dualValid(mode,row.dezenas))return;const st=dualState[mode]||(dualState[mode]={latest:0,applied:0,rows:{},sources:{}});const k=String(id);if(!st.rows[k]){st.rows[k]=row;st.sources[k]=source;}else if(st.rows[k].dezenas.map(Number).sort((a,b)=>a-b).join(',')!==row.dezenas.map(Number).sort((a,b)=>a-b).join(',')){st.conflict=id;}if(id>st.latest){st.latest=id;st.applied=id;dualSave();dualButton();if(document.getElementById("mode").value===mode&&!selectedContest&&!applyingSource){clearTimeout(autoResultTimer);autoResultTimer=setTimeout(()=>{if(document.getElementById("mode").value===mode&&!selectedContest&&!applyingSource)loadResult(true);},50);}}}
+const fonteCaixa='Tor Loterias Oficial (API Caixa)';
+const fonteThor='THOR Loterias';
+const prioridadeMega={'MacroDroid':1,[fonteThor]:2,[fonteCaixa]:3};
+function dualAccept(mode,id,row,source){
+ id=Number(id);
+ if(!Number.isSafeInteger(id)||id<1||!dualValid(mode,row?.dezenas))return;
+ const st=dualState[mode]||(dualState[mode]={latest:0,applied:0,rows:{},sources:{}});
+ const k=String(id);
+ const anterior=st.rows[k];
+ const assinatura=dezenas=>dezenas.map(Number).sort((a,b)=>a-b).join(',');
+ const conflito=anterior&&assinatura(anterior.dezenas)!==assinatura(row.dezenas);
+ if(conflito)st.conflict=id;
+ const origemAnterior=st.sources[k];
+ // Versões anteriores rotulavam a cópia do THOR como Caixa.
+ const prioridadeAnterior=origemAnterior===fonteCaixa&&!anterior?.caixaConfirmada?1.5:prioridadeMega[origemAnterior]||0;
+ const substituir=!anterior||(mode==='mega'&&(prioridadeMega[source]>prioridadeAnterior||
+  (source===origemAnterior&&source!==fonteCaixa&&conflito)));
+ if(substituir){
+  st.rows[k]=row;
+  st.sources[k]=source;
+ }
+ const novo=id>st.latest;
+ if(novo)st.applied=st.latest=id;
+ if(novo||substituir)dualSave();
+ if(novo)dualButton();
+ if((novo||(mode==='mega'&&substituir&&id===st.latest))&&document.getElementById('mode').value===mode&&!selectedContest&&!applyingSource){
+  clearTimeout(autoResultTimer);
+  autoResultTimer=setTimeout(()=>{
+   if(document.getElementById('mode').value===mode&&!selectedContest&&!applyingSource)loadResult(true);
+  },50);
+ }
+}
 const sourceErrors={};
-function acceptOfficial(mode,d){const nums=d.listaDezenas??d.dezenas;const id=d.numero??d.concurso;const second=d.listaDezenasSegundoSorteio??d.dezenasSegundoSorteio;if(!dualValid(mode,nums)||!Number.isInteger(Number(id))||Number(id)<1||(mode==='dupla'&&!dualValid(mode,second)))throw Error('Resultado incompleto');const date=d.dataApuracao??d.data??'';dualAccept(mode,id,{dezenas:nums,data:String(date).replace(/^(\d\d)\/(\d\d)\/(\d{4})$/,'$3-$2-$1'),horario:'',caixa:mode==='dupla'?{...d,numero:Number(id),listaDezenas:nums,listaDezenasSegundoSorteio:second,dataApuracao:date}:undefined},'Tor Loterias Oficial (API Caixa)');}
+function acceptOfficial(mode,d,source=fonteCaixa){
+ const nums=d?.listaDezenas??d?.dezenas;
+ const id=d?.numero??d?.concurso;
+ const second=d?.listaDezenasSegundoSorteio??d?.dezenasSegundoSorteio;
+ if(!dualValid(mode,nums)||!Number.isSafeInteger(Number(id))||Number(id)<1||(mode==='dupla'&&!dualValid(mode,second)))throw Error('Resultado incompleto');
+ const date=d.dataApuracao??d.data??'';
+ const row={dezenas:nums,data:String(date).replace(/^(\d\d)\/(\d\d)\/(\d{4})$/,'$3-$2-$1'),horario:''};
+ if(mode==='dupla')row.caixa={...d,numero:Number(id),listaDezenas:nums,listaDezenasSegundoSorteio:second,dataApuracao:date};
+ if(mode==='mega'&&source===fonteCaixa)row.caixaConfirmada=true;
+ dualAccept(mode,id,row,source);
+}
 function resultadosTurbo(mode){
  try{return parent.thorConferidorTurboResultados?.(mode,window)||[]}catch{return []}
 }
@@ -950,7 +991,43 @@ function historicoTurbo(mode,order){
  historicosTurbo.set(dados,resultado);
  return resultado;
 }
-function dualPoll(){if(fonteTurbo)return Promise.resolve();if(dualBusy)return dualBusy;const modes=[...Object.keys(dualKeys),'dupla'];const stamp=Date.now();const jobs=[fetchRefreshSource('https://raw.githubusercontent.com/siranildo518-coder/Matriz-Tor-Loterias/main/resultados.json?t='+stamp).then(data=>{for(const [mode,key] of Object.entries(dualKeys))for(const [id,row] of Object.entries(data[key]||{}))dualAccept(mode,id,row,'MacroDroid');delete sourceErrors.one}).catch(e=>{sourceErrors.one=true})];const snapshot=fetchRefreshSource('https://raw.githubusercontent.com/siranildo518-coder/THOR-LOTERIAS/main/resultados-atualizados.json?_thor='+stamp).then(data=>{for(const mode of modes){try{acceptOfficial(mode,data.resultados[apiModes[mode]]);sourceErrors[mode]=false}catch(e){}};return data}).catch(()=>null);jobs.push(snapshot);for(const mode of modes)jobs.push(fetchRefreshSource(dualURL+apiModes[mode]+'?_thor='+stamp).then(d=>{acceptOfficial(mode,d);sourceErrors[mode]=false}).catch(async()=>{const data=await snapshot;try{acceptOfficial(mode,data.resultados[apiModes[mode]]);sourceErrors[mode]=false}catch(e){sourceErrors[mode]=true}}));dualBusy=Promise.allSettled(jobs).finally(()=>{dualBusy=null;dualSave();dualButton()});return dualBusy;}
+function dualPoll(){
+ if(fonteTurbo)return Promise.resolve();
+ if(dualBusy)return dualBusy;
+ const modes=[...Object.keys(dualKeys),'dupla'];
+ const stamp=Date.now();
+ const matrix=fetchRefreshSource('https://raw.githubusercontent.com/siranildo518-coder/Matriz-Tor-Loterias/main/resultados.json?t='+stamp).then(data=>{
+  for(const [mode,key] of Object.entries(dualKeys)){
+   for(const [id,row] of Object.entries(data[key]||{}))dualAccept(mode,id,row,'MacroDroid');
+  }
+  delete sourceErrors.one;
+ }).catch(()=>{sourceErrors.one=true;});
+ const fontesThor=new Set();
+ const snapshot=fetchRefreshSource('https://raw.githubusercontent.com/siranildo518-coder/THOR-LOTERIAS/main/resultados-atualizados.json?_thor='+stamp).then(data=>{
+  for(const mode of modes){
+   try{
+    acceptOfficial(mode,data.resultados?.[apiModes[mode]],mode==='mega'?fonteThor:fonteCaixa);
+    fontesThor.add(mode);
+   }catch(_){}
+  }
+ }).catch(()=>{});
+ const jobs=modes.map(async mode=>{
+  const consultar=async base=>acceptOfficial(mode,await fetchRefreshSource(base+apiModes[mode]+'?_thor='+stamp));
+  try{
+   try{await consultar(dualURL);}
+   catch(e){
+    if(mode!=='mega')throw e;
+    await consultar('https://servicebus2.caixa.gov.br/portaldeloterias/api/');
+   }
+   sourceErrors[mode]=false;
+  }catch(_){
+   await snapshot;
+   sourceErrors[mode]=!fontesThor.has(mode);
+  }
+ });
+ dualBusy=Promise.allSettled([matrix,snapshot,...jobs]).finally(()=>{dualBusy=null;dualSave();dualButton();});
+ return dualBusy;
+}
 function conferidorVisivel(){
  return !document.hidden&&(parent===window||(fonteTurbo?!!window.frameElement?.getClientRects().length:!!parent.history.state?.thorConferidorAcertos));
 }
@@ -976,12 +1053,13 @@ async function refreshBoth(){
  const mode=document.getElementById('mode').value,b=document.getElementById('refreshBothButton');
  applyingSource=true;b.disabled=true;b.textContent='Atualizando…';dualButton();
  let st,previous,changed=false;
+ const concursoExibido=Number(officialResult?.contest)||0;
  try{
  await dualPoll();if(document.getElementById('mode').value!==mode)return;
  st=dualState[mode];if(!st?.latest)throw Error('Sem resultado disponível');
  previous=st.applied;const target=st.latest;
  if(target<=previous&&sourceErrors[mode]&&(mode==='dupla'||sourceErrors.one)){refreshNotice('Não foi possível consultar as fontes');return;}
- changed=target>previous;st.applied=target;selectedContest=null;
+ changed=target>concursoExibido;st.applied=target;selectedContest=null;
  await loadResult(true);
  if(document.getElementById('mode').value!==mode||officialResult?.mode!==mode||Number(officialResult.contest)!==target)throw Error('Resultado não carregado');
  dualSave();refreshNotice(changed?'Resultado atualizado':'Resultado já atualizado');
@@ -1051,7 +1129,9 @@ async function loadResult(force=false, useHistory=false, supplied=null){
       if(mode==='dupla'&&secondNums.length){addDraw('1º sorteio',nums);addDraw('2º sorteio',secondNums)}
       else addDraw('',nums);
       if(fonteTurbo)syncDuplaPicker();
-      setLiveResultStatus(fonteTurbo?'Matriz Turbo 8.5':st.sources[String(first.concurso)]||'MacroDroid');
+      let origem=fonteTurbo?'Matriz Turbo 8.5':st.sources[String(first.concurso)]||'MacroDroid';
+      if(mode==='mega'&&origem===fonteCaixa&&!st.rows[String(first.concurso)]?.caixaConfirmada)origem='Resultado salvo';
+      setLiveResultStatus(origem);
       renderGames();
     }catch(e){
       if(request!==resultRequest||document.getElementById('mode').value!==mode)return;
