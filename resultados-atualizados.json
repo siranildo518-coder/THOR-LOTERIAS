@@ -1,5 +1,5 @@
 {
-  "atualizadoEm": "2026-12-31T22:19:32.035247+00:00",
+  "atualizadoEm": "2027-01-01T02:55:23.066818+00:00",
   "fonte": "CAIXA e Matriz MacroDroid — resultados por modalidade",
   "resultados": {
     "megasena": {
@@ -69,7 +69,8 @@
         25
       ],
       "mesSorte": "Julho",
-      "fonte": "API Loterias CAIXA (guto-alves)"
+      "fonte": "API Loterias CAIXA (guto-alves)",
+      "dataColeta": "31/12/2026"
     },
     "lotomania": {
       "concurso": 3017,
