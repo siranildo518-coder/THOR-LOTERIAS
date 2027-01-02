@@ -534,7 +534,18 @@ function combCount(n,k){
  else{p.activeAction=action;if(action==='exclude')p.fixedNums=[];toast(action==='exclude'?'Exclusão configurada: dezenas preservadas para cruzamento':'Variação configurada para cruzamento');}
  p.backup=null;render();
 }
-function combinations(arr,k){const out=[];function walk(start,row){if(out.length>300)return;if(row.length===k){out.push([...row]);return}for(let i=start;i<=arr.length-(k-row.length);i++){row.push(arr[i]);walk(i+1,row);row.pop()}}walk(0,[]);return out}
+function combinations(arr,k,limit=301){
+ const out=[];
+ function walk(start,row){
+  if(out.length>=limit)return;
+  if(row.length===k){out.push([...row]);return}
+  for(let i=start;i<=arr.length-(k-row.length)&&out.length<limit;i++){
+   row.push(arr[i]);walk(i+1,row);row.pop();
+  }
+ }
+ walk(0,[]);
+ return out;
+}
 function openGroup(i){const p=plays[i];if(!p.on){toast('Ligue o Play antes de desdobrar');return}if(!p.nums.length){toast('Selecione dezenas e toque nos quadrados do Play');return}groupPlayIndex=i;$('groupExclude').value=Math.min(3,p.nums.length);$('groupReduce').value=Math.max(1,configs[idx][1]-Math.min(3,p.nums.length)-1);$('groupQty').value=p.quantity??10;$('groupError').textContent='';updateGroupInfo();$('groupOverlay').classList.add('show')}
 function closeGroup(){$('groupOverlay').classList.remove('show')}
 function updateGroupInfo(){const p=plays[groupPlayIndex],k=Number($('groupExclude').value),c=countPossible(p.nums.length,k),remain=configs[idx][1]-k;$('groupInfo').textContent=`Play ${groupPlayIndex+1}: ${p.nums.length} dezenas • ${c} grupos de exclusão • ${remain} dezenas restantes por grupo.`}
@@ -584,10 +595,11 @@ function refreshCrossBanner(){
  $('crossTotal').innerHTML=totalMode?`<b>${fmt(qty||0)} jogos de ${size} dezenas no total.</b><br><small>Distribuídos entre até ${fmt(p.groups)} grupos, respeitando o limite de ${fmt(per)} por grupo.</small>`:`<b>${fmt(p.groups)} grupos × ${fmt(qty||0)} jogos por grupo = ${fmt(p.groups*(qty||0))} jogos de ${size} dezenas.</b><br><small>Limite de geração: 1.000 jogos.</small>`;
  $('crossError').textContent=(!Number.isInteger(qty)||qty<1||qty>maxQty)?`Escolha de 1 a ${fmt(maxQty)} ${totalMode?'jogos no total':'jogos por grupo'}.`:'';
 }
-function crossPlayGroups(play,pool,size,quantity){
+function crossPlayGroups(play,pool,size,quantity,limit){
  if(play.activeAction==='fix')return [[]];
- if(countPossible(pool.length,size)===quantity)return combinations(pool,size);
- return balanced(pool,size,quantity);
+ const count=Math.min(quantity,limit??quantity);
+ if(countPossible(pool.length,size)===count)return combinations(pool,size,limit);
+ return balanced(pool,size,count);
 }
 function generateCrossGames(){
  const p=crossPlan(),err=$('crossError');err.textContent='';if(p.error){err.textContent=p.error;return}
@@ -598,11 +610,16 @@ function generateCrossGames(){
  const totalMode=crossMode()==='total',maxQty=totalMode?Math.min(1000,p.groups*possible):Math.min(possible,Math.floor(1000/p.groups));
  if(!Number.isInteger(qty)||qty<1||qty>maxQty){err.textContent=`Escolha entre 1 e ${maxQty.toLocaleString('pt-BR')} ${totalMode?'jogos no total':'jogos por grupo'}.`;return}
  try{
- const g1=p.useA?crossPlayGroups(p.a,p.a.activeAction==='unfold'?p.aVariable:p.aNums,p.k1,p.g1):[[]];
- const g2=p.useB?crossPlayGroups(p.b,p.b.activeAction==='unfold'?p.bVariable:p.bNums,p.k2,p.g2):[[]];
+ const chosenGroups=totalMode?Math.min(p.groups,qty):p.groups;
+ // Com a exclusão inteira de um Play, distribui as variações no lote pedido.
+ const limit=totalMode&&p.useA&&p.useB&&(
+  (p.a.activeAction==='exclude'&&p.k1===p.aNums.length&&p.b.activeAction==='unfold')||
+  (p.b.activeAction==='exclude'&&p.k2===p.bNums.length&&p.a.activeAction==='unfold')
+ )?chosenGroups:undefined;
+ const g1=p.useA?crossPlayGroups(p.a,p.a.activeAction==='unfold'?p.aVariable:p.aNums,p.k1,p.g1,limit):[[]];
+ const g2=p.useB?crossPlayGroups(p.b,p.b.activeAction==='unfold'?p.bVariable:p.bNums,p.k2,p.g2,limit):[[]];
  const all=Array.from({length:p.total},(_,i)=>i+1);
  groupResults=[];
- const chosenGroups=totalMode?Math.min(p.groups,qty):p.groups;
  const base=totalMode?Math.floor(qty/chosenGroups):qty;
  const extra=totalMode?qty%chosenGroups:0;
  for(let groupIndex=0;groupIndex<chosenGroups;groupIndex++){

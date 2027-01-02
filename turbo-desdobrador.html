@@ -602,7 +602,19 @@ function combCount(n,k){if(k<1||k>n)return 0;let x=1;for(let i=1;i<=k;i++)x=x*(n
  p.backup=null;
  render();
 }
-function combinations(arr,k){const out=[];function walk(start,row){if(out.length>300)return;if(row.length===k){out.push([...row]);return}for(let i=start;i<=arr.length-(k-row.length);i++){row.push(arr[i]);walk(i+1,row);row.pop()}}walk(0,[]);return out}
+function combinations(arr,k,limit=301){
+ const out=[];
+ function walk(start,row){
+  if(row.length===k){out.push([...row]);return;}
+  for(let i=start;i<=arr.length-(k-row.length)&&out.length<limit;i++){
+   row.push(arr[i]);
+   walk(i+1,row);
+   row.pop();
+  }
+ }
+ walk(0,[]);
+ return out;
+}
 function openGroup(i){const p=plays[i];if(!p.on){toast('Ligue o Play antes de desdobrar');return}if(!p.nums.length){toast('Selecione dezenas e toque nos quadrados do Play');return}groupPlayIndex=i;$('groupExclude').value=Math.min(3,p.nums.length);$('groupReduce').value=Math.max(1,configs[idx][1]-Math.min(3,p.nums.length)-1);$('groupQty').value=p.quantity??10;$('groupError').textContent='';updateGroupInfo();$('groupOverlay').classList.add('show')}
 function closeGroup(){$('groupOverlay').classList.remove('show')}
 function updateGroupInfo(){const p=plays[groupPlayIndex],k=Number($('groupExclude').value),c=countPossible(p.nums.length,k),remain=configs[idx][1]-k;$('groupInfo').textContent=`Play ${groupPlayIndex+1}: ${p.nums.length} dezenas • ${c} grupos de exclusão • ${remain} dezenas restantes por grupo.`}
@@ -649,14 +661,28 @@ function refreshCrossBanner(){
  $('crossTotal').innerHTML=totalMode?`<b>${fmt(qty||0)} jogos de ${size} dezenas no total.</b><br><small>Distribuídos entre até ${fmt(p.groups)} grupos, respeitando o limite de ${fmt(per)} por grupo.</small>`:`<b>${fmt(p.groups)} grupos × ${fmt(qty||0)} jogos por grupo = ${fmt(p.groups*(qty||0))} jogos de ${size} dezenas.</b><br><small>Limite de geração: 5.000 jogos.</small>`;
  $('crossError').textContent=(!Number.isInteger(qty)||qty<1||qty>maxQty)?`Escolha de 1 a ${fmt(maxQty)} ${totalMode?'jogos no total':'jogos por grupo'}.`:'';
 }
+function crossPlayGroups(play,use,size,quantity,balancedQty=0){
+ if(!use)return [[]];
+ if(play.activeAction==='fix')return [play.nums.slice()];
+ if(!balancedQty)return combinations(play.nums,size).slice(0,quantity);
+ if(balancedQty===countPossible(play.nums.length,size))return combinations(play.nums,size,balancedQty);
+ return balanced(play.nums,size,balancedQty);
+}
 function generateCrossGames(){
  const p=crossPlan(),err=$('crossError');err.textContent='';if(p.error){err.textContent=p.error;return}
  const size=Number($('crossSize').value),qty=Number($('crossQty').value),possible=p.bothVary?(size===p.forcedSize?1:0):countPossible(p.left-p.mandatory,size-p.mandatory);
  if(!Number.isInteger(size)||size<Math.max(idx===0?15:1,p.mandatory)||size>p.left){err.textContent=`Escolha entre ${Math.max(idx===0?15:1,p.mandatory)} e ${p.left} dezenas por jogo.`;return}
  const totalMode=crossMode()==='total',maxQty=totalMode?Math.min(5000,p.groups*possible):Math.min(possible,Math.floor(5000/p.groups));
  if(!Number.isInteger(qty)||qty<1||qty>maxQty){err.textContent=`Escolha entre 1 e ${maxQty.toLocaleString('pt-BR')} ${totalMode?'jogos no total':'jogos por grupo'}.`;return}
- const g1=p.useA?(p.a.activeAction==='fix'?[p.a.nums.slice()]:combinations(p.a.nums,p.k1).slice(0,p.g1)):[[]],g2=p.useB?(p.b.activeAction==='fix'?[p.b.nums.slice()]:combinations(p.b.nums,p.k2).slice(0,p.g2)):[[]],all=Array.from({length:p.total},(_,i)=>i+1);
- try{groupResults=[];let groupIndex=0;const chosenGroups=totalMode?Math.min(p.groups,qty):p.groups;const base=totalMode?Math.floor(qty/chosenGroups):qty;const extra=totalMode?qty%chosenGroups:0;for(const one of g1)for(const two of g2){
+ const chosenGroups=totalMode?Math.min(p.groups,qty):p.groups;
+ const equilibrar=totalMode&&p.useA&&p.useB;
+ const exclusaoCompletaA=equilibrar&&p.a.activeAction==='exclude'&&p.k1===p.a.nums.length;
+ const exclusaoCompletaB=equilibrar&&p.b.activeAction==='exclude'&&p.k2===p.b.nums.length;
+ try{
+ const g1=crossPlayGroups(p.a,p.useA,p.k1,p.g1,exclusaoCompletaB&&p.a.activeAction==='unfold'?chosenGroups:0);
+ const g2=crossPlayGroups(p.b,p.useB,p.k2,p.g2,exclusaoCompletaA&&p.b.activeAction==='unfold'?chosenGroups:0);
+ const all=Array.from({length:p.total},(_,i)=>i+1);
+ groupResults=[];let groupIndex=0;const base=totalMode?Math.floor(qty/chosenGroups):qty;const extra=totalMode?qty%chosenGroups:0;for(const one of g1)for(const two of g2){
   const groupQty=groupIndex<chosenGroups?base+(groupIndex<extra?1:0):0;groupIndex++;if(!groupQty)continue;
   const excludedNumbers=[...excluded,...(p.useA&&p.a.activeAction==='exclude'?one:[]),...(p.useB&&p.b.activeAction==='exclude'?two:[])];
   const fixedNumbers=[...fixed,...(p.useA&&['unfold','fix'].includes(p.a.activeAction)?one:[]),...(p.useB&&['unfold','fix'].includes(p.b.activeAction)?two:[])];
