@@ -1,3 +1,3 @@
 // THOR V402 — cadastro: mostrar senha e copiar credenciais
-importScripts('./sw-core-thor7.js?v=thor-v684-distribuicao-desdobrador');
+importScripts('./sw-core-thor7.js?v=thor-v685-selecao-desdobrador-comum');
 

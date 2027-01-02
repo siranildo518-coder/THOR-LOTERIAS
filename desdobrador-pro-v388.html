@@ -1379,7 +1379,8 @@ window.thorAbrirPlaysDesktop=function(){
   if(!fixas.length&&!falhas.length||[...fixas,...falhas].some(n=>!Number.isInteger(n)||n<1||n>total))return;
   setLottery(indice);
   const grupo = new Set([...fixas,...falhas]);
-  const fixasPlay1=data.origem==='linhas-colunas-pro-v315.html'?fixas:[];
+  const veioDeLinhasColunas=data.origem==='linhas-colunas-pro-v315.html';
+  const fixasPlay1=veioDeLinhasColunas?fixas:[];
   const restantes=Array.from({length:total},(_,i)=>i+1).filter(n=>!grupo.has(n));
   playsVisible=data.destino==='pro';
   if(playsVisible){
@@ -1397,10 +1398,12 @@ window.thorAbrirPlaysDesktop=function(){
     });
    });
    activePlayIndex=grupo.size?0:1;
-  }else{
+  }else if(veioDeLinhasColunas){
    fixed=new Set(fixas);
    excluded=new Set(falhas.filter(n=>!fixed.has(n)));
    selected=new Set([...fixas,...restantes]);
+  }else{
+   selected=grupo;
   }
   updatePlaysVisibility();
   render();
